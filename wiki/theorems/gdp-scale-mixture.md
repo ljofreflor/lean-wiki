@@ -2,7 +2,8 @@
 
 **Stable ID:** `prop:gdp-scale-mixture`  
 **Source:** [src:armagan2013gdp](../sources/armagan2013gdp.md) Proposition 1  
-**Verification:** cited; Lean status `unformalized`
+**Verification:** τ-integrated Laplace–Gamma form proved (`density_eq_laplaceGammaMixture`); full three-level Normal–Exp–Gamma hierarchy optional  
+**Lean:** `LeanWikiLib.Shrinkage.GDP.ScaleMixture`
 
 ## Statement
 

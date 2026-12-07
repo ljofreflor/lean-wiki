@@ -1,0 +1,22 @@
+id: west1987scalemixtures
+citekey: west1987scalemixtures
+title: On scale mixtures of normal distributions
+authors:
+  - West, Mike
+year: 1987
+venue: Biometrika 74(3), 646–648
+doi: 10.1093/biomet/74.3.646
+acquisition:
+  status: acquired
+  preferred_source: author_pdf
+  local_path: sources/papers/west1987scalemixtures/
+  pdf_file: west1987scalemixtures.pdf
+  acquired_from: https://www2.stat.duke.edu/~mw/MWextrapubs/West1987a.pdf
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  latex_available: false
+digest:
+  status: acquired_not_digested
+  formalization: not_started
+notes: >
+  Scale mixtures of normals; cited by Armagan and Polson–Scott.

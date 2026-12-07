@@ -1,0 +1,25 @@
+id: zou2006adaptive
+citekey: zou2006adaptive
+title: The adaptive lasso and its oracle properties
+authors:
+  - Zou, Hui
+year: 2006
+venue: Journal of the American Statistical Association 101(476), 1418–1429
+doi: 10.1198/016214506000000735
+acquisition:
+  status: acquired
+  preferred_source: author_pdf
+  local_path: sources/papers/zou2006adaptive/
+  pdf_file: zou2006adaptive.pdf
+  acquired_from: https://pages.cs.wisc.edu/~shao/stat992/zou2006.pdf
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  latex_available: false
+digest:
+  status: acquired_not_digested
+  formalization: not_started
+related_projects:
+  - glm-oracle
+notes: >
+  Proof template for adaptive-LASSO / GDP(OS) oracle theorems.
+  PDF only; Mathpix deferred until digestion session.

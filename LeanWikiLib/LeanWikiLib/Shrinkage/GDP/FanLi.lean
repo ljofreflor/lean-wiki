@@ -153,7 +153,7 @@ theorem fanLi_min_at_zero_of_continuity_param
     linarith
 
 /-- Closed-form continuous GDP MAP map for positive OLS estimates
-(Eq. (4.3) of the paper; algebraic stationarity verification queued). -/
+(Eq. (4.3) of the paper). -/
 noncomputable def continuousMapPos (σ α βhat : ℝ) : ℝ :=
   let s := σ * Real.sqrt (α + 1)
   (βhat - s + Real.sqrt (βhat ^ 2 + 2 * βhat * s - 3 * σ ^ 2 * (α + 1))) / 2
@@ -162,5 +162,74 @@ noncomputable def continuousMapPos (σ α βhat : ℝ) : ℝ :=
 noncomputable def continuousMapNeg (σ α βhat : ℝ) : ℝ :=
   let s := σ * Real.sqrt (α + 1)
   (βhat + s - Real.sqrt (βhat ^ 2 - 2 * βhat * s - 3 * σ ^ 2 * (α + 1))) / 2
+
+/-- Continuity-parameter shorthand `s = σ √(α+1)`. -/
+noncomputable def continuityScale (σ α : ℝ) : ℝ :=
+  σ * Real.sqrt (α + 1)
+
+lemma continuousMapPos_eq (σ α βhat : ℝ) :
+    continuousMapPos σ α βhat =
+      (βhat - continuityScale σ α +
+        Real.sqrt (βhat ^ 2 + 2 * βhat * continuityScale σ α -
+          3 * σ ^ 2 * (α + 1))) / 2 := by
+  rfl
+
+/-- Discriminant appearing in the positive continuous MAP formula. -/
+noncomputable def continuousMapPosDisc (σ α βhat : ℝ) : ℝ :=
+  βhat ^ 2 + 2 * βhat * continuityScale σ α - 3 * σ ^ 2 * (α + 1)
+
+/-- Algebraic identity: if `β = continuousMapPos` and the discriminant is nonnegative,
+then `β` solves the Fan–Li stationarity equation `fanLi σ α √(α+1) β = βhat`
+(under `β > 0` and continuity parameter `η = √(α+1)`). -/
+theorem continuousMapPos_fanLi_stationarity
+    (σ α βhat : ℝ) (hσ : 0 < σ) (hα : -1 < α)
+    (hdisc : 0 ≤ continuousMapPosDisc σ α βhat)
+    (hβ : 0 < continuousMapPos σ α βhat) :
+    fanLi σ α (Real.sqrt (α + 1)) (continuousMapPos σ α βhat) = βhat := by
+  set s := continuityScale σ α
+  set β := continuousMapPos σ α βhat
+  set Δ := continuousMapPosDisc σ α βhat
+  have hα1 : 0 < α + 1 := by linarith
+  have hs2 : s ^ 2 = σ ^ 2 * (α + 1) := by
+    simp only [s, continuityScale]
+    rw [mul_pow, Real.sq_sqrt hα1.le]
+  have hs_pos : 0 < s := by
+    simp only [s, continuityScale]
+    exact mul_pos hσ (Real.sqrt_pos.mpr hα1)
+  have h2β : 2 * β = βhat - s + Real.sqrt Δ := by
+    simp only [β, continuousMapPos, s, continuityScale, Δ, continuousMapPosDisc]
+    ring
+  have hroot : Real.sqrt Δ = 2 * β - βhat + s := by linarith [h2β]
+  have hΔ : Δ = βhat ^ 2 + 2 * βhat * s - 3 * s ^ 2 := by
+    simp only [Δ, continuousMapPosDisc, s, continuityScale]
+    -- `3 * σ² * (α+1) = 3 * (σ √(α+1))²`
+    have : (σ * Real.sqrt (α + 1)) ^ 2 = σ ^ 2 * (α + 1) := by
+      rw [mul_pow, Real.sq_sqrt hα1.le]
+    linarith [this]
+  have hexp : (2 * β - βhat + s) ^ 2 = βhat ^ 2 + 2 * βhat * s - 3 * s ^ 2 := by
+    rw [← hroot, Real.sq_sqrt hdisc, hΔ]
+  -- Identity: (2β - βhat + s)² - (βhat² + 2 βhat s - 3 s²) = -4((β + s)(βhat - β) - s²).
+  have hclear : (β + s) * (βhat - β) = s ^ 2 := by
+    have hdiff :
+        (2 * β - βhat + s) ^ 2 - (βhat ^ 2 + 2 * βhat * s - 3 * s ^ 2) =
+          -4 * ((β + s) * (βhat - β) - s ^ 2) := by ring
+    have hzero :
+        (2 * β - βhat + s) ^ 2 - (βhat ^ 2 + 2 * βhat * s - 3 * s ^ 2) = 0 := by
+      rw [hexp]; ring
+    nlinarith [hdiff, hzero]
+  have hden : s + β ≠ 0 := ne_of_gt (add_pos hs_pos hβ)
+  have hstat : β + σ ^ 2 * (α + 1) / (s + β) = βhat := by
+    have : σ ^ 2 * (α + 1) / (s + β) = βhat - β := by
+      have h := hclear
+      rw [hs2] at h
+      field_simp [hden, add_comm β s] at h ⊢
+      linarith
+    linarith
+  -- `fanLi` multiplies `σ²` by the quotient `(α+1)/(ση+β)`.
+  simp only [fanLi, penaltyDeriv]
+  have hsη : s = σ * Real.sqrt (α + 1) := rfl
+  rw [← hsη]
+  convert hstat using 2
+  exact (mul_div_assoc (σ ^ 2) (α + 1) (s + β)).symm
 
 end LeanWikiLib.Shrinkage.GDP

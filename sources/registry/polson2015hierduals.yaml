@@ -1,0 +1,45 @@
+id: polson2015hierduals
+citekey: polson2015hierduals
+title: Mixtures, envelopes, and hierarchical duality
+authors:
+  - Polson, Nicholas G.
+  - Scott, James G.
+year: 2015
+venue: arXiv preprint
+arxiv: "1406.0177"
+arxiv_version: v2
+msc: []
+license_note: arXiv nonexclusive-distrib/1.0
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/polson2015hierduals/
+  latex_file: mixtures-envelopes-sub2.tex
+  bbl_file: mixtures-envelopes-sub2.bbl
+  acquired_from: https://arxiv.org/e-print/1406.0177
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  abs_url: https://arxiv.org/abs/1406.0177
+digest:
+  status: digested
+  wiki_entry: wiki/sources/polson2015hierduals.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Optimization/SoftThreshold.lean
+    - LeanWikiLib/Shrinkage/LogPenalty.lean
+  verified:
+    - def:soft-threshold (closed-form proximal map)
+    - def:log-penalty / double-Pareto weight derivative
+  pending:
+    - thm:exp-mixture-envelope-duality (Thm. 2; needs Bernstein–Widder)
+    - thm:gaussian-scale-mixture-duality (Thm. 3)
+    - def:completely-monotone + Bochner characterization
+    - Moreau envelope / proximal operator general theory
+related_projects:
+  - glm-oracle
+notes: >
+  Unifies mixture (marginalization) and envelope (profiling) representations of
+  penalties via hierarchical duality. Double-Pareto / log-penalty Example
+  recovers Gamma–Laplace hierarchy and EM weight γ/(a+|x|), matching
+  Armagan–Dunson–Lee GDP and glm-oracle's w_n(t) form. Soft-thresholding is
+  the M-step under exponential/Laplace mixture majorization.

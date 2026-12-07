@@ -8,36 +8,47 @@
 - Bibliographic metadata registered.
 - Native arXiv LaTeX acquired (`gdp_final.tex`); Mathpix not used.
 - Core definitions, propositions, theorems, and EM technique extracted.
-- LeanWiki Lake project bootstrapped (`LeanWikiLib`, Lean/Mathlib `v4.36.0`).
+- LeanWiki Lake project on Lean/Mathlib `v4.37.0-rc1` + Tau Ceti.
 
-## Completed formalizations (this session)
+## Completed formalizations
 
 | Wiki ID | Lean declaration | Status |
 | --- | --- | --- |
 | `def:gdp` | `LeanWikiLib.Shrinkage.GDP.density` (+ positivity/evenness/standard case) | definition + elementary lemmas |
 | `def:gdp-penalty` | `penalty`, `penaltyDeriv`, `fanLi` | definitions |
-| `prop:gdp-thresholding` | `fanLi_pos_of_lt_threshold` | proved; axioms: propext, Classical.choice, Quot.sound |
-| `prop:gdp-continuity` (Fan–Li half) | `fanLi_min_at_zero_of_continuity_param` | proved; closed-form MAP algebra pending |
+| `prop:gdp-thresholding` | `fanLi_pos_of_lt_threshold` | proved |
+| `prop:gdp-continuity` (Fan–Li half) | `fanLi_min_at_zero_of_continuity_param` | proved |
+| continuous MAP stationarity | `continuousMapPos_fanLi_stationarity` | proved |
+| `prop:gdp-scale-mixture` (τ-integrated) | `density_eq_laplaceGammaMixture` | proved |
+| EM weight derivative | `gdpStyleWeight_hasDerivAt` (via `LogPenalty`) | proved |
+| GDP integrates to 1 | `integral_Ioi_density_eq_half`, `integral_density_eq_one` | proved |
 
 ## Priority formalization queue (reusable → project-critical)
 
-1. Closed-form continuous MAP stationarity for `continuousMapPos` / `continuousMapNeg`.
-2. `prop:gdp-scale-mixture` marginalization (highest remaining reusable value).
-3. Laplace-mixture conditional expectation weight `tech:gdp-em-weights`.
-4. GDP as a probability density (integrates to 1) + moments.
-5. `thm:gdp-os-oracle` (closest to adaptive LASSO / glm-oracle one-step theory).
-6. `thm:gdp-map-oracle` epiconvergence argument.
-7. Optional: Gibbs full conditionals; $\kappa$-shrinkage factor identities involving confluent hypergeometric functions.
+1. Closed-form continuous MAP stationarity (**done**).
+2. `prop:gdp-scale-mixture` Laplace–Gamma marginalization (**done**; full Normal–Exp–Gamma hierarchy still optional).
+3. Laplace-mixture conditional expectation weight identity as `E[λ|θ]` (**partial**: derivative form done; measure-theoretic posterior mean pending).
+4. GDP as a probability density (integrates to 1) (**done**; moments still open).
+5. `thm:gdp-os-oracle` — **blocked**: scalar one-step proximal map formalized (`gdpOsCoordinate_is_minimizer`); asymptotic selection/normality needs Fan–Li/Zou–Li rate hypotheses plus linear-model design assumptions outside current LeanWiki asymptotics infrastructure. Knight–Fu / Geyer epiconvergence sources still pending acquisition.
+6. `thm:gdp-map-oracle` — **blocked**: same epiconvergence gap; MAP stationarity for the continuous case is done (`continuousMapPos_fanLi_stationarity`).
+7. Optional: Gibbs full conditionals; $\kappa$-shrinkage factor identities involving confluent hypergeometric functions; GDP moments.
 
-## Missing literature dependencies (not yet ingested)
+## Literature dependencies
 
-- Zou (2006) adaptive LASSO oracle theorem (proof template).
-- Zou & Li (2008) one-step SCAD / nonconcave penalized likelihood.
-- Fan & Li (2001) SCAD / penalty desiderata.
-- Park & Casella (2008) Bayesian LASSO.
-- Carvalho–Polson–Scott horseshoe papers (comparison only).
-- West (1987) scale mixtures of normals.
+**Acquired (PDF; digestion status):**
+- Zou (2006) adaptive LASSO — [src:zou2006adaptive](../sources/zou2006adaptive.md) (digested; `AdaptiveLasso` Lean stubs)
+- Zou & Li (2008) one-step / LLA — [src:zouli2008onestep](../sources/zouli2008onestep.md) (digested)
+- Fan & Li (2001) SCAD / Fan–Li criteria — [src:fanli2001scad](../sources/fanli2001scad.md) (digested; qualitative criteria already in `FanLi.lean`)
+- Park & Casella (2008) Bayesian LASSO — [src:parkcasella2008blasso](../sources/parkcasella2008blasso.md) (digested)
+- West (1987) scale mixtures of normals — [src:west1987scalemixtures](../sources/west1987scalemixtures.md) (digested)
+
+**Still pending acquisition:**
 - Knight & Fu (2000), Geyer (1994) epiconvergence tools.
+- Carvalho–Polson–Scott horseshoe papers (comparison only).
+
+## Related ingested source
+
+- [src:polson2015hierduals](../sources/polson2015hierduals.md): hierarchical duality; soft-threshold M-step and $\mathbb{E}[\lambda\mid x]=\phi'(\lvert x\rvert)$ identity supporting GDP EM weights.
 
 ## Open mathematical questions relative to glm-oracle
 

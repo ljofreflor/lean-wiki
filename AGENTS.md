@@ -17,6 +17,16 @@ Use bibliographic MCPs (arXiv, OpenAlex, Scholar or other verified providers) fo
 ## Digest and formalize
 Extract mathematical definitions, hypotheses, quantifiers, statements, proof strategies and cited dependencies with exact source locations. Treat OCR and LLM extraction as fallible; review critical formulas against source. Each result has a stable identifier, provenance, assumptions, dependency links, informal statement, Lean declaration where available and verification status. Search wiki, Mathlib and Lean search tools before adding declarations. Formalize recursively by dependency and demand; preserve partial progress. Never treat a cited theorem as a proved Lean theorem merely by declaring it as an axiom. Use Lean Blueprint or equivalent dependency tracking. Keep failed attempts with their specific mathematical obstruction and counterexamples. Reuse and generalize when justified, not for abstraction's sake.
 
+### External Lean formalizations
+When a required result is missing from Mathlib, search for existing Lean 4 formalizations outside Mathlib (dedicated theorem repos, Blueprint projects, paper companion repos, Freek’s 1000 theorems trackers, and similar) before reconstructing the proof from literature.
+
+Prefer, in order:
+1. Mathlib (pinned workspace revision).
+2. An audited external Lean formalization with compatible Lean/Mathlib pins, clear license, and `#print axioms` free of unjustified custom axioms.
+3. Reconstructing the proof in LeanWiki from primary sources.
+
+When reusing an external formalization: record repository URL, commit hash, Lean/Mathlib versions, license, exact declaration names, and semantic correspondence with the wiki statement. Prefer a Lake dependency or vendored audited modules over copying opaque proof terms. Do not treat an external `sorry` / `admit` / unjustified axiom as a verified LeanWiki result. If version mismatch blocks direct import, port the audited statements and proofs into LeanWiki rather than weakening the mathematical claim.
+
 ## Proof and verification
 State conjectures precisely; attempt proof and refutation independently. Distinguish missing library infrastructure, unproved claims and false statements. Do not silently weaken or change the target. Pin Lean and Mathlib versions; run lake build and audit transitive axioms with #print axioms; prohibit sorry, admit and new unjustified axioms in verified results. Review semantic correspondence, vacuity and circular assumptions independently of compiler success. Keep incomplete work explicitly labeled and isolated from verified imports. Record exact versions and verification evidence. Do not claim verification when tools have not run.
 

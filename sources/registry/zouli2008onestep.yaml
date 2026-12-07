@@ -1,0 +1,30 @@
+id: zouli2008onestep
+citekey: zouli2008onestep
+title: One-step sparse estimates in nonconcave penalized likelihood models
+authors:
+  - Zou, Hui
+  - Li, Runze
+year: 2008
+venue: The Annals of Statistics 36(4), 1509–1533
+doi: 10.1214/009053607000000802
+arxiv: "0808.1012"
+pmcid: PMC2759727
+acquisition:
+  status: acquired
+  preferred_source: author_pdf
+  local_path: sources/papers/zouli2008onestep/
+  pdf_file: zouli2008onestep.pdf
+  acquired_from: https://runzelipsu.github.io/research/AOS0316.pdf
+  pmc_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2759727/
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  latex_available: false
+  arxiv_eprint_public: false
+digest:
+  status: acquired_not_digested
+  formalization: not_started
+related_projects:
+  - glm-oracle
+notes: >
+  LLA / one-step theory used by Armagan GDP(OS) and Polson–Scott.
+  arXiv e-print source deliberately not public; author PDF acquired.

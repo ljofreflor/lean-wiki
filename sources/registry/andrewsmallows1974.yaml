@@ -1,0 +1,36 @@
+id: andrewsmallows1974
+citekey: andrewsmallows1974
+title: Scale mixtures of normal distributions
+authors:
+  - Andrews, D. F.
+  - Mallows, C. L.
+year: 1974
+venue: Journal of the Royal Statistical Society. Series B (Methodological) 36(1), 99–102
+doi: 10.1111/j.2517-6161.1974.tb00989.x
+acquisition:
+  status: acquired
+  preferred_source: publisher_pdf
+  local_path: sources/papers/andrewsmallows1974/
+  pdf_file: andrewsmallows1974.pdf
+  acquired_from: human_inbox
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  latex_available: false
+digest:
+  status: digested
+  wiki_entry: wiki/sources/andrewsmallows1974.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Probability/NormalScaleMixture.lean
+  verified:
+    - def:normal-scale-mixture-ratio
+    - density formula (2.1) as definition
+  pending:
+    - thm:andrews-mallows-characterization (sufficiency needs Bernstein–Widder)
+    - necessity under dominated differentiation
+related_projects:
+  - glm-oracle
+notes: >
+  Necessary and sufficient conditions for X = Z/V with Z ~ N(0,1) independent
+  of V>0: the map y ↦ f_X(√y) is completely monotone. Proof uses Bernstein's
+  theorem (Widder 1946 / Feller 1966). Central dependency for Polson–Scott Thm. 3.

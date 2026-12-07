@@ -5,6 +5,13 @@
 | ID | Citation | Digest | Formalization |
 | --- | --- | --- | --- |
 | [src:armagan2013gdp](sources/armagan2013gdp.md) | Armagan, Dunson, Lee (2013), *Statistica Sinica* | digested | partial (density + Fan–Li calculus) |
+| [src:polson2015hierduals](sources/polson2015hierduals.md) | Polson, Scott (2015), arXiv:1406.0177 | digested | partial (soft-threshold + log-penalty) |
+| `zou2006adaptive` | Zou (2006) adaptive LASSO | acquired PDF | not started |
+| `zouli2008onestep` | Zou & Li (2008) one-step / LLA | acquired PDF | not started |
+| `fanli2001scad` | Fan & Li (2001) SCAD | acquired PDF | not started |
+| `parkcasella2008blasso` | Park & Casella (2008) Bayesian LASSO | acquired PDF | not started |
+| `west1987scalemixtures` | West (1987) scale mixtures | acquired PDF | not started |
+| [src:andrewsmallows1974](sources/andrewsmallows1974.md) | Andrews & Mallows (1974) | digested | partial (kernel lemmas) |
 
 ## Definitions
 
@@ -12,28 +19,38 @@
 | --- | --- | --- |
 | [def:gdp](definitions/gdp.md) | Generalized double Pareto density | Lean: density + positivity |
 | [def:gdp-penalty](definitions/gdp-penalty.md) | GDP-induced MAP penalty | Lean: penalty / fanLi defs |
+| [def:soft-threshold](definitions/soft-threshold.md) | Soft-thresholding / $\ell_1$ prox | **proved in Lean** |
+| [def:log-penalty](definitions/log-penalty.md) | Double-Pareto / log penalty | Lean: deriv = weight |
+| [def:completely-monotone](definitions/completely-monotone.md) | Completely monotone function | **BW via Tau Ceti** + AM candidate |
+| [def:normal-scale-mixture-ratio](definitions/normal-scale-mixture-ratio.md) | Normal scale mixture $X=Z/V$ | Lean: kernel + positivity |
 
 ## Theorems / propositions
 
 | ID | Title | Status |
 | --- | --- | --- |
-| [prop:gdp-scale-mixture](theorems/gdp-scale-mixture.md) | GDP Normal–Exp–Gamma mixture (Prop. 1) | cited |
+| [thm:andrews-mallows-characterization](theorems/andrews-mallows-characterization.md) | Normal scale-mixture complete monotonicity criterion | weighted-finite $G$ + examples proved; unweighted $G$ open |
+| [prop:gdp-scale-mixture](theorems/gdp-scale-mixture.md) | GDP Normal–Exp–Gamma mixture (Prop. 1) | Laplace–Gamma form proved |
 | [prop:gdp-limits](theorems/gdp-limits.md) | Laplace / Normal–Jeffreys limits (Prop. 2) | cited |
 | [prop:gdp-thresholding](theorems/gdp-thresholding.md) | Thresholding if $\eta<2\sqrt{\alpha+1}$ (Prop. 3) | **proved in Lean** |
 | [prop:gdp-continuity](theorems/gdp-continuity.md) | Continuity at $\eta=\sqrt{\alpha+1}$ (Prop. 4) | **Fan–Li half proved** |
 | [thm:gdp-map-oracle](theorems/gdp-map-oracle.md) | GDP(MAP) oracle properties (Thm. 1) | cited |
 | [thm:gdp-os-oracle](theorems/gdp-os-oracle.md) | GDP(OS) oracle properties (Thm. 2) | cited |
+| [thm:exp-mixture-envelope-duality](theorems/exp-mixture-envelope-duality.md) | Exp-mixture / envelope duality (Polson–Scott Thm. 2) | cited |
+| [thm:gaussian-scale-mixture-duality](theorems/gaussian-scale-mixture-duality.md) | Gaussian scale-mixture duality (Thm. 3) | cited |
 
 ## Techniques
 
 | ID | Title | Status |
 | --- | --- | --- |
 | [tech:gdp-em-weights](techniques/gdp-em-weights.md) | Laplace-mixture EM / one-step weights | cited |
+| [tech:exp-mixture-em-weight](techniques/exp-mixture-em-weight.md) | $\mathbb{E}[\lambda\mid x]=\phi'(\lvert x\rvert)$ | cited (log-penalty case proved) |
 
 ## Frontiers
 
 | ID | Title |
 | --- | --- |
 | [frontier:armagan2013gdp](frontiers/armagan2013gdp.md) | Formalization and dependency frontier for GDP shrinkage |
+| [frontier:polson2015hierduals](frontiers/polson2015hierduals.md) | Hierarchical duality formalization frontier |
+| [frontier:andrewsmallows1974](frontiers/andrewsmallows1974.md) | Andrews–Mallows scale-mixture characterization |
 
 Use stable IDs for definitions, theorems, techniques, conjectures, counterexamples and sources. Separate cited statements from formally verified results. Link to exact Lean declarations and verification evidence when available.
