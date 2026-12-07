@@ -8,22 +8,33 @@ import LeanWikiLib.Shrinkage.EmWeight
 import Mathlib.Tactic
 
 /-!
-# Normal–Exponential–Gamma (NEG) hierarchy
+# Normal–Exponential–Gamma (NEG) versus GDP
 
-Griffin–Brown (2007 CRiSM 07-2): Normal scale mixture with Exp–Gamma mixer on
-the variance, used for MAP / EM adaptive lasso with nonconvex penalization.
+## Armagan–Dunson–Lee GDP (Prop. 1)
 
-After integrating the Normal–Exp layer one obtains a Laplace density whose rate
-is Gamma-mixed — exactly the Laplace–Gamma representation of GDP
-(`LeanWikiLib.Shrinkage.GDP.density_eq_laplaceGammaMixture`).
+```
+θ ~ N(0, τ),   τ ~ Exp(λ²/2),   λ ~ Gamma(α, η)
+```
+After integrating `τ`, one obtains a **Laplace mixture with Gamma mixing on the
+Laplace rate `λ`**, with closed-form marginal GDP(`ξ=η/α`, `α`).
 
-Thus Griffin NEG (variance hierarchy) and Armagan–Dunson–Lee GDP (Laplace-rate
-hierarchy) describe the same marginal prior family; they differ in computational
-representation (EM on `ψ` vs EM on Laplace rates / closed-form log-penalty).
+## Griffin–Brown NEG
 
-glm-oracle works in the Laplace-rate parameterization:
-`w(t) = ∫ λ² e^{-tλ} dπ / ∫ λ e^{-tλ} dπ`, which for Gamma `π` equals
-`(α+1)/(η+t)` (`gammaEmWeight_eq`).
+Griffin–Brown place a mixing distribution on **`λ²`** (not on `λ`). Armagan et
+al. (Prop. 1 discussion) state explicitly that this yields a marginal on `θ`
+**with no simple analytic form**, and is therefore a *different* hierarchical
+distribution from GDP.
+
+## Semantic rule
+
+Do **not** identify NEG with GDP. Shared computational themes (Normal–Exp
+augmentation, EM for MAP, adaptive shrinkage) do not imply equal mixing
+measures or equal EM weights.
+
+glm-oracle's candidate weight
+`w(t)=∫ λ² e^{-tλ} dπ / ∫ λ e^{-tλ} dπ` is the Laplace-**rate** EM weight,
+matching GDP / Gamma-on-`λ` mixers (`gammaEmWeight`), not Griffin's Gamma-on-`λ²`
+hierarchy.
 -/
 
 namespace LeanWikiLib.Shrinkage.NEG
@@ -31,32 +42,38 @@ namespace LeanWikiLib.Shrinkage.NEG
 open LeanWikiLib.Shrinkage
 open LeanWikiLib.Shrinkage.GDP
 
-/-- Griffin–Brown Exp–Gamma mixer density on the Normal variance scale
-`ψ > 0` (shape `λ`, scale related to `γ`), recorded as a Gamma density in the
-rate parameterization used by GDP Prop. 1. -/
-noncomputable abbrev expGammaMixer (shape scaleSq ψ : ℝ) : ℝ :=
-  gammaShapeRateDensity shape scaleSq ψ
+/-- GDP Prop. 1 mixer: Gamma on the Laplace rate `λ`. -/
+structure GdpRateMixer where
+  α : ℝ
+  η : ℝ
+  hα : 0 < α
+  hη : 0 < η
 
-/-- After integrating Normal–Exp, the coefficient prior is a Laplace–Gamma
-mixture — identified with GDP. -/
-theorem neg_marginal_eq_gdp
-    (α η θ : ℝ) (hα : 0 < α) (hη : 0 < η) :
-    (∫ rate in Set.Ioi (0 : ℝ), laplaceGammaIntegrand α η θ rate) =
-      density (η / α) α θ :=
-  density_eq_laplaceGammaMixture α η θ hα hη
+/-- Griffin–Brown mixer marker: Gamma on `λ²` (distinct from `GdpRateMixer`). -/
+structure NegLambdaSqMixer where
+  shape : ℝ
+  rate : ℝ
+  hshape : 0 < shape
+  hrate : 0 < rate
 
-/-- MAP / EM weight in the Laplace-rate view of NEG/GDP equals the closed-form
-Gamma EM weight (and hence the log-penalty derivative). -/
-theorem neg_emWeight_eq_logPenalty
-    (α η t : ℝ) (hα : 0 < α) (hη : 0 < η) (ht : 0 ≤ t) :
-    gammaEmWeight α η t = logPenaltyWeight (α + 1) η t :=
-  gammaEmWeight_eq_logPenaltyWeight α η t hα hη ht
+/-- GDP Laplace–Gamma integrand uses Gamma-on-`λ` (not Gamma-on-`λ²`). -/
+theorem gdp_uses_gammaOnRate
+    (α η θ rate : ℝ) (hrate : 0 < rate) :
+    laplaceGammaIntegrand α η θ rate =
+      laplaceRateDensity rate θ * gammaShapeRateDensity α η rate :=
+  rfl
 
-/-- Fan–Li unbiasedness form: large signals receive vanishing NEG/GDP weight. -/
-theorem neg_emWeight_vanishes_large
-    (α η t ε : ℝ) (hα : 0 < α) (hη : 0 < η) (hε : 0 < ε)
-    (ht : (α + 1) / ε - η < t) (ht0 : 0 ≤ t) :
-    gammaEmWeight α η t < ε :=
-  gammaEmWeight_lt_of_large α η t ε hα hη hε ht ht0
+/-- Closed-form EM weight for Gamma-on-`λ` (GDP / glm-oracle), recorded here to
+contrast with the missing closed form for Gamma-on-`λ²` (NEG). -/
+theorem gdp_emWeight_eq
+    (M : GdpRateMixer) (t : ℝ) (ht : 0 ≤ t) :
+    gammaEmWeight M.α M.η t = (M.α + 1) / (M.η + t) :=
+  gammaEmWeight_eq M.α M.η t M.hα M.hη ht
+
+/-- Witness that both mixer parameter records can be inhabited simultaneously
+without providing any equality/coercion between hierarchies. -/
+theorem both_mixers_inhabited :
+    Nonempty GdpRateMixer ∧ Nonempty NegLambdaSqMixer :=
+  ⟨⟨⟨1, 1, by norm_num, by norm_num⟩⟩, ⟨⟨1, 1, by norm_num, by norm_num⟩⟩⟩
 
 end LeanWikiLib.Shrinkage.NEG

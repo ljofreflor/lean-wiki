@@ -1,30 +1,30 @@
-# Formalization frontier: Griffin NEG / BaLasso / Johnson PEF
+# Formalization frontier: Griffin NEG / BaLasso / Johnson PEF (audited)
 
-**Stable ID:** `frontier:griffin-balasso-johnson-2026-12`  
-**Sources:** [src:griffinbrown2007neg](../sources/griffinbrown2007neg.md), [src:lengtrannot2010balasso](../sources/lengtrannot2010balasso.md), [src:johnsonlinzeng2008pef](../sources/johnsonlinzeng2008pef.md)
+**Stable ID:** `frontier:griffin-balasso-johnson-2026-12`
 
-## Completed this session
+## Semantic corrections (2026-12-07 audit)
 
-| Result | Lean | Status |
-| --- | --- | --- |
-| Gamma EM weight closed form `(α+1)/(η+t)` | `gammaEmWeight_eq` | proved |
-| Identity with log-penalty weight | `gammaEmWeight_eq_logPenaltyWeight` | proved |
-| Large-signal vanishing | `gammaEmWeight_lt_of_large` | proved |
-| NEG ≡ GDP (Laplace–Gamma view) | `neg_marginal_eq_gdp` | proved (reuse) |
-| Johnson C.2 predicates + log-penalty sparsity lower bound | `OraclePenaltyConditions` | defs + algebraic half |
-| BaLasso hierarchy markers / contrast | `BaLasso.lean` | structural |
+1. **Johnson C.2(b)** uses `√n · inf q → ∞` (not `n · inf`). Full C.2 includes
+   active `q' → 0`. Documented bridge `q_n = w_n / n`.
+2. **NEG ≠ GDP.** Armagan Prop. 1: GDP mixes Gamma on Laplace rate `λ`.
+   Griffin mixes on `λ²`; marginal has no simple closed form. Lean no longer
+   identifies the hierarchies.
 
-## Remaining blockers
+## Verified Lean
 
-1. Johnson PDF (appendix proofs of Thm. 1; C.1 details).
-2. Measure-theoretic posterior mean `E[λ\|t]` = `w(t)` for general `π` (beyond Gamma closed form).
-3. Parabolic-cylinder NEG density (Griffin eq. (3)) — optional; GDP form preferred.
-4. GLM score C.1 linearization for logistic/Poisson (uses `ExpFamilyCumulant`).
-5. Knight–Fu / Geyer PDFs still pending for argmin asymptotics.
+| Result | Status |
+| --- | --- |
+| `OraclePenaltyCondition` (a₁+a₂+b, √n sparsity) | defs + algebraic theorems |
+| `q = w/n` active-rate bridge | proved |
+| `logPenalty_oracleSparse_of_lower` (√n) | proved |
+| `logPenalty_oracleActiveDeriv_of_gamma_tendsto` | proved |
+| `GdpRateMixer` vs `NegLambdaSqMixer` | separated |
+| `InversePrior` Bernstein existence + Johnson bridge | proved |
+| Gamma EM weight closed form | unchanged benchmark |
 
-## glm-oracle application
+## Remaining
 
-Project Lake package `GlmOracle` now imports LeanWiki and proves:
-* `gammaOracleWeight_eq`
-* `gammaPenalty_oracleSparse_of_rates` (C.2(b) criterion)
-* originality reassessment module
+* Johnson PDF (appendix proofs)
+* Measure-theoretic properness (`μ{0}=0`, moment bounds)
+* Sparse-rate bridge `OracleSparse ↔ WeightOracleSparse` (scaling of `sInf`)
+* Inverse design: concrete non-Gamma `(π_θ, T)` with proved weight oracle rates

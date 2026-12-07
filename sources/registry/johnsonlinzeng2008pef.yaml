@@ -27,17 +27,18 @@ digest:
   lean_modules:
     - LeanWikiLib/Statistics/OraclePenaltyConditions.lean
   verified:
-    - OracleUnbiased / OracleSparse / OraclePenaltyCondition defs
+    - OracleUnbiased / OracleActiveDeriv / OracleSparse (√n factor)
+    - q_n = w_n/n bridge (active rates)
     - logPenalty_sInf_lower_bound
-    - logPenalty_oracleSparse_of_lower
-    - logPenaltyRateCondition
+    - logPenalty_oracleSparse_of_lower (√n)
+    - logPenalty_oracleActiveDeriv_of_gamma_tendsto
   pending:
     - C.1 Z-estimator linearization
     - Theorem 1 root-n existence / sparsity / normality
+    - sparse-rate sInf scaling bridge WeightOracleSparse ↔ OracleSparse
     - Buckley–James corollary
 related_projects:
   - glm-oracle
 notes: >
-  Abstract Fan–Li-type C.2 for general estimating functions (incl. discrete).
-  Log-penalty q=λ/|θ| listed as satisfying C.2 under √n λ→0 and nλ→∞.
-  Does not construct hierarchical priors; supplies target conditions for w_n.
+  C.2(b) uses √n·inf q→∞ (corrected from erroneous n·inf draft). Full C.2
+  includes q'→0. Relates to total-likelihood EM weights by q=w/n.

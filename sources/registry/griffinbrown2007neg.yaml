@@ -22,12 +22,9 @@ digest:
   formalization: partial
   lean_modules:
     - LeanWikiLib/Shrinkage/NormalExpGamma.lean
-    - LeanWikiLib/Shrinkage/EmWeight.lean
-    - LeanWikiLib/Shrinkage/GDP/ScaleMixture.lean
   verified:
-    - neg_marginal_eq_gdp (via GDP Laplace–Gamma identity)
-    - neg_emWeight_eq_logPenalty
-    - neg_emWeight_vanishes_large
+    - NegLambdaSqMixer vs GdpRateMixer separation
+    - gdp_emWeight_eq (GDP-only closed form, contrast)
   pending:
     - parabolic-cylinder closed form of NEG density
     - EM E-step E[1/ψ | β] identities
@@ -35,7 +32,6 @@ digest:
 related_projects:
   - glm-oracle
 notes: >
-  NEG = Normal–Exp–Gamma variance hierarchy. After integrating Normal–Exp,
-  equivalent to Laplace–Gamma / GDP. MAP via EM on ψ; oracle property discussed
-  via Fan–Li penalty-derivative criterion. Gaussian linear models; GLM mentioned
-  as straightforward but not proved.
+  NEG mixes on λ² (Griffin–Brown). GDP mixes Gamma on Laplace rate λ (Armagan
+  Prop. 1). Do not identify. MAP via EM; Fan–Li derivative oracle discussion.
+  Gaussian linear models; GLM mentioned but not proved.

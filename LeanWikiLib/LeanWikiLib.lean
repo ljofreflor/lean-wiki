@@ -25,5 +25,6 @@ import LeanWikiLib.Shrinkage.LogPenaltyEnvelope
 import LeanWikiLib.Shrinkage.EmWeight
 import LeanWikiLib.Shrinkage.NormalExpGamma
 import LeanWikiLib.Shrinkage.BaLasso
+import LeanWikiLib.Shrinkage.InversePrior
 import LeanWikiLib.Statistics.OraclePenaltyConditions
 
