@@ -1,0 +1,54 @@
+id: armagan2013gdp
+citekey: armagan2013gdp
+title: Generalized double Pareto shrinkage
+authors:
+  - Armagan, Artin
+  - Dunson, David B.
+  - Lee, Jaeyong
+year: 2013
+venue: Statistica Sinica 23(1), 119–143
+doi: 10.5705/ss.2011.048
+arxiv: "1104.0861"
+arxiv_version: v4
+pmid: "24478567"
+pmcid: PMC3903426
+zbmath: "1259.62061"
+msc:
+  - "62J07"
+  - "62F15"
+  - "65C40"
+  - "65C60"
+license_note: arXiv nonexclusive-distrib/1.0; Statistica Sinica published version; PMC author manuscript
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/armagan2013gdp/
+  latex_file: gdp_final.tex
+  acquired_from: https://arxiv.org/e-print/1104.0861
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  pmc_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3903426/
+  publisher_pdf: https://www3.stat.sinica.edu.tw/sstest/oldpdf/A23n16.pdf
+digest:
+  status: digested
+  wiki_entry: wiki/sources/armagan2013gdp.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Shrinkage/GDP/Basic.lean
+    - LeanWikiLib/Shrinkage/GDP/FanLi.lean
+  verified:
+    - def:gdp (density + positivity)
+    - prop:gdp-thresholding
+    - prop:gdp-continuity (Fan–Li min-at-zero half)
+  pending:
+    - continuous MAP closed-form stationarity
+    - prop:gdp-scale-mixture
+    - tech:gdp-em-weights
+    - thm:gdp-map-oracle
+    - thm:gdp-os-oracle
+related_projects:
+  - glm-oracle
+notes: >
+  Primary antecedent for glm-oracle Laplace-mixture EM / one-step weighted LASSO
+  oracle analysis. Prefer native TeX formulas over PMC HTML (OCR errors in
+  thresholding constants and asymptotic rates).

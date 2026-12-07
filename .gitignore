@@ -5,6 +5,7 @@
 __pycache__/
 .cache/
 .lake/
+**/.lake/
 inbox/**
 !inbox/README.md
 sources/private/
@@ -13,3 +14,4 @@ sources/papers/
 *.tex.zip
 *.mmd
 *.lines.json
+LeanWikiLib/axiom_audit.lean
