@@ -22,4 +22,8 @@ import LeanWikiLib.Shrinkage.GDP.ScaleMixture
 import LeanWikiLib.Shrinkage.GDP.Normalize
 import LeanWikiLib.Shrinkage.LogPenalty
 import LeanWikiLib.Shrinkage.LogPenaltyEnvelope
+import LeanWikiLib.Shrinkage.EmWeight
+import LeanWikiLib.Shrinkage.NormalExpGamma
+import LeanWikiLib.Shrinkage.BaLasso
+import LeanWikiLib.Statistics.OraclePenaltyConditions
 

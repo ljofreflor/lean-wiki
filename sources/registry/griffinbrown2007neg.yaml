@@ -1,0 +1,41 @@
+id: griffinbrown2007neg
+citekey: griffinbrown2007neg
+title: Bayesian adaptive lassos with non-convex penalization
+authors:
+  - Griffin, Jim E.
+  - Brown, Philip J.
+year: 2007
+venue: CRiSM Working Paper 07-2v2 (University of Warwick)
+url: https://wrap.warwick.ac.uk/id/eprint/35537/
+pdf_url: https://wrap.warwick.ac.uk/id/eprint/35537/1/WRAP_Griffin_07-2wv2.pdf
+acquisition:
+  status: acquired
+  preferred_source: wrap_pdf
+  local_path: sources/papers/griffinbrown2007neg/
+  pdf_file: WRAP_Griffin_07-2wv2.pdf
+  acquired_from: https://wrap.warwick.ac.uk/id/eprint/35537/1/WRAP_Griffin_07-2wv2.pdf
+  acquired_on: 2026-12-07
+  mathpix_used: false
+digest:
+  status: digested
+  wiki_entry: wiki/sources/griffinbrown2007neg.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Shrinkage/NormalExpGamma.lean
+    - LeanWikiLib/Shrinkage/EmWeight.lean
+    - LeanWikiLib/Shrinkage/GDP/ScaleMixture.lean
+  verified:
+    - neg_marginal_eq_gdp (via GDP Laplace–Gamma identity)
+    - neg_emWeight_eq_logPenalty
+    - neg_emWeight_vanishes_large
+  pending:
+    - parabolic-cylinder closed form of NEG density
+    - EM E-step E[1/ψ | β] identities
+    - MAP multimodality / k>n uniqueness counterexamples
+related_projects:
+  - glm-oracle
+notes: >
+  NEG = Normal–Exp–Gamma variance hierarchy. After integrating Normal–Exp,
+  equivalent to Laplace–Gamma / GDP. MAP via EM on ψ; oracle property discussed
+  via Fan–Li penalty-derivative criterion. Gaussian linear models; GLM mentioned
+  as straightforward but not proved.

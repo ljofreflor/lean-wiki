@@ -1,0 +1,40 @@
+id: lengtrannot2010balasso
+citekey: lengtrannot2010balasso
+title: Bayesian Adaptive Lasso
+authors:
+  - Leng, Chenlei
+  - Tran, Minh Ngoc
+  - Nott, David
+year: 2010
+venue: arXiv preprint
+arxiv: "1009.2300"
+arxiv_version: v1
+url: https://arxiv.org/abs/1009.2300
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/lengtrannot2010balasso/
+  latex_file: balasso_arxiv.tex
+  pdf_file: 1009.2300.pdf
+  acquired_from: https://arxiv.org/e-print/1009.2300
+  acquired_on: 2026-12-07
+  mathpix_used: false
+digest:
+  status: digested
+  wiki_entry: wiki/sources/lengtrannot2010balasso.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Shrinkage/BaLasso.lean
+  verified:
+    - RateSquareGammaPrior structure
+    - ebDeltaUpdate positivity
+    - contrast with gammaOnRate_emWeight
+  pending:
+    - measure-theoretic Gamma-on-λ² conditional moments
+    - LSA GLM approximation identities
+    - Gibbs full conditionals
+related_projects:
+  - glm-oracle
+notes: >
+  Coefficient-specific λ_j with λ_j² ~ Gamma(r,δ); EB-EM and hierarchical Bayes;
+  LSA extension to logistic/GLM. Distinct from glm-oracle Gamma-on-rate mixer.

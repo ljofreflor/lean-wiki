@@ -1,0 +1,43 @@
+id: johnsonlinzeng2008pef
+citekey: johnsonlinzeng2008pef
+title: Penalized Estimating Functions and Variable Selection in Semiparametric Regression Models
+authors:
+  - Johnson, Brent A.
+  - Lin, D. Y.
+  - Zeng, Donglin
+year: 2008
+venue: Journal of the American Statistical Association 103(482), 672–680
+doi: 10.1198/016214508000000184
+pmid: "20376193"
+pmcid: PMC2850080
+url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2850080/
+acquisition:
+  status: partial
+  preferred_source: pmc_pdf
+  local_path: sources/papers/johnsonlinzeng2008pef/
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  note: >
+    PMC HTML digested for Condition C.2 / Theorem 1. PDF downloads returned
+    HTML placeholders (nihms/pmc ~1.8KB); registered in pending.jsonl.
+digest:
+  status: digested_html
+  wiki_entry: wiki/sources/johnsonlinzeng2008pef.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Statistics/OraclePenaltyConditions.lean
+  verified:
+    - OracleUnbiased / OracleSparse / OraclePenaltyCondition defs
+    - logPenalty_sInf_lower_bound
+    - logPenalty_oracleSparse_of_lower
+    - logPenaltyRateCondition
+  pending:
+    - C.1 Z-estimator linearization
+    - Theorem 1 root-n existence / sparsity / normality
+    - Buckley–James corollary
+related_projects:
+  - glm-oracle
+notes: >
+  Abstract Fan–Li-type C.2 for general estimating functions (incl. discrete).
+  Log-penalty q=λ/|θ| listed as satisfying C.2 under √n λ→0 and nλ→∞.
+  Does not construct hierarchical priors; supplies target conditions for w_n.
