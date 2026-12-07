@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.cache/
+.lake/
+inbox/**
+!inbox/README.md
+sources/private/
+sources/papers/
+*.pdf
+*.tex.zip
+*.mmd
+*.lines.json
