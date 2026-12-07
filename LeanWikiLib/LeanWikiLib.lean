@@ -4,6 +4,10 @@ import LeanWikiLib.Analysis.CompletelyMonotone.Closures
 import LeanWikiLib.Analysis.CompletelyMonotone.ExpMixture
 import LeanWikiLib.Optimization.SoftThreshold
 import LeanWikiLib.Optimization.AdaptiveLasso
+import LeanWikiLib.Optimization.WeightedLasso
+import LeanWikiLib.Optimization.WeightedLassoFinite
+import LeanWikiLib.Optimization.LogisticPotential
+import LeanWikiLib.Optimization.PoissonPotential
 import LeanWikiLib.Optimization.ConcaveEnvelope
 import LeanWikiLib.Probability.NormalScaleMixture
 import LeanWikiLib.Probability.AndrewsMallows

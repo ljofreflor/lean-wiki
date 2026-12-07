@@ -42,6 +42,9 @@
 - Park & Casella (2008) Bayesian LASSO — [src:parkcasella2008blasso](../sources/parkcasella2008blasso.md) (digested)
 - West (1987) scale mixtures of normals — [src:west1987scalemixtures](../sources/west1987scalemixtures.md) (digested)
 
+**Newly linked:**
+- Huang & Zhang (2012) weighted Lasso for convex losses / GLM — [src:huangzhang2012apcm](../sources/huangzhang2012apcm.md) (1D Bregman/KKT/Lem.1/GIF + logistic Hessian formalized; HD oracles blocked)
+
 **Still pending acquisition:**
 - Knight & Fu (2000), Geyer (1994) epiconvergence tools.
 - Carvalho–Polson–Scott horseshoe papers (comparison only).

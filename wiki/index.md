@@ -12,6 +12,12 @@
 | `parkcasella2008blasso` | Park & Casella (2008) Bayesian LASSO | acquired PDF | not started |
 | `west1987scalemixtures` | West (1987) scale mixtures | acquired PDF | not started |
 | [src:andrewsmallows1974](sources/andrewsmallows1974.md) | Andrews & Mallows (1974) | digested | partial (kernel lemmas) |
+| [src:huangzhang2012apcm](sources/huangzhang2012apcm.md) | Huang & Zhang (2012), *JMLR* / arXiv:1112.6363 | digested | partial (1D Bregman/KKT/Lem.1/GIF; HD blocked) |
+| [src:zou2006adaptive](sources/zou2006adaptive.md) | Zou (2006) adaptive LASSO | digested | SoftThreshold / AdaptiveLasso stubs |
+| [src:zouli2008onestep](sources/zouli2008onestep.md) | Zou & Li (2008) one-step / LLA | digested | cited |
+| [src:fanli2001scad](sources/fanli2001scad.md) | Fan & Li (2001) SCAD | digested | Fan–Li criteria in GDP |
+| [src:parkcasella2008blasso](sources/parkcasella2008blasso.md) | Park & Casella (2008) Bayesian LASSO | digested | cited |
+| [src:west1987scalemixtures](sources/west1987scalemixtures.md) | West (1987) scale mixtures | digested | cited |
 
 ## Definitions
 
@@ -23,12 +29,21 @@
 | [def:log-penalty](definitions/log-penalty.md) | Double-Pareto / log penalty | Lean: deriv = weight |
 | [def:completely-monotone](definitions/completely-monotone.md) | Completely monotone function | **BW via Tau Ceti** + AM candidate |
 | [def:normal-scale-mixture-ratio](definitions/normal-scale-mixture-ratio.md) | Normal scale mixture $X=Z/V$ | Lean: kernel + positivity |
+| [def:weighted-lasso-convex-loss](definitions/weighted-lasso-convex-loss.md) | Huang–Zhang weighted absolute-penalized loss | Lean: 1D defs + cone/GIF |
 
 ## Theorems / propositions
 
 | ID | Title | Status |
 | --- | --- | --- |
 | [thm:andrews-mallows-characterization](theorems/andrews-mallows-characterization.md) | Normal scale-mixture complete monotonicity criterion | weighted-finite $G$ + examples proved; unweighted $G$ open |
+| [thm:weighted-lasso-quadratic-soft-threshold](theorems/weighted-lasso-quadratic-soft-threshold.md) | Quadratic weighted Lasso = soft-threshold | **proved in Lean** |
+| [thm:huang-zhang-bregman-nonneg](theorems/huang-zhang-bregman-nonneg.md) | Bregman / symmetrized $\Delta\ge 0$ | **proved in Lean** |
+| [thm:huang-zhang-kkt-minimizer](theorems/huang-zhang-kkt-minimizer.md) | Weighted Lasso KKT ⇒ minimizer (1D) | **proved in Lean** |
+| [thm:huang-zhang-lemma1-slow-rate](theorems/huang-zhang-lemma1-slow-rate.md) | Lemma 1(i) slow-rate bound (1D) | **proved in Lean** |
+| [thm:huang-zhang-quadratic-gif-error](theorems/huang-zhang-quadratic-gif-error.md) | Quadratic GIF absolute-error bound | **proved in Lean** |
+| [thm:huang-zhang-logistic-hessian](theorems/huang-zhang-logistic-hessian.md) | Scalar logistic $\psi''$ + convexity | **proved in Lean** |
+| [thm:huang-zhang-poisson-hessian](theorems/huang-zhang-poisson-hessian.md) | Scalar Poisson $\psi=e^\beta$ convexity | **proved in Lean** |
+| [thm:huang-zhang-separable-finite](theorems/huang-zhang-separable-finite.md) | Separable finite-$p$ KKT ⇒ min | **proved in Lean** |
 | [prop:gdp-scale-mixture](theorems/gdp-scale-mixture.md) | GDP Normal–Exp–Gamma mixture (Prop. 1) | Laplace–Gamma form proved |
 | [prop:gdp-limits](theorems/gdp-limits.md) | Laplace / Normal–Jeffreys limits (Prop. 2) | cited |
 | [prop:gdp-thresholding](theorems/gdp-thresholding.md) | Thresholding if $\eta<2\sqrt{\alpha+1}$ (Prop. 3) | **proved in Lean** |
@@ -52,5 +67,6 @@
 | [frontier:armagan2013gdp](frontiers/armagan2013gdp.md) | Formalization and dependency frontier for GDP shrinkage |
 | [frontier:polson2015hierduals](frontiers/polson2015hierduals.md) | Hierarchical duality formalization frontier |
 | [frontier:andrewsmallows1974](frontiers/andrewsmallows1974.md) | Andrews–Mallows scale-mixture characterization |
+| [frontier:huangzhang2012apcm](frontiers/huangzhang2012apcm.md) | Weighted Lasso / convex-loss oracle inequalities |
 
 Use stable IDs for definitions, theorems, techniques, conjectures, counterexamples and sources. Separate cited statements from formally verified results. Link to exact Lean declarations and verification evidence when available.

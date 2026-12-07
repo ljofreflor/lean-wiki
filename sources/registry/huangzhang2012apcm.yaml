@@ -1,0 +1,50 @@
+id: huangzhang2012apcm
+citekey: huangzhang2012apcm
+title: Estimation and Selection via Absolute Penalized Convex Minimization And Its Multistage Adaptive Applications
+authors:
+  - Huang, Jian
+  - Zhang, Cun-Hui
+year: 2012
+venue: Journal of Machine Learning Research
+volume: "13"
+number: "58"
+pages: 1839–1864
+doi: null
+pmid: "24348100"
+pmcid: PMC3860326
+arxiv: "1112.6363"
+arxiv_version: v1
+msc: []
+license_note: arXiv nonexclusive-distrib/1.0; JMLR open access
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/huangzhang2012apcm/
+  latex_file: JMLR-rev.tex
+  bbl_file: JMLR-rev.bbl
+  acquired_from: https://arxiv.org/e-print/1112.6363
+  acquired_on: 2026-12-07
+  mathpix_used: false
+  abs_url: https://arxiv.org/abs/1112.6363
+  pdf_url: https://arxiv.org/pdf/1112.6363
+digest:
+  status: digested
+  wiki_entry: wiki/sources/huangzhang2012apcm.md
+  formalization: partial
+  lean_modules:
+    - LeanWikiLib/Optimization/WeightedLasso.lean
+  verified:
+    - def:weighted-lasso-convex-loss (1D quadratic case)
+    - thm:weighted-lasso-quadratic-soft-threshold (IsMinOn)
+  pending:
+    - Lem.1 basic / Bregman inequalities (finite-d)
+    - Thm. th-est GIF oracle inequalities
+    - selection consistency (Thm. th-select)
+    - multistage adaptive recursion
+related_projects:
+  - glm-oracle
+notes: >
+  Weighted ℓ1-penalized estimation for general convex losses including GLMs.
+  Provides the convex-analysis scaffolding (KKT, Bregman Δ, cone invertibility)
+  underlying adaptive / multistage weighted Lasso oracle inequalities used by
+  glm-oracle and GDP(OS)-style one-step schemes.
