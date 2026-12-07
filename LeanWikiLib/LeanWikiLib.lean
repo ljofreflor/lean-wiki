@@ -8,9 +8,14 @@ import LeanWikiLib.Optimization.WeightedLasso
 import LeanWikiLib.Optimization.WeightedLassoFinite
 import LeanWikiLib.Optimization.LogisticPotential
 import LeanWikiLib.Optimization.PoissonPotential
+import LeanWikiLib.Optimization.MultistageAdaptive
 import LeanWikiLib.Optimization.ConcaveEnvelope
+import LeanWikiLib.Analysis.ConvexArgmin
+import LeanWikiLib.Statistics.DesignConditions
 import LeanWikiLib.Probability.NormalScaleMixture
 import LeanWikiLib.Probability.AndrewsMallows
+import LeanWikiLib.Probability.ExpFamilyCumulant
+import LeanWikiLib.Probability.ExpectationMaximization
 import LeanWikiLib.Shrinkage.GDP.Basic
 import LeanWikiLib.Shrinkage.GDP.FanLi
 import LeanWikiLib.Shrinkage.GDP.ScaleMixture

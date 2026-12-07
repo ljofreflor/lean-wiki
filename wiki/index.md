@@ -13,6 +13,14 @@
 | `west1987scalemixtures` | West (1987) scale mixtures | acquired PDF | not started |
 | [src:andrewsmallows1974](sources/andrewsmallows1974.md) | Andrews & Mallows (1974) | digested | partial (kernel lemmas) |
 | [src:huangzhang2012apcm](sources/huangzhang2012apcm.md) | Huang & Zhang (2012), *JMLR* / arXiv:1112.6363 | digested | partial (1D Bregman/KKT/Lem.1/GIF; HD blocked) |
+| [src:vandegeerbuhlmann2009lassocond](sources/vandegeerbuhlmann2009lassocond.md) | van de Geer & Bühlmann (2009) / 0910.0722 | digested | RE⇒compatibility proved |
+| [src:hjortpollard2011convex](sources/hjortpollard2011convex.md) | Hjort & Pollard / 1107.3806 | digested | ConvexArgmin Lem.2 proved |
+| [src:fanxuezou2014strongoracle](sources/fanxuezou2014strongoracle.md) | Fan–Xue–Zou / 1210.5992 | digested | LLA fixed-point proved |
+| [src:poetscherschneider2009adaptive](sources/poetscherschneider2009adaptive.md) | Pötscher–Schneider / 0801.4627 | digested | distributional limits blocked |
+| [src:wainwrightjordan2008gmef](sources/wainwrightjordan2008gmef.md) | Wainwright–Jordan (2008) | digested | Bernoulli/Poisson cumulants |
+| [src:wu1983em](sources/wu1983em.md) | Wu (1983) EM | partial (IMS PDF pending) | finite EM mono proved |
+| [src:knightfu2000lasso](sources/knightfu2000lasso.md) | Knight–Fu (2000) | pending PDF | blocked |
+| [src:geyer1994constrained](sources/geyer1994constrained.md) | Geyer (1994) | pending PDF | blocked |
 | [src:zou2006adaptive](sources/zou2006adaptive.md) | Zou (2006) adaptive LASSO | digested | SoftThreshold / AdaptiveLasso stubs |
 | [src:zouli2008onestep](sources/zouli2008onestep.md) | Zou & Li (2008) one-step / LLA | digested | cited |
 | [src:fanli2001scad](sources/fanli2001scad.md) | Fan & Li (2001) SCAD | digested | Fan–Li criteria in GDP |
@@ -68,5 +76,6 @@
 | [frontier:polson2015hierduals](frontiers/polson2015hierduals.md) | Hierarchical duality formalization frontier |
 | [frontier:andrewsmallows1974](frontiers/andrewsmallows1974.md) | Andrews–Mallows scale-mixture characterization |
 | [frontier:huangzhang2012apcm](frontiers/huangzhang2012apcm.md) | Weighted Lasso / convex-loss oracle inequalities |
+| [frontier:literature-batch-2026-12](frontiers/literature-batch-2026-12.md) | Oracle / design / EM / tilting literature batch |
 
 Use stable IDs for definitions, theorems, techniques, conjectures, counterexamples and sources. Separate cited statements from formally verified results. Link to exact Lean declarations and verification evidence when available.

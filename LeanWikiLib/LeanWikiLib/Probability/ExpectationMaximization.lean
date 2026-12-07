@@ -1,0 +1,147 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic
+
+/-!
+# EM monotonicity for finite latent variables (Wu 1983 core)
+
+Authority: Wu, *Ann. Statist.* 11:95–103 (1983), DOI 10.1214/aos/1176346060.
+-/
+
+namespace LeanWikiLib.Probability.ExpectationMaximization
+
+open Finset Real
+
+variable {Θ Z : Type*} [Fintype Z] [Nonempty Z]
+variable (f : Θ → Z → ℝ)
+
+noncomputable def observedLogLik (θ : Θ) : ℝ :=
+  log (∑ z : Z, exp (f θ z))
+
+noncomputable def emQ (θ : Θ) (q : Z → ℝ) : ℝ :=
+  ∑ z : Z, q z * f θ z
+
+noncomputable def entropy (q : Z → ℝ) : ℝ :=
+  -∑ z : Z, q z * log (q z)
+
+noncomputable def posterior (θ : Θ) (z : Z) : ℝ :=
+  exp (f θ z) / ∑ z' : Z, exp (f θ z')
+
+lemma sum_exp_pos (θ : Θ) : 0 < ∑ z : Z, exp (f θ z) := by
+  obtain ⟨z0⟩ := ‹Nonempty Z›
+  exact sum_pos' (fun _ _ => (exp_pos _).le) ⟨z0, mem_univ _, exp_pos _⟩
+
+lemma posterior_pos (θ : Θ) (z : Z) : 0 < posterior f θ z :=
+  div_pos (exp_pos _) (sum_exp_pos f θ)
+
+lemma posterior_sum (θ : Θ) : ∑ z : Z, posterior f θ z = 1 := by
+  simp only [posterior, ← sum_div]
+  field_simp [(sum_exp_pos f θ).ne']
+
+omit [Nonempty Z] in
+lemma kl_nonneg (q p : Z → ℝ) (hq0 : ∀ z, 0 < q z) (hp0 : ∀ z, 0 < p z)
+    (hq1 : ∑ z, q z = 1) (hp1 : ∑ z, p z = 1) :
+    0 ≤ ∑ z, q z * log (q z / p z) := by
+  have hlog : ∀ z, log (p z / q z) ≤ p z / q z - 1 := fun z =>
+    log_le_sub_one_of_pos (div_pos (hp0 z) (hq0 z))
+  have hle :
+      ∑ z, q z * log (p z / q z) ≤ ∑ z, q z * (p z / q z - 1) :=
+    sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (hlog z) (hq0 z).le
+  have hsum : ∑ z, q z * (p z / q z) = ∑ z, p z := by
+    refine sum_congr rfl fun z _ => ?_
+    field_simp [(hq0 z).ne']
+  have hrhs : ∑ z, q z * (p z / q z - 1) = 0 := by
+    simp [mul_sub, sum_sub_distrib, hsum, hp1, hq1]
+  have hneg : ∑ z, q z * log (p z / q z) ≤ 0 := le_trans hle (le_of_eq hrhs)
+  have hrew :
+      ∑ z, q z * log (q z / p z) = -∑ z, q z * log (p z / q z) := by
+    rw [← sum_neg_distrib]
+    refine sum_congr rfl fun z _ => ?_
+    have : log (q z / p z) = -log (p z / q z) := by
+      rw [← log_inv, inv_div]
+    simp [this]
+  linarith [hrew, hneg]
+
+/-- At the posterior, `ℓ(θ) = Q(θ;p_θ) + H(p_θ)`. -/
+theorem observedLogLik_eq_emQ_add_entropy_posterior (θ : Θ) :
+    observedLogLik f θ =
+      emQ f θ (posterior f θ) + entropy (posterior f θ) := by
+  set p := posterior f θ
+  set LZ := log (∑ z : Z, exp (f θ z))
+  have hsumexp_ne := (sum_exp_pos f θ).ne'
+  have hfz : ∀ z, f θ z - log (p z) = LZ := by
+    intro z
+    have : log (p z) = f θ z - LZ := by
+      dsimp [p, posterior, LZ]
+      rw [log_div (exp_pos _).ne' hsumexp_ne, log_exp]
+    linarith
+  have hsum : ∑ z, p z * (f θ z - log (p z)) = LZ := by
+    have : ∑ z, p z * (f θ z - log (p z)) = ∑ z, p z * LZ :=
+      sum_congr rfl fun z _ => by rw [hfz z]
+    have hp1 : ∑ z, p z = 1 := by simpa [p] using posterior_sum f θ
+    rw [this, ← sum_mul, hp1, one_mul]
+  -- LHS of target is ∑ p f + (-∑ p log p) = ∑ p (f - log p)
+  have : emQ f θ p + entropy p = ∑ z, p z * (f θ z - log (p z)) := by
+    simp only [emQ, entropy, mul_sub]
+    rw [sum_sub_distrib]
+    rfl
+  rw [this, hsum]
+  rfl
+
+/-- ELBO inequality for strictly positive probability weights. -/
+theorem observedLogLik_ge_emQ_add_entropy
+    (θ : Θ) (q : Z → ℝ) (hq0 : ∀ z, 0 < q z) (hq1 : ∑ z, q z = 1) :
+    observedLogLik f θ ≥ emQ f θ q + entropy q := by
+  set p := posterior f θ
+  have hp0 := posterior_pos f θ
+  have hp1 := posterior_sum f θ
+  set LZ := log (∑ z : Z, exp (f θ z))
+  have hsumexp_ne := (sum_exp_pos f θ).ne'
+  have hfz : ∀ z, f θ z - log (p z) = LZ := by
+    intro z
+    have : log (p z) = f θ z - LZ := by
+      dsimp [p, posterior, LZ]
+      rw [log_div (exp_pos _).ne' hsumexp_ne, log_exp]
+    linarith
+  -- ℓ - Q - H = ∑ q (LZ - f + log q) = ∑ q (log q - log p) = KL
+  have hdiff :
+      observedLogLik f θ - emQ f θ q - entropy q =
+        ∑ z, q z * log (q z / p z) := by
+    have hLZ : observedLogLik f θ = LZ := rfl
+    have :
+        LZ - ∑ z, q z * f θ z + ∑ z, q z * log (q z) =
+          ∑ z, q z * (LZ - f θ z + log (q z)) := by
+      simp [← sum_mul, hq1, mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
+    rw [hLZ, show emQ f θ q = ∑ z, q z * f θ z by rfl,
+      show entropy q = -∑ z, q z * log (q z) by rfl]
+    -- LZ - ∑qf - (-∑ q log q) = LZ - ∑qf + ∑ q log q
+    have h1 :
+        LZ - ∑ z, q z * f θ z - -∑ z, q z * log (q z) =
+          LZ - ∑ z, q z * f θ z + ∑ z, q z * log (q z) := by ring
+    rw [h1, this]
+    refine sum_congr rfl fun z _ => ?_
+    -- LZ - f + log q = log q - log p  because LZ - f = -log p
+    have : LZ - f θ z = -log (p z) := by linarith [hfz z]
+    rw [this]
+    have : -log (p z) + log (q z) = log (q z / p z) := by
+      rw [log_div (hq0 z).ne' (hp0 z).ne']; ring
+    rw [this]
+  have hkl := kl_nonneg q p hq0 hp0 hq1 (by simpa [p] using hp1)
+  linarith [hdiff, hkl]
+
+theorem observedLogLik_mono_of_emStep
+    (θ θ' : Θ)
+    (hQmax : emQ f θ' (posterior f θ') ≤ emQ f θ (posterior f θ')) :
+    observedLogLik f θ' ≤ observedLogLik f θ := by
+  have hq0 := posterior_pos f θ'
+  have hq1 := posterior_sum f θ'
+  have hEq' := observedLogLik_eq_emQ_add_entropy_posterior f θ'
+  have hge := observedLogLik_ge_emQ_add_entropy f θ (posterior f θ') hq0 hq1
+  linarith [hEq', hQmax, hge]
+
+end LeanWikiLib.Probability.ExpectationMaximization
