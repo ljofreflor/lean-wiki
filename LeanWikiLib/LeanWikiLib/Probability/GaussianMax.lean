@@ -1388,12 +1388,108 @@ theorem tendsto_inactiveMax_lt_of_lower_scale
   exact tendsto_inactive_max_lt_of_lower_scale μ n p t δ Z hδ0 hδ2 hn hp1 ht
     hp_top hscale hindep hlaw
 
+/-- Lower half of the EV ratio deviation: if `T = inactiveMax` and
+`n t² = (2-δ) log p` with `0 < δ < 2ε` (so `t` strictly exceeds the
+`(1-ε)`-threshold), then `{n T²/(2 log p) ≤ 1-ε} ⊆ {T < t}`, hence the
+deviation probability vanishes under the lower-scale iid envelope. -/
+theorem tendsto_ev_ratio_le_one_sub_of_lower_scale
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (δ ε : ℝ)
+    (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    [∀ k, NeZero (p k)]
+    (_hε0 : 0 < ε) (_hε1 : ε < 1)
+    (hδ0 : 0 < δ) (hδ_lt : δ < 2 * ε)
+    (hn : ∀ k, 0 < n k)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hindep : ∀ k, ProbabilityTheory.iIndepFun (Z k) (μ k))
+    (hlaw : ∀ k j,
+      ProbabilityTheory.HasLaw (Z k j)
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+        (μ k)) :
+    Tendsto (fun k =>
+      (μ k).real
+        {ω |
+          (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+              (2 * Real.log (p k : ℝ)) ≤ 1 - ε})
+      atTop (nhds 0) := by
+  have hδ2 : δ < 2 := lt_trans hδ_lt (by linarith)
+  have hp1 : ∀ k, 1 < p k := fun k => lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2) (hp2 k)
+  set t : ℕ → ℝ := fun k =>
+    Real.sqrt (((2 - δ) * Real.log (p k : ℝ)) / (n k : ℝ))
+  have ht0 : ∀ k, 0 ≤ t k := fun k => Real.sqrt_nonneg _
+  have hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ) := by
+    intro k
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have hlog : 0 < Real.log (p k : ℝ) :=
+      Real.log_pos (Nat.one_lt_cast.mpr (hp1 k))
+    have h2δ : 0 ≤ 2 - δ := le_of_lt (sub_pos.mpr hδ2)
+    have harg : 0 ≤ ((2 - δ) * Real.log (p k : ℝ)) / (n k : ℝ) :=
+      div_nonneg (mul_nonneg h2δ hlog.le) hn0.le
+    have hsq : (t k) ^ 2 = ((2 - δ) * Real.log (p k : ℝ)) / (n k : ℝ) :=
+      Real.sq_sqrt harg
+    rw [hsq, mul_div_cancel₀ _ hn0.ne']
+  have hsub : ∀ k,
+      {ω |
+          (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+              (2 * Real.log (p k : ℝ)) ≤ 1 - ε} ⊆
+        {ω | inactiveMax (Z k) ω < t k} := by
+    intro k ω hω
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have hlog : 0 < Real.log (p k : ℝ) :=
+      Real.log_pos (Nat.one_lt_cast.mpr (hp1 k))
+    have hT0 : 0 ≤ inactiveMax (Z k) ω := by
+      simp only [inactiveMax]
+      exact (Finset.le_sup'_iff Finset.univ_nonempty).2
+        ⟨(0 : Fin (p k)), Finset.mem_univ _, abs_nonneg _⟩
+    have hnT :
+        (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 ≤
+          2 * (1 - ε) * Real.log (p k : ℝ) := by
+      have hden : 0 < 2 * Real.log (p k : ℝ) := by positivity
+      have := (div_le_iff₀ hden).mp hω
+      linarith
+    have harg' : 0 ≤ (2 * (1 - ε) * Real.log (p k : ℝ)) / (n k : ℝ) := by
+      have : 0 ≤ 1 - ε := sub_nonneg.mpr _hε1.le
+      exact div_nonneg (mul_nonneg (mul_nonneg (by norm_num) this) hlog.le) hn0.le
+    have hTle :
+        inactiveMax (Z k) ω ≤
+          Real.sqrt ((2 * (1 - ε) * Real.log (p k : ℝ)) / (n k : ℝ)) := by
+      refine (sq_le_sq₀ hT0 (Real.sqrt_nonneg _)).mp ?_
+      calc
+        (inactiveMax (Z k) ω) ^ 2
+            ≤ (2 * (1 - ε) * Real.log (p k : ℝ)) / (n k : ℝ) :=
+              (le_div_iff₀ hn0).mpr (by linarith [hnT])
+        _ = (Real.sqrt ((2 * (1 - ε) * Real.log (p k : ℝ)) / (n k : ℝ))) ^ 2 :=
+              (Real.sq_sqrt harg').symm
+    have hcmp : 2 * (1 - ε) < 2 - δ := by linarith
+    have hstrict :
+        Real.sqrt ((2 * (1 - ε) * Real.log (p k : ℝ)) / (n k : ℝ)) < t k :=
+      Real.sqrt_lt_sqrt harg'
+        (div_lt_div_of_pos_right (mul_lt_mul_of_pos_right hcmp hlog) hn0)
+    exact lt_of_le_of_lt hTle hstrict
+  have hle : ∀ k,
+      (μ k).real
+          {ω |
+            (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+                (2 * Real.log (p k : ℝ)) ≤ 1 - ε} ≤
+        (μ k).real {ω | inactiveMax (Z k) ω < t k} :=
+    fun k => measureReal_mono (hsub k)
+  have henv :=
+    tendsto_inactiveMax_lt_of_lower_scale μ n p t δ Z hδ0 hδ2 hn hp1 ht0
+      hp_top hscale hindep hlaw
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds henv (fun _ => measureReal_nonneg) hle
+
 /-- Open probabilistic extreme-value obligation for inactive Gaussian maxima.
 Inhabiting requires independent inactive pilots `N(0,1/n)` and `pₙ → ∞`, with
 an explicit Mills / EV sandwich — not a deterministic `Tendsto` marker.
-Lower inactive-max CDF under iid Gaussians is available via
-`tendsto_inactiveMax_lt_of_lower_scale`; the remaining obligation is the full
-ratio sandwich `ExtremeValueInProbability`. -/
+Lower inactive-max CDF and ratio lower-half under iid Gaussians are available;
+the remaining obligation is the upper half + full `|R-1|≥ε` packaging and
+`exists_iid` inhabitation. -/
 def GaussianMaxExtremeValueGoal : Prop :=
   ∃ (Ω : ℕ → Type*) (_ : ∀ k, MeasurableSpace (Ω k))
     (μ : (k : ℕ) → Measure (Ω k))
