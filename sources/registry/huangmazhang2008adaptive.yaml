@@ -1,0 +1,34 @@
+id: huangmazhang2008adaptive
+citekey: huangmazhang2008adaptive
+title: Adaptive Lasso for Sparse High-Dimensional Regression Models
+authors:
+  - Huang, Jian
+  - Ma, Shuangge
+  - Zhang, Cun-Hui
+year: 2008
+venue: Statistica Sinica 18, 1603–1618
+url: https://www3.stat.sinica.edu.tw/statistica/oldpdf/A18n420.pdf
+supplement_url: https://www3.stat.sinica.edu.tw/sstest/oldpdf/A18n420s.pdf
+acquisition:
+  status: acquired
+  preferred_source: publisher_pdf
+  local_path: sources/papers/huangmazhang2008adaptive/
+  pdf_file: A18n420.pdf
+  supplement_file: A18n420s.pdf
+  acquired_from: https://www3.stat.sinica.edu.tw/statistica/oldpdf/A18n420.pdf
+  acquired_on: 2026-12-08
+  mathpix_used: false
+  latex_available: false
+digest:
+  status: partial
+  formalization: started
+  lean_modules:
+    - LeanWikiLib.Statistics.PartialOrthogonality
+    - LeanWikiLib.Statistics.HighDimWeights
+    - LeanWikiLib.Statistics.Dimensionality
+related_projects:
+  - glm-oracle
+notes: >
+  Adaptive Lasso oracle property under diverging pn; partial orthogonality
+  enables marginal pilots when pn ≫ n; zero-consistency of initial estimators;
+  √(n log pn) inactive rates. PDF+supplement acquired; native LaTeX unavailable.

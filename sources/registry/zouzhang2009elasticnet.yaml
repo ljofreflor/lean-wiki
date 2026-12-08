@@ -1,0 +1,32 @@
+id: zouzhang2009elasticnet
+citekey: zouzhang2009elasticnet
+title: On the Adaptive Elastic-Net with a Diverging Number of Parameters
+authors:
+  - Zou, Hui
+  - Zhang, Hao Helen
+year: 2009
+venue: Annals of Statistics 37(4), 1733–1751
+doi: 10.1214/08-AOS625
+eprint: "0908.1836"
+archivePrefix: arXiv
+url: https://arxiv.org/abs/0908.1836
+acquisition:
+  status: acquired
+  preferred_source: arxiv_pdf
+  local_path: sources/papers/zouzhang2009elasticnet/
+  pdf_file: 0908.1836.pdf
+  eprint_tar: eprint.tar.gz
+  acquired_from: https://arxiv.org/abs/0908.1836
+  acquired_on: 2026-12-08
+  mathpix_used: false
+  latex_available: pending_extract
+digest:
+  status: partial
+  formalization: started
+  lean_modules:
+    - LeanWikiLib.Statistics.Dimensionality
+related_projects:
+  - glm-oracle
+notes: >
+  Adaptive elastic-net; pn = O(n^ν) with ν < 1; oracle properties under
+  diverging dimension. Distinguish from oracle inequalities.

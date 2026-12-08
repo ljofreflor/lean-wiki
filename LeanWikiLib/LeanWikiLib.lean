@@ -27,4 +27,8 @@ import LeanWikiLib.Shrinkage.NormalExpGamma
 import LeanWikiLib.Shrinkage.BaLasso
 import LeanWikiLib.Shrinkage.InversePrior
 import LeanWikiLib.Statistics.OraclePenaltyConditions
+import LeanWikiLib.Statistics.Dimensionality
+import LeanWikiLib.Statistics.HighDimWeights
+import LeanWikiLib.Statistics.PartialOrthogonality
+import LeanWikiLib.Shrinkage.FiniteMixtureRates
 

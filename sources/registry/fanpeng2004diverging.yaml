@@ -1,0 +1,32 @@
+id: fanpeng2004diverging
+citekey: fanpeng2004diverging
+title: Nonconcave Penalized Likelihood with a Diverging Number of Parameters
+authors:
+  - Fan, Jianqing
+  - Peng, Heng
+year: 2004
+venue: Annals of Statistics 32(3), 928–961
+doi: 10.1214/009053604000000256
+eprint: "math/0406466"
+archivePrefix: arXiv
+url: https://arxiv.org/abs/math/0406466
+acquisition:
+  status: acquired
+  preferred_source: arxiv_pdf
+  local_path: sources/papers/fanpeng2004diverging/
+  pdf_file: 0406466.pdf
+  eprint_tar: eprint.tar.gz
+  acquired_from: https://arxiv.org/abs/math/0406466
+  acquired_on: 2026-12-08
+  mathpix_used: false
+  latex_available: pending_extract
+digest:
+  status: partial
+  formalization: started
+  lean_modules:
+    - LeanWikiLib.Statistics.Dimensionality
+related_projects:
+  - glm-oracle
+notes: >
+  Classical diverging-p nonconcave PMLE; existence under pn^4/n → 0;
+  oracle properties with SCAD-type penalties. Foundational for Fan–Lv NP-dim.

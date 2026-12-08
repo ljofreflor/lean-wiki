@@ -26,6 +26,10 @@
 | [src:fanli2001scad](sources/fanli2001scad.md) | Fan & Li (2001) SCAD | digested | Fan–Li criteria in GDP |
 | [src:parkcasella2008blasso](sources/parkcasella2008blasso.md) | Park & Casella (2008) Bayesian LASSO | digested | cited |
 | [src:west1987scalemixtures](sources/west1987scalemixtures.md) | West (1987) scale mixtures | digested | cited |
+| [src:huangmazhang2008adaptive](sources/huangmazhang2008adaptive.md) | Huang–Ma–Zhang (2008) adaptive HD Lasso | partial | PartialOrth / HD weights |
+| [src:zouzhang2009elasticnet](sources/zouzhang2009elasticnet.md) | Zou–Zhang (2009) adaptive elastic-net | partial | Dimensionality regimes |
+| [src:fanlv2011npdim](sources/fanlv2011npdim.md) | Fan–Lv (2011) NP-dimensionality | partial | FanLvLogDim + HD weights |
+| [src:fanpeng2004diverging](sources/fanpeng2004diverging.md) | Fan–Peng (2004) diverging PMLE | partial | FanPeng scale proved |
 
 ## Definitions
 
@@ -77,5 +81,6 @@
 | [frontier:andrewsmallows1974](frontiers/andrewsmallows1974.md) | Andrews–Mallows scale-mixture characterization |
 | [frontier:huangzhang2012apcm](frontiers/huangzhang2012apcm.md) | Weighted Lasso / convex-loss oracle inequalities |
 | [frontier:literature-batch-2026-12](frontiers/literature-batch-2026-12.md) | Oracle / design / EM / tilting literature batch |
+| [frontier:diverging-p-2026-12](frontiers/diverging-p-2026-12.md) | Diverging $p$ / hierarchical rate learning |
 
 Use stable IDs for definitions, theorems, techniques, conjectures, counterexamples and sources. Separate cited statements from formally verified results. Link to exact Lean declarations and verification evidence when available.
