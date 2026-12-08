@@ -166,4 +166,59 @@ theorem softThresholdObj_pilot_gap_of_le_ge_half
     simpa [sq_abs] using this
   nlinarith
 
+/-- Active pilot-to-soft gap when `y > lam ≥ 0`: equals `½ lam²`. -/
+theorem softThresholdObj_pilot_gap_of_pos
+    (lam y : ℝ) (hlam : 0 ≤ lam) (h : lam < y) :
+    softThresholdObj lam y y -
+        softThresholdObj lam y (softThreshold lam y) =
+      (1 / 2) * lam ^ 2 := by
+  rw [softThreshold_of_pos lam y h]
+  have hypos : 0 ≤ y := le_trans hlam (le_of_lt h)
+  have hspos : 0 ≤ y - lam := sub_nonneg.mpr (le_of_lt h)
+  unfold softThresholdObj
+  simp [abs_of_nonneg hypos, abs_of_nonneg hspos]
+  ring
+
+/-- Active gap is nonnegative. -/
+theorem softThresholdObj_pilot_gap_of_pos_nonneg
+    (lam y : ℝ) (hlam : 0 ≤ lam) (h : lam < y) :
+    0 ≤ softThresholdObj lam y y -
+      softThresholdObj lam y (softThreshold lam y) := by
+  rw [softThresholdObj_pilot_gap_of_pos lam y hlam h]
+  positivity
+
+/-- Symmetric active gap for `y < -lam`. -/
+theorem softThresholdObj_pilot_gap_of_neg
+    (lam y : ℝ) (hlam : 0 ≤ lam) (h : y < -lam) :
+    softThresholdObj lam y y -
+        softThresholdObj lam y (softThreshold lam y) =
+      (1 / 2) * lam ^ 2 := by
+  rw [softThreshold_of_neg lam y hlam h]
+  have hyneg : y ≤ 0 := le_of_lt (lt_of_lt_of_le h (neg_nonpos.mpr hlam))
+  have hsneg : y + lam ≤ 0 := by linarith
+  unfold softThresholdObj
+  simp [abs_of_nonpos hyneg, abs_of_nonpos hsneg]
+  ring
+
+theorem softThresholdObj_pilot_gap_of_neg_nonneg
+    (lam y : ℝ) (hlam : 0 ≤ lam) (h : y < -lam) :
+    0 ≤ softThresholdObj lam y y -
+      softThresholdObj lam y (softThreshold lam y) := by
+  rw [softThresholdObj_pilot_gap_of_neg lam y hlam h]
+  positivity
+
+/-- Unified: pilot-to-soft-threshold gap is always nonnegative for `lam ≥ 0`. -/
+theorem softThresholdObj_pilot_gap_nonneg
+    (lam y : ℝ) (hlam : 0 ≤ lam) :
+    0 ≤ softThresholdObj lam y y -
+      softThresholdObj lam y (softThreshold lam y) := by
+  by_cases hpos : lam < y
+  · exact softThresholdObj_pilot_gap_of_pos_nonneg lam y hlam hpos
+  · by_cases hneg : y < -lam
+    · exact softThresholdObj_pilot_gap_of_neg_nonneg lam y hlam hneg
+    · have habs : |y| ≤ lam := abs_le.mpr ⟨le_of_not_gt hneg, le_of_not_gt hpos⟩
+      have hy0 : softThreshold lam y = 0 :=
+        (softThreshold_eq_zero_iff lam y hlam).mpr habs
+      simpa [hy0] using softThresholdObj_pilot_gap_of_le_nonneg lam y hlam habs
+
 end LeanWikiLib.Optimization
