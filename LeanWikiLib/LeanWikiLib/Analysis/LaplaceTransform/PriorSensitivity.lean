@@ -300,4 +300,33 @@ theorem twoPointWeight_diff_le_exp_gap_at_zero
         exact le_trans (by simpa [α] using hvar) this)
   simpa [α, abs_sub_comm, abs_of_nonneg hτ] using hlip
 
+/-- Global nonnegative tilted Lip: for `t₁,t₂ ≥ 0`,
+`|φ(t₁)−φ(t₂)| ≤ (q H / L)(H−L)² |t₁−t₂|`. -/
+theorem twoPointWeight_diff_le_tilted
+    (L H q t1 t2 : ℝ) (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    (ht1 : 0 ≤ t1) (ht2 : 0 ≤ t2) :
+    |twoPointWeight L H q t1 - twoPointWeight L H q t2| ≤
+      (q * H / L) * (H - L) ^ 2 * |t1 - t2| := by
+  have hH : 0 < H := lt_trans hL hLH
+  set α := H - L
+  set M := (q * H / L) * α ^ 2
+  have hM : 0 ≤ M := by positivity
+  have hlip :=
+    twoPointWeight_lipschitz_of_var_bound L H q hL hLH hq t1 t2 M hM
+      (fun t ht => by
+        have ht0 : 0 ≤ t := le_trans (le_min ht1 ht2) ht.1
+        have hvar :=
+          twoPointSizeBiasedVar_le_exp_gap L H q t hL hH hq ht0 hLH.le
+        have hexp : exp (-α * t) ≤ 1 := by
+          have : -α * t ≤ 0 := by
+            have hα : 0 ≤ α := le_of_lt (sub_pos.mpr hLH)
+            nlinarith [ht0, hα]
+          exact exp_le_one_iff.mpr this
+        have : (q * H / L) * exp (-α * t) * α ^ 2 ≤ M := by
+          have h1 : (q * H / L) * exp (-α * t) ≤ q * H / L := by
+            nlinarith [hexp, div_nonneg (mul_nonneg hq.le hH.le) hL.le]
+          simpa [M, α] using mul_le_mul_of_nonneg_right h1 (sq_nonneg α)
+        exact le_trans (by simpa [α] using hvar) this)
+  simpa [M, α] using hlip
+
 end LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
