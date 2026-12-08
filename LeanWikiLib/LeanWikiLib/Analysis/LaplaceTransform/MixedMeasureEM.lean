@@ -361,4 +361,88 @@ theorem observedLogLik_mono_of_intrinsicHardSoft_mstep
       (intrinsicHardSoft a w g Zobs) q hq0 hq1
   linarith [hEq, hge, hQ]
 
+/-! ## Truncated E-step / Finset-support interface (RQ8 continuous bridge)
+
+A continuous mixer discretized to finitely many atoms typically yields an
+approximate E-step weight `q` supported on a proper subset `S ⊂ K`. Exact
+observed-likelihood monotonicity needs the posterior; the variational
+guarantee is that the `entropy₀` ELBO increases under the intrinsic hard/soft
+M-step and the updated likelihood dominates that ELBO.
+-/
+
+/-- Intrinsic hard/soft M-step raises the Finset-support ELBO
+`Q(·;q) + entropy₀(q)` for any eligible truncated weight `q`. -/
+theorem elbo₀_mono_of_intrinsicHardSoft_mstep_finset_support
+    [DecidableEq K]
+    (atoms : FiniteMixedAtoms K) (a Zobs : ℝ) (ha : 0 < a)
+    (b : ℝ) (q : K → ℝ) (S : Finset K)
+    (hS : S.Nonempty)
+    (hq0 : ∀ z ∈ S, 0 < q z)
+    (hq0' : ∀ z ∉ S, q z = 0)
+    (hq1 : ∑ z ∈ S, q z = 1) :
+    let f := completeLogMixed atoms a Zobs
+    let w := meanLamMixed atoms q
+    let g := meanCMixed atoms q
+    let b' := intrinsicHardSoft a w g Zobs
+    emQ f b q + entropy₀ q ≤ emQ f b' q + entropy₀ q := by
+  intro f w g b'
+  have hq0n : ∀ z, 0 ≤ q z := by
+    intro z
+    by_cases hz : z ∈ S
+    · exact (hq0 z hz).le
+    · simp [hq0' z hz]
+  have hq1' : ∑ z, q z = 1 := by
+    classical
+    have hsplit : ∑ z, q z = ∑ z ∈ S, q z + ∑ z ∈ Sᶜ, q z := by
+      rw [← sum_union disjoint_compl_right]; simp
+    rw [hsplit, hq1]
+    have : ∑ z ∈ Sᶜ, q z = 0 :=
+      sum_eq_zero fun z hz => by simp [hq0' z (mem_compl.mp hz)]
+    simp [this]
+  have hQ := emQ_le_intrinsicHardSoft atoms a Zobs ha q hq0n hq1' b
+  linarith
+
+/-- After a truncated E-step M-step, the observed likelihood dominates the
+updated Finset-support ELBO. -/
+theorem observedLogLik_ge_elbo₀_after_intrinsicHardSoft_finset_support
+    [DecidableEq K]
+    (atoms : FiniteMixedAtoms K) (a Zobs : ℝ) (ha : 0 < a)
+    (b : ℝ) (q : K → ℝ) (S : Finset K)
+    (hS : S.Nonempty)
+    (hq0 : ∀ z ∈ S, 0 < q z)
+    (hq0' : ∀ z ∉ S, q z = 0)
+    (hq1 : ∑ z ∈ S, q z = 1) :
+    let f := completeLogMixed atoms a Zobs
+    let w := meanLamMixed atoms q
+    let g := meanCMixed atoms q
+    let b' := intrinsicHardSoft a w g Zobs
+    observedLogLik f b' ≥ emQ f b' q + entropy₀ q := by
+  intro f w g b'
+  exact observedLogLik_ge_emQ_add_entropy₀_of_finset_support
+    f b' q S hS hq0 hq0' hq1
+
+/-- Combined variational guarantee for truncated mixed-atom EM. -/
+theorem variational_mono_of_intrinsicHardSoft_finset_support
+    [DecidableEq K]
+    (atoms : FiniteMixedAtoms K) (a Zobs : ℝ) (ha : 0 < a)
+    (b : ℝ) (q : K → ℝ) (S : Finset K)
+    (hS : S.Nonempty)
+    (hq0 : ∀ z ∈ S, 0 < q z)
+    (hq0' : ∀ z ∉ S, q z = 0)
+    (hq1 : ∑ z ∈ S, q z = 1) :
+    let f := completeLogMixed atoms a Zobs
+    let w := meanLamMixed atoms q
+    let g := meanCMixed atoms q
+    let b' := intrinsicHardSoft a w g Zobs
+    emQ f b q + entropy₀ q ≤ observedLogLik f b' := by
+  intro f w g b'
+  have hmono :=
+    elbo₀_mono_of_intrinsicHardSoft_mstep_finset_support
+      atoms a Zobs ha b q S hS hq0 hq0' hq1
+  have hdom :=
+    observedLogLik_ge_elbo₀_after_intrinsicHardSoft_finset_support
+      atoms a Zobs ha b q S hS hq0 hq0' hq1
+  dsimp at hmono hdom
+  linarith
+
 end LeanWikiLib.Analysis.LaplaceTransform.MixedMeasureEM
