@@ -1484,12 +1484,141 @@ theorem tendsto_ev_ratio_le_one_sub_of_lower_scale
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le
     tendsto_const_nhds henv (fun _ => measureReal_nonneg) hle
 
+/-- Upper half of the EV ratio deviation: under iid `N(0,1/n)` and
+`δ = 2ε`, the Chernoff–union envelope forces
+`P(n T²/(2 log p) ≥ 1+ε) → 0`. -/
+theorem tendsto_ev_ratio_ge_one_add_of_upper_scale
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (δ ε : ℝ)
+    (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    [∀ k, NeZero (p k)]
+    (_hε0 : 0 < ε)
+    (hδ0 : 0 < δ) (hδ_eq : δ = 2 * ε)
+    (hn : ∀ k, 0 < n k)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hlaw : ∀ k j,
+      ProbabilityTheory.HasLaw (Z k j)
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+        (μ k)) :
+    Tendsto (fun k =>
+      (μ k).real
+        {ω |
+          1 + ε ≤
+            (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+              (2 * Real.log (p k : ℝ))})
+      atTop (nhds 0) := by
+  have hp1 : ∀ k, 1 < p k := fun k => lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2) (hp2 k)
+  set t : ℕ → ℝ := fun k =>
+    Real.sqrt (((2 + δ) * Real.log (p k : ℝ)) / (n k : ℝ))
+  have ht0 : ∀ k, 0 ≤ t k := fun k => Real.sqrt_nonneg _
+  have hscale : ∀ k,
+      (2 + δ) * Real.log (p k : ℝ) ≤ (n k : ℝ) * (t k) ^ 2 := by
+    intro k
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have hlog : 0 < Real.log (p k : ℝ) :=
+      Real.log_pos (Nat.one_lt_cast.mpr (hp1 k))
+    have h2δ : 0 ≤ 2 + δ := add_nonneg (by norm_num) hδ0.le
+    have harg : 0 ≤ ((2 + δ) * Real.log (p k : ℝ)) / (n k : ℝ) :=
+      div_nonneg (mul_nonneg h2δ hlog.le) hn0.le
+    have hsq : (t k) ^ 2 = ((2 + δ) * Real.log (p k : ℝ)) / (n k : ℝ) :=
+      Real.sq_sqrt harg
+    rw [hsq, mul_div_cancel₀ _ hn0.ne']
+  have hsub : ∀ k,
+      {ω |
+          1 + ε ≤
+            (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+              (2 * Real.log (p k : ℝ))} ⊆
+        ⋃ j : Fin (p k), {ω | t k ≤ |Z k j ω|} := by
+    intro k ω hω
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have hlog : 0 < Real.log (p k : ℝ) :=
+      Real.log_pos (Nat.one_lt_cast.mpr (hp1 k))
+    have hT0 : 0 ≤ inactiveMax (Z k) ω := by
+      simp only [inactiveMax]
+      exact (Finset.le_sup'_iff Finset.univ_nonempty).2
+        ⟨(0 : Fin (p k)), Finset.mem_univ _, abs_nonneg _⟩
+    -- ratio ≥ 1+ε ⇒ T ≥ sqrt(2(1+ε) log p / n) = t (since δ=2ε)
+    have hnT :
+        2 * (1 + ε) * Real.log (p k : ℝ) ≤
+          (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 := by
+      have hden : 0 < 2 * Real.log (p k : ℝ) := by positivity
+      have := (le_div_iff₀ hden).mp hω
+      linarith
+    have hδrew : 2 + δ = 2 * (1 + ε) := by rw [hδ_eq]; ring
+    have ht_eq : t k =
+        Real.sqrt ((2 * (1 + ε) * Real.log (p k : ℝ)) / (n k : ℝ)) := by
+      simp [t, hδrew]
+    have harg : 0 ≤ (2 * (1 + ε) * Real.log (p k : ℝ)) / (n k : ℝ) := by
+      positivity
+    have hTge : t k ≤ inactiveMax (Z k) ω := by
+      refine (sq_le_sq₀ (Real.sqrt_nonneg _) hT0).mp ?_
+      calc
+        (t k) ^ 2
+            = (2 * (1 + ε) * Real.log (p k : ℝ)) / (n k : ℝ) := by
+              rw [ht_eq, Real.sq_sqrt harg]
+        _ ≤ (inactiveMax (Z k) ω) ^ 2 := by
+              exact (div_le_iff₀ hn0).mpr (by linarith [hnT])
+    -- max ≥ t ⇒ some |Z_j| ≥ t
+    have : ∃ j, t k ≤ |Z k j ω| := by
+      by_contra h
+      simp only [not_exists, not_le] at h
+      have : inactiveMax (Z k) ω < t k :=
+        (inactiveMax_lt_iff (Z k) ω (t k)).2 h
+      exact (not_lt.mpr hTge) this
+    rcases this with ⟨j, hj⟩
+    exact Set.mem_iUnion.2 ⟨j, hj⟩
+  have hcoord : ∀ k j,
+      (μ k).real {ω | t k ≤ |Z k j ω|} ≤
+        2 * Real.exp (-(n k : ℝ) * (t k) ^ 2 / 2) := by
+    intro k j
+    set σ2 : NNReal :=
+      ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have hv : σ2 ≠ 0 :=
+      (NNReal.coe_ne_zero).1 (one_div_ne_zero hn0.ne')
+    have hlaw' := hasLaw_abs_ge (μ k) (Z k j)
+      (ProbabilityTheory.gaussianReal (0 : ℝ) σ2) (t k) (hlaw k j)
+    rw [hlaw']
+    exact gaussianReal_abs_ge_le_two_exp_of_inv_n (n k) (t k) σ2
+      (hn k) (ht0 k) hv rfl
+  have htail : ∀ k,
+      (μ k).real (⋃ j : Fin (p k), {ω | t k ≤ |Z k j ω|}) ≤
+        (2 : ℝ) * (p k : ℝ) * Real.exp (-(n k : ℝ) * (t k) ^ 2 / 2) := by
+    intro k
+    have h :=
+      inactive_max_tail_le_two_p_exp (μ k) Finset.univ (Z k) (n k) (p k)
+        (t k) (hn k) (ht0 k) (by simp [Finset.card_fin]) ?_
+    · -- convert ⋃ j to ⋃ j ∈ univ
+      have hI :
+          (⋃ j : Fin (p k), {ω | t k ≤ |Z k j ω|}) =
+            ⋃ j ∈ (Finset.univ : Finset (Fin (p k))),
+              {ω | t k ≤ |Z k j ω|} := by
+        ext ω; simp
+      rwa [hI]
+    · intro j hj
+      exact hcoord k j
+  have hle : ∀ k,
+      (μ k).real
+          {ω |
+            1 + ε ≤
+              (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+                (2 * Real.log (p k : ℝ))} ≤
+        (2 : ℝ) * (p k : ℝ) * Real.exp (-(n k : ℝ) * (t k) ^ 2 / 2) :=
+    fun k => (measureReal_mono (hsub k)).trans (htail k)
+  have henv :=
+    tendsto_inactive_max_upper_envelope n p t δ hδ0 hp2 hp_top hscale
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds henv (fun _ => measureReal_nonneg) hle
+
 /-- Open probabilistic extreme-value obligation for inactive Gaussian maxima.
 Inhabiting requires independent inactive pilots `N(0,1/n)` and `pₙ → ∞`, with
 an explicit Mills / EV sandwich — not a deterministic `Tendsto` marker.
-Lower inactive-max CDF and ratio lower-half under iid Gaussians are available;
-the remaining obligation is the upper half + full `|R-1|≥ε` packaging and
-`exists_iid` inhabitation. -/
+Ratio lower/upper halves under iid Gaussians are available; remaining is the
+combined `|R-1|≥ε` packaging and `exists_iid` inhabitation. -/
 def GaussianMaxExtremeValueGoal : Prop :=
   ∃ (Ω : ℕ → Type*) (_ : ∀ k, MeasurableSpace (Ω k))
     (μ : (k : ℕ) → Measure (Ω k))
