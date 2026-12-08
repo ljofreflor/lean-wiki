@@ -35,7 +35,7 @@ Upper EV half: Chernoff + Finset union + `(2+δ) log p` scale ⇒ envelope → 0
 envelope `tendsto_inactive_max_lower_envelope` proved under a uniform
 `(1-α)^p` bound, iid product CDF, and `tendsto_inactiveMax_lt_of_lower_scale`
 proved. Full `ExtremeValueInProbability` ratio sandwich + `exists_iid`
-inhabitation of `GaussianMaxExtremeValueGoal` remains open.
+inhabitation via `GaussianMaxExtremeValueGoal_holds`.
 Abs-le ↔ `inactivePilotFactor` scaling proved (`stdNormal_*`, `gaussianReal_invN_*`).
 -/
 
@@ -1614,11 +1614,91 @@ theorem tendsto_ev_ratio_ge_one_add_of_upper_scale
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le
     tendsto_const_nhds henv (fun _ => measureReal_nonneg) hle
 
-/-- Open probabilistic extreme-value obligation for inactive Gaussian maxima.
-Inhabiting requires independent inactive pilots `N(0,1/n)` and `pₙ → ∞`, with
-an explicit Mills / EV sandwich — not a deterministic `Tendsto` marker.
-Ratio lower/upper halves under iid Gaussians are available; remaining is the
-combined `|R-1|≥ε` packaging and `exists_iid` inhabitation. -/
+/-- Under iid inactive Gaussians, `n T² / (2 log p) →ₚ 1` with `T = inactiveMax`. -/
+theorem extremeValueInProbability_inactiveMax
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ)
+    (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    [∀ k, NeZero (p k)]
+    (hn : ∀ k, 0 < n k)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hindep : ∀ k, ProbabilityTheory.iIndepFun (Z k) (μ k))
+    (hlaw : ∀ k j,
+      ProbabilityTheory.HasLaw (Z k j)
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+        (μ k)) :
+    ExtremeValueInProbability μ n p (fun k => inactiveMax (Z k)) := by
+  intro ε hε
+  have hpmax : ∀ k, (max (p k) 2 : ℕ) = p k := fun k => max_eq_left (hp2 k)
+  have hrew : ∀ k,
+      (μ k).real
+          {ω |
+            |(n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+                (2 * Real.log ((max (p k) 2 : ℕ) : ℝ)) - 1| ≥ ε} =
+        (μ k).real
+          {ω |
+            |(n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 /
+                (2 * Real.log (p k : ℝ)) - 1| ≥ ε} := by
+    intro k; simp [hpmax k]
+  refine (tendsto_congr hrew).mpr ?_
+  -- Reduce to a threshold in `(0,1)` by monotone inclusion of deviation sets.
+  obtain ⟨ε0, hε0pos, hε0lt, hε0le⟩ :
+      ∃ ε0 : ℝ, 0 < ε0 ∧ ε0 < 1 ∧ ε0 ≤ ε := by
+    by_cases h : ε < 1
+    · exact ⟨ε, hε, h, le_rfl⟩
+    · exact ⟨(1 / 2 : ℝ), by norm_num, by norm_num, by linarith⟩
+  set R : (k : ℕ) → Ω k → ℝ := fun k ω =>
+    (n k : ℝ) * (inactiveMax (Z k) ω) ^ 2 / (2 * Real.log (p k : ℝ))
+  have hmono : ∀ k,
+      {ω | |R k ω - 1| ≥ ε} ⊆ {ω | |R k ω - 1| ≥ ε0} :=
+    fun k ω hω => (hε0le.trans hω :)
+  have hsub : ∀ k,
+      {ω | |R k ω - 1| ≥ ε0} ⊆
+        {ω | 1 + ε0 ≤ R k ω} ∪ {ω | R k ω ≤ 1 - ε0} := by
+    intro k ω hω
+    have h' : ε0 ≤ |R k ω - 1| := hω
+    rw [Set.mem_union, Set.mem_ofPred_eq, Set.mem_ofPred_eq]
+    cases le_total (R k ω) (1 : ℝ) with
+    | inl hRle =>
+      right
+      have habs : |R k ω - 1| = 1 - R k ω := by
+        rw [abs_of_nonpos (sub_nonpos.mpr hRle)]; ring
+      linarith [habs ▸ h']
+    | inr hRge =>
+      left
+      have habs : |R k ω - 1| = R k ω - 1 :=
+        abs_of_nonneg (sub_nonneg.mpr hRge)
+      linarith [habs ▸ h']
+  have hle0 : ∀ k,
+      (μ k).real {ω | |R k ω - 1| ≥ ε0} ≤
+        (μ k).real {ω | 1 + ε0 ≤ R k ω} +
+          (μ k).real {ω | R k ω ≤ 1 - ε0} :=
+    fun k => (measureReal_mono (hsub k)).trans (measureReal_union_le _ _)
+  have hle : ∀ k,
+      (μ k).real {ω | |R k ω - 1| ≥ ε} ≤
+        (μ k).real {ω | 1 + ε0 ≤ R k ω} +
+          (μ k).real {ω | R k ω ≤ 1 - ε0} :=
+    fun k => (measureReal_mono (hmono k)).trans (hle0 k)
+  have hδu : (0 : ℝ) < 2 * ε0 := by positivity
+  have hup :=
+    tendsto_ev_ratio_ge_one_add_of_upper_scale μ n p (2 * ε0) ε0 Z hε0pos
+      hδu rfl hn hp2 hp_top hlaw
+  have hδllt : ε0 < 2 * ε0 := by linarith
+  have hlow :=
+    tendsto_ev_ratio_le_one_sub_of_lower_scale μ n p ε0 ε0 Z hε0pos hε0lt
+      hε0pos hδllt hn hp2 hp_top hindep hlaw
+  have hsum : Tendsto (fun k =>
+      (μ k).real {ω | 1 + ε0 ≤ R k ω} +
+        (μ k).real {ω | R k ω ≤ 1 - ε0}) atTop (nhds 0) := by
+    simpa using hup.add hlow
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds hsum (fun _ => measureReal_nonneg) hle
+
+/-- Probabilistic extreme-value obligation for inactive Gaussian maxima. -/
 def GaussianMaxExtremeValueGoal : Prop :=
   ∃ (Ω : ℕ → Type*) (_ : ∀ k, MeasurableSpace (Ω k))
     (μ : (k : ℕ) → Measure (Ω k))
@@ -1627,6 +1707,75 @@ def GaussianMaxExtremeValueGoal : Prop :=
       (∀ k, 0 < n k) ∧
       Tendsto (fun k => (p k : ℝ)) atTop atTop ∧
       ExtremeValueInProbability μ n p T
+
+/-- Canonical iid inactive-pilot product measure on `Fin p → ℝ`. -/
+noncomputable def iidInactiveGaussianMeasure
+    (n p : ℕ) (_hn : 0 < n) :
+    Measure (Fin p → ℝ) :=
+  Measure.pi fun _ : Fin p =>
+    ProbabilityTheory.gaussianReal (0 : ℝ)
+      ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+
+theorem iidInactiveGaussian_iIndepFun
+    (n p : ℕ) (hn : 0 < n) :
+    ProbabilityTheory.iIndepFun
+      (fun j : Fin p => fun ω : Fin p → ℝ => ω j)
+      (iidInactiveGaussianMeasure n p hn) := by
+  dsimp [iidInactiveGaussianMeasure]
+  exact @ProbabilityTheory.iIndepFun_pi (Fin p) _ (fun _ => ℝ) _
+      (fun _ : Fin p =>
+        ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+      (fun _ => ProbabilityTheory.instIsProbabilityMeasureGaussianReal (0 : ℝ) _)
+      (fun _ => ℝ) _ (fun _ => id) (fun _ => aemeasurable_id)
+
+theorem iidInactiveGaussian_hasLaw
+    (n p : ℕ) (hn : 0 < n) (j : Fin p) :
+    ProbabilityTheory.HasLaw (fun ω : Fin p → ℝ => ω j)
+      (ProbabilityTheory.gaussianReal (0 : ℝ)
+        ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+      (iidInactiveGaussianMeasure n p hn) := by
+  dsimp [iidInactiveGaussianMeasure]
+  exact
+    (@MeasureTheory.measurePreserving_eval (Fin p) (fun _ => ℝ) _ _
+        (fun _ : Fin p =>
+          ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+        (fun _ => ProbabilityTheory.instIsProbabilityMeasureGaussianReal (0 : ℝ) _)
+        j).hasLaw
+
+instance iidInactiveGaussianMeasure_isProbability
+    (n p : ℕ) (hn : 0 < n) :
+    IsProbabilityMeasure (iidInactiveGaussianMeasure n p hn) := by
+  dsimp [iidInactiveGaussianMeasure]
+  exact @Measure.pi.instIsProbabilityMeasure (Fin p) (fun _ => ℝ) _ _
+      (fun _ : Fin p =>
+        ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+      (fun _ => ProbabilityTheory.instIsProbabilityMeasureGaussianReal (0 : ℝ) _)
+
+/-- The Gaussian max extreme-value goal holds on the canonical iid product. -/
+theorem GaussianMaxExtremeValueGoal_holds : GaussianMaxExtremeValueGoal.{0} := by
+  let n : ℕ → ℕ := fun k => k + 1
+  let p : ℕ → ℕ := fun k => k + 2
+  have hn : ∀ k, 0 < n k := fun k => Nat.succ_pos _
+  have hp2 : ∀ k, 2 ≤ p k := fun k => Nat.le_add_left _ _
+  haveI : ∀ k, NeZero (p k) := fun k => ⟨by
+    change k + 2 ≠ 0
+    exact Nat.succ_ne_zero _⟩
+  refine
+    ⟨fun k => Fin (p k) → ℝ, fun _ => inferInstance,
+      fun k => iidInactiveGaussianMeasure (n k) (p k) (hn k),
+      fun k => iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k),
+      n, p, fun k => inactiveMax (fun j ω => ω j), ?_⟩
+  refine ⟨hn, ?_, ?_⟩
+  · exact tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)
+  · exact extremeValueInProbability_inactiveMax
+      (fun k => iidInactiveGaussianMeasure (n k) (p k) (hn k)) n p
+      (fun k j ω => ω j) hn hp2
+      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2))
+      (fun k => iidInactiveGaussian_iIndepFun (n k) (p k) (hn k))
+      (fun k j => iidInactiveGaussian_hasLaw (n k) (p k) (hn k) j)
 
 /-! ## Abstract selection probability bound -/
 
