@@ -41,3 +41,12 @@ Axiom audit for GaussianMax algebraic / CDF packaging.
 #print axioms LeanWikiLib.Probability.GaussianMax.gaussianReal_invN_ge_ge_density
 #print axioms LeanWikiLib.Probability.GaussianMax.GaussianMaxLowerDensityRewriteGoal_holds
 #print axioms LeanWikiLib.Probability.GaussianMax.p_exp_ge_pow_of_lower_scale
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_half_delta_mul_sub_const_sqrt
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_rpow_div_exp_const_sqrt_log
+#print axioms LeanWikiLib.Probability.GaussianMax.p_mul_tail_ge_of_lower_scale
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_lower_scale_density_envelope
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_p_mul_tail_of_lower_scale
+#print axioms LeanWikiLib.Probability.GaussianMax.gaussianReal_invN_abs_ge_ge_one_sided
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_p_mul_abs_tail_of_lower_scale
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_exp_neg_p_mul_abs_tail_of_lower_scale
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_inactive_max_lower_envelope

@@ -27,9 +27,11 @@ This file supplies:
 * abstract product selection-probability bound for bounded-weight impossibility.
 
 Upper EV half: Chernoff + Finset union + `(2+δ) log p` scale ⇒ envelope → 0
-(proved). Lower EV half: density-interval lower bounds, `(1-α)^m≤e^{-mα}`,
-lower-scale `p exp(-nt²/2)≥p^{δ/2}`, and `exp(-mα)→0` when `mα→∞` proved;
-full inactive-max product under independence to close `→ₚ 1` remains open.
+(proved). Lower EV half: density rewrite, `p·tail ≥ C·p^{δ/2}/exp(√(2-δ)√log p)`,
+`p·P(|N|≥t)→∞`, and `exp(-pα)→0` under lower scale proved; product-CDF
+envelope `tendsto_inactive_max_lower_envelope` proved under a uniform
+`(1-α)^p` bound. Closing `→ₚ 1` still needs an independent inactive-max
+product construction inhabiting `ExtremeValueInProbability`.
 Abs-le ↔ `inactivePilotFactor` scaling proved (`stdNormal_*`, `gaussianReal_invN_*`).
 -/
 
@@ -991,6 +993,178 @@ theorem p_mul_tail_ge_of_lower_scale
               ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
             {x | t ≤ x} :=
           mul_le_mul_of_nonneg_left htail' (Nat.cast_nonneg _)
+
+/-- Density lower envelope `C · p^{δ/2} / exp(√(2-δ) √(log p)) → ∞` as `p → ∞`. -/
+theorem tendsto_lower_scale_density_envelope
+    (p : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (_hp1 : ∀ k, 1 < p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop) :
+    Tendsto (fun k =>
+      (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+        ((p k : ℝ) ^ (δ / 2) /
+          Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p k : ℝ)))))
+      atTop atTop := by
+  have h2δ : 0 < 2 - δ := sub_pos.mpr hδ2
+  have hc : 0 < Real.sqrt (2 - δ) := Real.sqrt_pos.mpr h2δ
+  have hC : 0 < 1 / Real.sqrt (2 * Real.pi * Real.exp 1) := by positivity
+  have hbase :
+      Tendsto (fun x : ℝ =>
+        x ^ (δ / 2) /
+          Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log x))) atTop atTop :=
+    tendsto_rpow_div_exp_const_sqrt_log δ (Real.sqrt (2 - δ)) hδ0 hc
+  have hcomp :
+      Tendsto (fun k =>
+        (p k : ℝ) ^ (δ / 2) /
+          Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p k : ℝ))))
+        atTop atTop :=
+    hbase.comp hp_top
+  exact (tendsto_const_mul_atTop_of_pos hC).mpr hcomp
+
+/-- Under the lower scale `n t² ≤ (2-δ) log p` with `p → ∞`, the one-sided
+Gaussian product `p · P(N(0,1/n) ≥ t) → ∞`. -/
+theorem tendsto_p_mul_tail_of_lower_scale
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hn : ∀ k, 0 < n k)
+    (hp1 : ∀ k, 1 < p k)
+    (ht : ∀ k, 0 ≤ t k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ)) :
+    Tendsto (fun k =>
+      (p k : ℝ) *
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n k : ℝ),
+              div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t k ≤ x}) atTop atTop := by
+  have henv := tendsto_lower_scale_density_envelope p δ hδ0 hδ2 hp1 hp_top
+  have hle : ∀ k,
+      (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+          ((p k : ℝ) ^ (δ / 2) /
+            Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p k : ℝ)))) ≤
+        (p k : ℝ) *
+          (ProbabilityTheory.gaussianReal (0 : ℝ)
+              ⟨1 / (n k : ℝ),
+                div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+            {x | t k ≤ x} :=
+    fun k => by
+      simpa [mul_div_assoc] using
+        p_mul_tail_ge_of_lower_scale (n k) (p k) (t k) δ
+          (hn k) (hp1 k) (ht k) hδ0 hδ2 (hscale k)
+  exact tendsto_atTop_mono hle henv
+
+/-- Absolute-value survival dominates the one-sided Gaussian tail. -/
+theorem gaussianReal_invN_abs_ge_ge_one_sided
+    (n : ℕ) (t : ℝ) (_hn : 0 < n) (_ht : 0 ≤ t) :
+    (ProbabilityTheory.gaussianReal (0 : ℝ)
+        ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+      {x | t ≤ x} ≤
+      (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+        {x | t ≤ |x|} := by
+  set v : NNReal := ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+  haveI : IsProbabilityMeasure (ProbabilityTheory.gaussianReal (0 : ℝ) v) :=
+    inferInstance
+  refine measureReal_mono (μ := ProbabilityTheory.gaussianReal (0 : ℝ) v) ?_
+  intro x hx
+  exact le_trans hx (le_abs_self x)
+
+/-- Under the lower scale, `p · P(|N(0,1/n)| ≥ t) → ∞`. -/
+theorem tendsto_p_mul_abs_tail_of_lower_scale
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hn : ∀ k, 0 < n k)
+    (hp1 : ∀ k, 1 < p k)
+    (ht : ∀ k, 0 ≤ t k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ)) :
+    Tendsto (fun k =>
+      (p k : ℝ) *
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n k : ℝ),
+              div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t k ≤ |x|}) atTop atTop := by
+  have hone :=
+    tendsto_p_mul_tail_of_lower_scale n p t δ hδ0 hδ2 hn hp1 ht hp_top hscale
+  have hle : ∀ k,
+      (p k : ℝ) *
+          (ProbabilityTheory.gaussianReal (0 : ℝ)
+              ⟨1 / (n k : ℝ),
+                div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+            {x | t k ≤ x} ≤
+        (p k : ℝ) *
+          (ProbabilityTheory.gaussianReal (0 : ℝ)
+              ⟨1 / (n k : ℝ),
+                div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+            {x | t k ≤ |x|} := by
+    intro k
+    exact mul_le_mul_of_nonneg_left
+      (gaussianReal_invN_abs_ge_ge_one_sided (n k) (t k) (hn k) (ht k))
+      (Nat.cast_nonneg _)
+  exact tendsto_atTop_mono hle hone
+
+/-- Lower-EV exponential envelope: under lower scale and `p → ∞`,
+`exp(-p · P(|N| ≥ t)) → 0`. -/
+theorem tendsto_exp_neg_p_mul_abs_tail_of_lower_scale
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hn : ∀ k, 0 < n k)
+    (hp1 : ∀ k, 1 < p k)
+    (ht : ∀ k, 0 ≤ t k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ)) :
+    Tendsto (fun k =>
+      Real.exp (-((p k : ℝ) *
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n k : ℝ),
+              div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t k ≤ |x|}))) atTop (nhds 0) :=
+  tendsto_exp_neg_mul_of_tendsto_atTop
+    (fun k => (p k : ℝ))
+    (fun k =>
+      (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n k : ℝ),
+            div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+        {x | t k ≤ |x|})
+    (tendsto_p_mul_abs_tail_of_lower_scale n p t δ hδ0 hδ2 hn hp1 ht
+      hp_top hscale)
+
+/-- Lower inactive-max CDF envelope under a uniform product bound:
+if P(max |Zⱼ| < t) ≤ (1 − α)^p with α = P(|N| ≥ t), then the CDF is
+dominated by exp(-p α), which vanishes under the lower scale. -/
+theorem tendsto_inactive_max_lower_envelope
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (P α : ℕ → ℝ)
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hn : ∀ k, 0 < n k)
+    (hp1 : ∀ k, 1 < p k)
+    (ht : ∀ k, 0 ≤ t k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ))
+    (hP0 : ∀ k, 0 ≤ P k)
+    (hα_def : ∀ k,
+      α k =
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n k : ℝ),
+              div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t k ≤ |x|})
+    (hα0 : ∀ k, 0 ≤ α k) (hα1 : ∀ k, α k ≤ 1)
+    (hprod : ∀ k, P k ≤ (1 - α k) ^ (p k)) :
+    Tendsto P atTop (nhds 0) := by
+  have hle : ∀ k, P k ≤ Real.exp (-(p k : ℝ) * α k) :=
+    fun k => max_cdf_le_exp_of_product (P k) (α k) (p k) (hα0 k) (hα1 k) (hprod k)
+  have henv :
+      Tendsto (fun k => Real.exp (-(p k : ℝ) * α k)) atTop (nhds 0) := by
+    refine (tendsto_congr ?_).mpr
+      (tendsto_exp_neg_p_mul_abs_tail_of_lower_scale n p t δ hδ0 hδ2 hn hp1 ht
+        hp_top hscale)
+    intro k
+    simp [hα_def k, neg_mul]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds henv hP0 hle
 
 /-! ## Convergence in probability interface -/
 
