@@ -266,12 +266,38 @@ theorem twoPointSizeBiasedVar_le_exp_gap_on_Icc_zero
       have : 0 ≤ (H - L) * t := mul_nonneg (sub_nonneg.mpr hLH) ht0
       linarith
     exact exp_le_one_iff.mpr harg
-  have hcoef : 0 ≤ (q * H / L) * (H - L) ^ 2 := by positivity
   have : (q * H / L) * exp (-(H - L) * t) * (H - L) ^ 2 ≤
       (q * H / L) * (H - L) ^ 2 := by
     have : (q * H / L) * exp (-(H - L) * t) ≤ q * H / L := by
       nlinarith [hexp, div_nonneg (mul_nonneg hq.le hH.le) hL.le]
     exact mul_le_mul_of_nonneg_right this (sq_nonneg _)
   exact le_trans h this
+
+/-- Weight increment on `[0, τ]` under the tilted envelope at its worst point
+(t = 0): `|φ(τ) − φ(0)| ≤ (q H / L) (H − L)² τ`. -/
+theorem twoPointWeight_diff_le_exp_gap_at_zero
+    (L H q τ : ℝ) (hL : 0 < L) (hLH : L < H) (hq : 0 < q) (hτ : 0 ≤ τ) :
+    |twoPointWeight L H q τ - twoPointWeight L H q 0| ≤
+      (q * H / L) * (H - L) ^ 2 * τ := by
+  have hH : 0 < H := lt_trans hL hLH
+  set α := H - L
+  have hM : 0 ≤ (q * H / L) * α ^ 2 := by positivity
+  have hlip :=
+    twoPointWeight_lipschitz_of_var_bound L H q hL hLH hq τ 0
+      ((q * H / L) * α ^ 2) hM (fun t ht => by
+        have ht' : t ∈ Icc 0 τ := by
+          simpa [min_eq_right hτ, max_eq_left hτ] using ht
+        have hvar := twoPointSizeBiasedVar_le_exp_gap L H q t hL hH hq ht'.1 hLH.le
+        have hexp : exp (-α * t) ≤ 1 := by
+          have : -α * t ≤ 0 := by
+            have hα : 0 ≤ α := le_of_lt (sub_pos.mpr hLH)
+            nlinarith [ht'.1, hα]
+          exact exp_le_one_iff.mpr this
+        have : (q * H / L) * exp (-α * t) * α ^ 2 ≤ (q * H / L) * α ^ 2 := by
+          have h1 : (q * H / L) * exp (-α * t) ≤ q * H / L := by
+            nlinarith [hexp, div_nonneg (mul_nonneg hq.le hH.le) hL.le]
+          exact mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
+        exact le_trans (by simpa [α] using hvar) this)
+  simpa [α, abs_sub_comm, abs_of_nonneg hτ] using hlip
 
 end LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
