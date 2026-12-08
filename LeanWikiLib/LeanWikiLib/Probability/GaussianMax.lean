@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LeanWiki
 -/
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.CDF
 import Mathlib.Probability.Moments.Basic
@@ -25,7 +26,11 @@ This file supplies:
 * convergence-in-probability interface (not a deterministic `Tendsto` of `T`);
 * abstract product selection-probability bound for bounded-weight impossibility.
 
-The Mills-ratio / extreme-value sandwich completing `→ₚ 1` remains open.
+Upper EV half: Chernoff + Finset union + `(2+δ) log p` scale ⇒ envelope → 0
+(proved). Lower EV half: density-interval lower bounds, `(1-α)^m≤e^{-mα}`,
+lower-scale `p exp(-nt²/2)≥p^{δ/2}`, and `exp(-mα)→0` when `mα→∞` proved;
+full inactive-max product under independence to close `→ₚ 1` remains open.
+Abs-le ↔ `inactivePilotFactor` scaling proved (`stdNormal_*`, `gaussianReal_invN_*`).
 -/
 
 namespace LeanWikiLib.Probability.GaussianMax
@@ -162,6 +167,121 @@ theorem inactivePilotFactor_le_one (a : ℝ) : inactivePilotFactor a ≤ 1 := by
   simp only [inactivePilotFactor]
   linarith
 
+/-- Symmetry: `Φ(-a) = 1 - Φ(a)` for standard normal. -/
+theorem stdNormalCdf_neg (a : ℝ) :
+    stdNormalCdf (-a) = 1 - stdNormalCdf a := by
+  set μ := ProbabilityTheory.gaussianReal (0 : ℝ) 1
+  haveI : IsProbabilityMeasure μ := inferInstance
+  haveI : NullSingletonClass μ :=
+    ProbabilityTheory.nullSingletonClass_gaussianReal (by norm_num : (1 : NNReal) ≠ 0)
+  have hmap : μ.map (fun x => -x) = μ := by
+    simpa using ProbabilityTheory.gaussianReal_map_neg (μ := (0 : ℝ)) (v := 1)
+  have hIio : μ.real (Set.Iio (-a)) = μ.real (Set.Ioi a) := by
+    have hset : Set.Iio (-a) = (fun x => -x) ⁻¹' Set.Ioi a := by
+      ext x; simp [Set.mem_Iio, Set.mem_Ioi, lt_neg]
+    have : μ.real (Set.Iio (-a)) = (μ.map (fun x => -x)).real (Set.Ioi a) := by
+      rw [hset, Measure.real, Measure.real,
+        Measure.map_apply continuous_neg.measurable measurableSet_Ioi]
+    simpa [hmap] using this
+  have hIic_Iio : μ.real (Set.Iic (-a)) = μ.real (Set.Iio (-a)) :=
+    measureReal_congr (Iio_ae_eq_Iic (a := -a)).symm
+  have huniv : μ.real Set.univ = 1 := by
+    simp [Measure.real, measure_univ]
+  have hcomp : μ.real (Set.Ioi a) = 1 - μ.real (Set.Iic a) := by
+    have hsum := measureReal_add_measureReal_compl (μ := μ) (measurableSet_Iic (a := a))
+    have hcompl : (Set.Iic a)ᶜ = Set.Ioi a := by
+      ext x; simp [not_le]
+    rw [hcompl, huniv] at hsum
+    linarith
+  simp only [stdNormalCdf, ProbabilityTheory.cdf_eq_real]
+  calc
+    μ.real (Set.Iic (-a)) = μ.real (Set.Iio (-a)) := hIic_Iio
+    _ = μ.real (Set.Ioi a) := hIio
+    _ = 1 - μ.real (Set.Iic a) := hcomp
+
+/-- Absolute-value CDF: `P(|N(0,1)| ≤ a) = 2Φ(a) − 1` for `a ≥ 0`. -/
+theorem stdNormal_abs_le_eq_inactivePilotFactor (a : ℝ) (ha : 0 ≤ a) :
+    (ProbabilityTheory.gaussianReal (0 : ℝ) 1).real {x | |x| ≤ a} =
+      inactivePilotFactor a := by
+  set μ := ProbabilityTheory.gaussianReal (0 : ℝ) 1
+  haveI : IsProbabilityMeasure μ := inferInstance
+  haveI : NullSingletonClass μ :=
+    ProbabilityTheory.nullSingletonClass_gaussianReal (by norm_num : (1 : NNReal) ≠ 0)
+  have hIcc : {x : ℝ | |x| ≤ a} = Set.Icc (-a) a := by
+    ext x; simp [abs_le]
+  have hsubset : Set.Iio (-a) ⊆ Set.Iic a := by
+    intro x hx
+    exact (hx.trans_le (neg_le_self ha)).le
+  have hdiff : Set.Icc (-a) a = Set.Iic a \ Set.Iio (-a) := by
+    ext x; constructor
+    · intro hx; exact ⟨hx.2, not_lt.mpr hx.1⟩
+    · intro hx; exact ⟨le_of_not_gt hx.2, hx.1⟩
+  have hIio : μ.real (Set.Iio (-a)) = stdNormalCdf (-a) := by
+    rw [stdNormalCdf, ProbabilityTheory.cdf_eq_real,
+      measureReal_congr (Iio_ae_eq_Iic (a := -a)).symm]
+  rw [hIcc, hdiff, measureReal_sdiff hsubset measurableSet_Iio]
+  simp only [inactivePilotFactor, stdNormalCdf, ProbabilityTheory.cdf_eq_real]
+  have hneg := stdNormalCdf_neg a
+  simp only [stdNormalCdf, ProbabilityTheory.cdf_eq_real] at hneg hIio
+  linarith
+
+/-- Scaling: `P(|N(0,1/n)| ≤ M/n) = inactivePilotFactor (M/√n)`. -/
+theorem gaussianReal_invN_abs_le_eq_inactivePilotFactor
+    (n : ℕ) (M : ℝ) (hn : 0 < n) (hM : 0 ≤ M) :
+    (ProbabilityTheory.gaussianReal (0 : ℝ)
+        ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+      {x | |x| ≤ M / n} =
+      inactivePilotFactor (M / Real.sqrt (n : ℝ)) := by
+  set σ2 : NNReal := ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+  set μ := ProbabilityTheory.gaussianReal (0 : ℝ) σ2
+  set c : ℝ := Real.sqrt (n : ℝ)
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hc : 0 < c := Real.sqrt_pos.mpr hn0
+  have hcsq : c ^ 2 = (n : ℝ) := Real.sq_sqrt hn0.le
+  have hscale : c * (M / n) = M / c := by
+    have hc0 : c ≠ 0 := hc.ne'
+    have : c * (M / n) = M * c / n := by ring
+    rw [this, ← hcsq]
+    field_simp
+  have hvar : NNReal.mk (c ^ 2) (sq_nonneg c) * σ2 = 1 := by
+    apply Subtype.ext
+    change c ^ 2 * (1 / (n : ℝ)) = 1
+    rw [hcsq]
+    field_simp [hn0.ne']
+  have hmap :
+      μ.map (fun x => c * x) =
+        ProbabilityTheory.gaussianReal (0 : ℝ) 1 := by
+    have h :=
+      ProbabilityTheory.gaussianReal_map_const_mul (μ := (0 : ℝ)) (v := σ2) c
+    -- h : map = gaussianReal (c*0) (mk(c²)*σ2)
+    simpa [mul_zero, hvar] using h
+  have hset :
+      {x : ℝ | |x| ≤ M / n} =
+        (fun x => c * x) ⁻¹' {y : ℝ | |y| ≤ M / c} := by
+    ext x
+    have habs : |c * x| = c * |x| := by rw [abs_mul, abs_of_pos hc]
+    constructor
+    · intro hx
+      change |c * x| ≤ M / c
+      rw [habs]
+      calc
+        c * |x| ≤ c * (M / n) := mul_le_mul_of_nonneg_left hx hc.le
+        _ = M / c := hscale
+    · intro hy
+      change |c * x| ≤ M / c at hy
+      rw [habs] at hy
+      have : c * |x| ≤ c * (M / n) := by simpa [hscale] using hy
+      exact (mul_le_mul_iff_of_pos_left hc).mp this
+  have hcont : Continuous (fun x : ℝ => c * x) := continuous_const_mul c
+  have hmeas : MeasurableSet {y : ℝ | |y| ≤ M / c} :=
+    measurableSet_le continuous_abs.measurable measurable_const
+  have hμ :
+      μ.real {x | |x| ≤ M / n} =
+        (μ.map (fun x => c * x)).real {y | |y| ≤ M / c} := by
+    rw [hset, Measure.real, Measure.real, Measure.map_apply hcont.measurable hmeas]
+  rw [hμ, hmap]
+  exact stdNormal_abs_le_eq_inactivePilotFactor (M / c) (div_nonneg hM hc.le)
+
 /-! ## Gaussian Chernoff tails (analytic input for EV) -/
 
 /-- One-sided Chernoff bound for centered Gaussians:
@@ -171,7 +291,7 @@ theorem gaussianReal_ge_le_exp
     (ProbabilityTheory.gaussianReal (0 : ℝ) σ2).real {x | ε ≤ x} ≤
       Real.exp (-(ε ^ 2) / (2 * (σ2 : ℝ))) := by
   set μ := ProbabilityTheory.gaussianReal (0 : ℝ) σ2
-  haveI : IsProbabilityMeasure μ := inferInstance
+  have : IsProbabilityMeasure μ := inferInstance
   set t : ℝ := ε / (σ2 : ℝ)
   have ht : 0 ≤ t := div_nonneg hε (NNReal.coe_nonneg σ2)
   have hint : Integrable (fun x : ℝ => Real.exp (t * x)) μ :=
@@ -244,19 +364,633 @@ theorem measureReal_biUnion_le_card_mul
     simp [Finset.sum_const, nsmul_eq_mul]
   exact hunion.trans (hsum.trans hcard.le)
 
-/-- Chernoff + Finset union: inactive max upper tail.
-If every `j ∈ s` obeys `P(|Zⱼ| ≥ t) ≤ 2 e^{-n t²/2}`, then
-`P(∃ j ∈ s, |Zⱼ| ≥ t) ≤ 2 |s| e^{-n t²/2}`. -/
+/-- Chernoff variance rewrite: for `σ² = 1/n`, `exp(-ε²/(2σ²)) = exp(-n ε²/2)`. -/
+theorem exp_neg_half_sq_of_inv_n
+    (n : ℕ) (ε : ℝ) (hn : 0 < n) :
+    Real.exp (-(ε ^ 2) / (2 * (1 / (n : ℝ)))) =
+      Real.exp (-(n : ℝ) * ε ^ 2 / 2) := by
+  have hn0 : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
+  refine congrArg Real.exp ?_
+  field_simp [hn0]
+
+/-- Chernoff for `N(0,σ²)` rewritten at `σ² = 1/n`. -/
+theorem gaussianReal_abs_ge_le_two_exp_of_inv_n
+    (n : ℕ) (t : ℝ) (σ2 : NNReal)
+    (hn : 0 < n) (ht : 0 ≤ t) (hσ : σ2 ≠ 0)
+    (hvar : (σ2 : ℝ) = 1 / (n : ℝ)) :
+    (ProbabilityTheory.gaussianReal (0 : ℝ) σ2).real {x | t ≤ |x|} ≤
+      2 * Real.exp (-(n : ℝ) * t ^ 2 / 2) := by
+  have h := gaussianReal_abs_ge_le_two_exp σ2 t ht hσ
+  calc
+    _ ≤ 2 * Real.exp (-(t ^ 2) / (2 * (σ2 : ℝ))) := h
+    _ = 2 * Real.exp (-(t ^ 2) / (2 * (1 / (n : ℝ)))) := by rw [hvar]
+    _ = 2 * Real.exp (-(n : ℝ) * t ^ 2 / 2) := by rw [exp_neg_half_sq_of_inv_n n t hn]
+
+/-- Chernoff + Finset union: inactive max upper tail. -/
 theorem inactive_max_tail_le_chernoff_union
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {ι : Type*} (s : Finset ι) (Z : ι → Ω → ℝ)
-    (n : ℕ) (t : ℝ) (hn : 0 < n) (ht : 0 ≤ t)
+    (n : ℕ) (t : ℝ) (_hn : 0 < n) (_ht : 0 ≤ t)
     (hcoord : ∀ j ∈ s,
       μ.real {ω | t ≤ |Z j ω|} ≤
-        2 * Real.exp (-(t ^ 2) / (2 * (1 / (n : ℝ))))) :
+        2 * Real.exp (-(n : ℝ) * t ^ 2 / 2)) :
     μ.real (⋃ j ∈ s, {ω | t ≤ |Z j ω|}) ≤
-      s.card * (2 * Real.exp (-(t ^ 2) / (2 * (1 / (n : ℝ))))) :=
+      s.card * (2 * Real.exp (-(n : ℝ) * t ^ 2 / 2)) :=
   measureReal_biUnion_le_card_mul μ s (fun j => {ω | t ≤ |Z j ω|}) _ hcoord
+
+/-- Algebraic identity: `exp(-c * log p) = p^{-c}` for `p > 0`. -/
+theorem exp_neg_mul_log
+    (p c : ℝ) (hp : 0 < p) :
+    Real.exp (-c * Real.log p) = p ^ (-c) := by
+  rw [Real.rpow_def_of_pos hp]
+  ring_nf
+
+/-- Algebraic upper-EV identity:
+`2 p exp(-((2+δ)/2) log p) = 2 p^{-δ/2}` for `p > 0`. -/
+theorem two_p_exp_neg_half_log_eq
+    (p δ : ℝ) (hp : 0 < p) :
+    (2 : ℝ) * p * Real.exp (-((2 + δ) / 2) * Real.log p) =
+      2 * p ^ (-(δ / 2)) := by
+  have hadd :
+      Real.log p + (-((2 + δ) / 2)) * Real.log p =
+        (-(δ / 2)) * Real.log p := by ring
+  calc
+    (2 : ℝ) * p * Real.exp (-((2 + δ) / 2) * Real.log p)
+        = 2 * Real.exp (Real.log p) *
+            Real.exp (-((2 + δ) / 2) * Real.log p) := by
+          nth_rw 1 [← Real.exp_log hp]
+    _ = 2 * Real.exp (Real.log p + (-((2 + δ) / 2)) * Real.log p) := by
+          rw [mul_assoc, ← Real.exp_add]
+    _ = 2 * Real.exp ((-(δ / 2)) * Real.log p) := by rw [hadd]
+    _ = 2 * p ^ (-(δ / 2)) := by rw [exp_neg_mul_log p (δ / 2) hp]
+
+/-- If `n t² ≥ (2+δ) log p` and `p ≥ 2`, then
+`2 p exp(-n t²/2) ≤ 2 p^{-δ/2}`. -/
+theorem two_p_exp_le_pow_of_scale
+    (n p : ℕ) (t δ : ℝ)
+    (hp : 2 ≤ p)
+    (hscale : (2 + δ) * Real.log (p : ℝ) ≤ (n : ℝ) * t ^ 2) :
+    (2 : ℝ) * (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2) ≤
+      2 * (p : ℝ) ^ (-(δ / 2)) := by
+  have hp0 : (0 : ℝ) < p :=
+    Nat.cast_pos.mpr (lt_of_lt_of_le (by norm_num : (0 : ℕ) < 2) hp)
+  have hmono :
+      -(n : ℝ) * t ^ 2 / 2 ≤ -((2 + δ) / 2) * Real.log (p : ℝ) := by
+    have hrew : -((2 + δ) / 2) * Real.log (p : ℝ) =
+        -((2 + δ) * Real.log (p : ℝ)) / 2 := by ring
+    rw [hrew]
+    linarith [hscale]
+  have hid := two_p_exp_neg_half_log_eq (p : ℝ) δ hp0
+  calc
+    (2 : ℝ) * (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2)
+        ≤ (2 : ℝ) * (p : ℝ) * Real.exp (-((2 + δ) / 2) * Real.log (p : ℝ)) := by
+          refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmono) ?_
+          exact mul_nonneg (by norm_num) (Nat.cast_nonneg _)
+    _ = 2 * (p : ℝ) ^ (-(δ / 2)) := hid
+
+/-- Upper EV envelope tends to 0 under the `(2+δ) log p` scale and `p → ∞`. -/
+theorem tendsto_two_p_exp_of_scale
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (hδ : 0 < δ)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (2 + δ) * Real.log (p k : ℝ) ≤ (n k : ℝ) * (t k) ^ 2) :
+    Tendsto (fun k =>
+      (2 : ℝ) * (p k : ℝ) * Real.exp (-(n k : ℝ) * (t k) ^ 2 / 2))
+      atTop (nhds 0) := by
+  have hδ2 : 0 < δ / 2 := half_pos hδ
+  have hle : ∀ k,
+      (2 : ℝ) * (p k : ℝ) * Real.exp (-(n k : ℝ) * (t k) ^ 2 / 2) ≤
+        2 * (p k : ℝ) ^ (-(δ / 2)) :=
+    fun k => two_p_exp_le_pow_of_scale (n k) (p k) (t k) δ (hp2 k) (hscale k)
+  have hpow0 :
+      Tendsto (fun x : ℝ => x ^ (-(δ / 2))) atTop (nhds 0) :=
+    tendsto_rpow_neg_atTop hδ2
+  have hpow :
+      Tendsto (fun k => 2 * (p k : ℝ) ^ (-(δ / 2))) atTop (nhds 0) := by
+    simpa using (hpow0.comp hp_top).const_mul (2 : ℝ)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds hpow ?_ hle
+  intro k
+  exact mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (Nat.cast_nonneg _))
+    (Real.exp_nonneg _)
+
+/-- Chernoff–union with `|inactive| ≤ p`:
+`P(max ≥ t) ≤ 2 p exp(-n t²/2)`. -/
+theorem inactive_max_tail_le_two_p_exp
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    {ι : Type*} (s : Finset ι) (Z : ι → Ω → ℝ)
+    (n p : ℕ) (t : ℝ) (hn : 0 < n) (ht : 0 ≤ t)
+    (hcard : s.card ≤ p)
+    (hcoord : ∀ j ∈ s,
+      μ.real {ω | t ≤ |Z j ω|} ≤
+        2 * Real.exp (-(n : ℝ) * t ^ 2 / 2)) :
+    μ.real (⋃ j ∈ s, {ω | t ≤ |Z j ω|}) ≤
+      (2 : ℝ) * (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2) := by
+  have h := inactive_max_tail_le_chernoff_union μ s Z n t hn ht hcoord
+  have hcard' : (s.card : ℝ) ≤ (p : ℝ) := Nat.cast_le.mpr hcard
+  have hexp : 0 ≤ 2 * Real.exp (-(n : ℝ) * t ^ 2 / 2) :=
+    mul_nonneg (by norm_num) (Real.exp_nonneg _)
+  calc
+    μ.real (⋃ j ∈ s, {ω | t ≤ |Z j ω|})
+        ≤ (s.card : ℝ) * (2 * Real.exp (-(n : ℝ) * t ^ 2 / 2)) := h
+    _ ≤ (p : ℝ) * (2 * Real.exp (-(n : ℝ) * t ^ 2 / 2)) :=
+        mul_le_mul_of_nonneg_right hcard' hexp
+    _ = (2 : ℝ) * (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2) := by ring
+
+/-- Upper EV half under `(2+δ) log p` scale: the Chernoff–union envelope
+tends to `0`, hence any inactive-max tail dominated by that envelope vanishes. -/
+theorem tendsto_inactive_max_upper_envelope
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (hδ : 0 < δ)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (2 + δ) * Real.log (p k : ℝ) ≤ (n k : ℝ) * (t k) ^ 2) :
+    Tendsto (fun k =>
+      (2 : ℝ) * (p k : ℝ) * Real.exp (-(n k : ℝ) * (t k) ^ 2 / 2))
+      atTop (nhds 0) :=
+  tendsto_two_p_exp_of_scale n p t δ hδ hp2 hp_top hscale
+
+/-! ## Density lower bound (EV lower direction input) -/
+
+/-- On `[0,∞)`, the centered Gaussian density is antitone. -/
+theorem gaussianPDFReal_antitoneOn_Ici
+    (v : NNReal) (hv : v ≠ 0) :
+    AntitoneOn (ProbabilityTheory.gaussianPDFReal (0 : ℝ) v) (Set.Ici (0 : ℝ)) := by
+  intro x hx y hy hxy
+  simp only [ProbabilityTheory.gaussianPDFReal, sub_zero]
+  have hv0 : (0 : ℝ) < v := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hv)
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  apply Real.exp_le_exp.mpr
+  have hx0 : 0 ≤ x := Set.mem_Ici.mp hx
+  have hsq : x ^ 2 ≤ y ^ 2 := pow_le_pow_left₀ hx0 hxy 2
+  exact div_le_div_of_nonneg_right (neg_le_neg hsq) (by positivity)
+
+/-- Interval mass lower bound via density minimum: for `0 ≤ a < b` and `v ≠ 0`,
+`P(N(0,v) ∈ [a,b]) ≥ (b-a) · φ_v(b)`. -/
+theorem gaussianReal_Icc_ge_mul_pdf
+    (v : NNReal) (a b : ℝ) (hv : v ≠ 0) (ha : 0 ≤ a) (hab : a < b) :
+    (b - a) * ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b ≤
+      (ProbabilityTheory.gaussianReal (0 : ℝ) v).real (Set.Icc a b) := by
+  have hmeas : MeasurableSet (Set.Icc a b) := measurableSet_Icc
+  have happly :=
+    ProbabilityTheory.gaussianReal_apply_eq_integral (0 : ℝ) hv (Set.Icc a b)
+  have hnn :
+      0 ≤ ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v x :=
+    integral_nonneg fun _ => ProbabilityTheory.gaussianPDFReal_nonneg _ _ _
+  have hint :
+      (ProbabilityTheory.gaussianReal (0 : ℝ) v).real (Set.Icc a b) =
+        ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v x := by
+    rw [Measure.real, happly, ENNReal.toReal_ofReal hnn]
+  have hmin :
+      ∀ x ∈ Set.Icc a b,
+        ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b ≤
+          ProbabilityTheory.gaussianPDFReal (0 : ℝ) v x := by
+    intro x hx
+    have hx0 : 0 ≤ x := le_trans ha hx.1
+    have hb0 : 0 ≤ b := le_of_lt (lt_of_le_of_lt ha hab)
+    exact gaussianPDFReal_antitoneOn_Ici v hv
+      (Set.mem_Ici.mpr hx0) (Set.mem_Ici.mpr hb0) hx.2
+  have hconst :
+      ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b =
+        (b - a) * ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b := by
+    simp [MeasureTheory.integral_const, hab.le, smul_eq_mul]
+  have hle :
+      ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b ≤
+        ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v x :=
+    setIntegral_mono_on
+      continuous_const.integrableOn_Icc
+      ((ProbabilityTheory.integrable_gaussianPDFReal _ _).integrableOn)
+      hmeas hmin
+  calc
+    (b - a) * ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b
+        = ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v b :=
+          hconst.symm
+    _ ≤ ∫ x in Set.Icc a b, ProbabilityTheory.gaussianPDFReal (0 : ℝ) v x := hle
+    _ = (ProbabilityTheory.gaussianReal (0 : ℝ) v).real (Set.Icc a b) := hint.symm
+
+/-- One-sided lower tail: `P(N(0,v) ≥ a) ≥ w · φ_v(a+w)` for `a ≥ 0`, `w > 0`. -/
+theorem gaussianReal_ge_ge_mul_pdf
+    (v : NNReal) (a w : ℝ) (hv : v ≠ 0) (ha : 0 ≤ a) (hw : 0 < w) :
+    w * ProbabilityTheory.gaussianPDFReal (0 : ℝ) v (a + w) ≤
+      (ProbabilityTheory.gaussianReal (0 : ℝ) v).real {x | a ≤ x} := by
+  have hab : a < a + w := by linarith
+  have hIcc := gaussianReal_Icc_ge_mul_pdf v a (a + w) hv ha hab
+  have hsub : Set.Icc a (a + w) ⊆ {x : ℝ | a ≤ x} := fun _ hx => hx.1
+  have hmono :=
+    measureReal_mono (μ := ProbabilityTheory.gaussianReal (0 : ℝ) v) hsub
+  calc
+    w * ProbabilityTheory.gaussianPDFReal (0 : ℝ) v (a + w)
+        = ((a + w) - a) *
+            ProbabilityTheory.gaussianPDFReal (0 : ℝ) v (a + w) := by ring
+    _ ≤ (ProbabilityTheory.gaussianReal (0 : ℝ) v).real (Set.Icc a (a + w)) :=
+        hIcc
+    _ ≤ (ProbabilityTheory.gaussianReal (0 : ℝ) v).real {x | a ≤ x} := hmono
+
+/-- Elementary product bound: `(1-α)^m ≤ exp(-m α)` for `α ∈ [0,1]`.
+Used with independence to bound `P(max ≤ t) = ∏ P(|Zⱼ| ≤ t)`. -/
+theorem one_sub_pow_le_exp
+    (α : ℝ) (m : ℕ) (_hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
+    (1 - α) ^ m ≤ Real.exp (-(m : ℝ) * α) := by
+  have h1 : 1 - α ≤ Real.exp (-α) := Real.one_sub_le_exp_neg α
+  have hnonneg : 0 ≤ 1 - α := sub_nonneg.mpr hα1
+  have hpow : (Real.exp (-α)) ^ m = Real.exp ((m : ℝ) * (-α)) := by
+    simpa [mul_comm] using (Real.exp_natCast_mul m (-α)).symm
+  calc
+    (1 - α) ^ m ≤ (Real.exp (-α)) ^ m :=
+      pow_le_pow_left₀ hnonneg h1 m
+    _ = Real.exp ((m : ℝ) * (-α)) := hpow
+    _ = Real.exp (-(m : ℝ) * α) := by ring_nf
+
+/-- If a max-CDF is bounded by a uniform product of one-coordinate survival
+probabilities, then it is bounded by the exponential envelope. -/
+theorem max_cdf_le_exp_of_product
+    (P : ℝ) (α : ℝ) (m : ℕ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (hprod : P ≤ (1 - α) ^ m) :
+    P ≤ Real.exp (-(m : ℝ) * α) :=
+  hprod.trans (one_sub_pow_le_exp α m hα0 hα1)
+
+/-- Lower-EV envelope: if `m_k · α_k → ∞` then `exp(-m_k α_k) → 0`. -/
+theorem tendsto_exp_neg_mul_of_tendsto_atTop
+    (m : ℕ → ℝ) (α : ℕ → ℝ)
+    (h : Tendsto (fun k => m k * α k) atTop atTop) :
+    Tendsto (fun k => Real.exp (-(m k * α k))) atTop (nhds 0) := by
+  have hneg : Tendsto (fun k => -(m k * α k)) atTop atBot :=
+    tendsto_neg_atTop_atBot.comp h
+  exact Real.tendsto_exp_atBot.comp hneg
+
+/-- For `δ > 0`, `(δ/2) u - √u → ∞` as `u → ∞`. -/
+theorem tendsto_half_delta_mul_sub_sqrt
+    (δ : ℝ) (hδ : 0 < δ) :
+    Tendsto (fun u : ℝ => (δ / 2) * u - Real.sqrt u) atTop atTop := by
+  have hδ4 : 0 < δ / 4 := by linarith
+  have hle :
+      ∀ᶠ u in atTop, (δ / 4) * u ≤ (δ / 2) * u - Real.sqrt u := by
+    filter_upwards [eventually_ge_atTop (max (1 : ℝ) ((4 / δ) ^ 2))] with u hu
+    have hu1 : 1 ≤ u := le_of_max_le_left hu
+    have hu4 : (4 / δ) ^ 2 ≤ u := le_of_max_le_right hu
+    have hu0 : 0 < u := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) hu1
+    have h4δ : 0 ≤ 4 / δ := (div_pos (by norm_num : (0 : ℝ) < 4) hδ).le
+    have hsqrt_bound : 4 / δ ≤ Real.sqrt u :=
+      (Real.le_sqrt h4δ hu0.le).2 (by simpa [div_pow] using hu4)
+    have h1 : 1 ≤ (δ / 4) * Real.sqrt u := by
+      have hone : (δ / 4) * (4 / δ) = 1 := by field_simp [hδ.ne']
+      calc
+        (1 : ℝ) = (δ / 4) * (4 / δ) := hone.symm
+        _ ≤ (δ / 4) * Real.sqrt u :=
+          mul_le_mul_of_nonneg_left hsqrt_bound hδ4.le
+    have hsqrt_le : Real.sqrt u ≤ (δ / 4) * u := by
+      have hpos : 0 ≤ Real.sqrt u := Real.sqrt_nonneg _
+      calc
+        Real.sqrt u = 1 * Real.sqrt u := (one_mul _).symm
+        _ ≤ ((δ / 4) * Real.sqrt u) * Real.sqrt u :=
+          mul_le_mul_of_nonneg_right h1 hpos
+        _ = (δ / 4) * u := by
+          rw [mul_assoc, Real.mul_self_sqrt hu0.le]
+    linarith
+  have hmul : Tendsto (fun u : ℝ => (δ / 4) * u) atTop atTop :=
+    (tendsto_const_mul_atTop_of_pos hδ4).mpr tendsto_id
+  exact tendsto_atTop_mono' _ hle hmul
+
+/-- For `δ > 0`, `x^{δ/2} / exp(√(log x)) → ∞` as `x → ∞`. -/
+theorem tendsto_rpow_div_exp_sqrt_log
+    (δ : ℝ) (hδ : 0 < δ) :
+    Tendsto (fun x : ℝ =>
+      x ^ (δ / 2) / Real.exp (Real.sqrt (Real.log x))) atTop atTop := by
+  have hrew : ∀ᶠ x in atTop,
+      x ^ (δ / 2) / Real.exp (Real.sqrt (Real.log x)) =
+        Real.exp ((δ / 2) * Real.log x - Real.sqrt (Real.log x)) := by
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hx0 : 0 < x := lt_trans (by norm_num : (0 : ℝ) < 1) hx
+    rw [Real.rpow_def_of_pos hx0, Real.exp_sub]
+    ring_nf
+  refine (tendsto_congr' hrew).mpr ?_
+  exact Real.tendsto_exp_atTop.comp <|
+    (tendsto_half_delta_mul_sub_sqrt δ hδ).comp tendsto_log_atTop
+
+/-- For `δ > 0` and `c > 0`, `(δ/2)u - c√u → ∞`. -/
+theorem tendsto_half_delta_mul_sub_const_sqrt
+    (δ c : ℝ) (hδ : 0 < δ) (hc : 0 < c) :
+    Tendsto (fun u : ℝ => (δ / 2) * u - c * Real.sqrt u) atTop atTop := by
+  have hδ4 : 0 < δ / 4 := by linarith
+  have hle :
+      ∀ᶠ u in atTop, (δ / 4) * u ≤ (δ / 2) * u - c * Real.sqrt u := by
+    filter_upwards [eventually_ge_atTop (max (1 : ℝ) ((4 * c / δ) ^ 2))] with u hu
+    have hu1 : 1 ≤ u := le_of_max_le_left hu
+    have hu4 : (4 * c / δ) ^ 2 ≤ u := le_of_max_le_right hu
+    have hu0 : 0 < u := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) hu1
+    have h4 : 0 ≤ 4 * c / δ :=
+      (div_pos (mul_pos (by norm_num : (0 : ℝ) < 4) hc) hδ).le
+    have hsqrt_bound : 4 * c / δ ≤ Real.sqrt u :=
+      (Real.le_sqrt h4 hu0.le).2 (by simpa [div_pow, mul_pow] using hu4)
+    have h1 : c ≤ (δ / 4) * Real.sqrt u := by
+      have : (δ / 4) * (4 * c / δ) = c := by field_simp [hδ.ne']
+      calc
+        c = (δ / 4) * (4 * c / δ) := this.symm
+        _ ≤ (δ / 4) * Real.sqrt u :=
+          mul_le_mul_of_nonneg_left hsqrt_bound (by linarith)
+    have : c * Real.sqrt u ≤ (δ / 4) * u := by
+      have hpos : 0 ≤ Real.sqrt u := Real.sqrt_nonneg _
+      calc
+        c * Real.sqrt u ≤ ((δ / 4) * Real.sqrt u) * Real.sqrt u :=
+          mul_le_mul_of_nonneg_right h1 hpos
+        _ = (δ / 4) * u := by rw [mul_assoc, Real.mul_self_sqrt hu0.le]
+    linarith
+  have hmul : Tendsto (fun u : ℝ => (δ / 4) * u) atTop atTop :=
+    (tendsto_const_mul_atTop_of_pos hδ4).mpr tendsto_id
+  exact tendsto_atTop_mono' _ hle hmul
+
+/-- For `δ > 0` and `c > 0`, `x^{δ/2} / exp(c √(log x)) → ∞`. -/
+theorem tendsto_rpow_div_exp_const_sqrt_log
+    (δ c : ℝ) (hδ : 0 < δ) (hc : 0 < c) :
+    Tendsto (fun x : ℝ =>
+      x ^ (δ / 2) / Real.exp (c * Real.sqrt (Real.log x))) atTop atTop := by
+  have hrew : ∀ᶠ x in atTop,
+      x ^ (δ / 2) / Real.exp (c * Real.sqrt (Real.log x)) =
+        Real.exp ((δ / 2) * Real.log x - c * Real.sqrt (Real.log x)) := by
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hx0 : 0 < x := lt_trans (by norm_num : (0 : ℝ) < 1) hx
+    rw [Real.rpow_def_of_pos hx0, Real.exp_sub]
+    ring_nf
+  refine (tendsto_congr' hrew).mpr ?_
+  exact Real.tendsto_exp_atTop.comp <|
+    (tendsto_half_delta_mul_sub_const_sqrt δ c hδ hc).comp tendsto_log_atTop
+
+/-- Algebraic expansion: with `w = 1/√n`,
+`n (t+w)² / 2 = n t² / 2 + t √n + 1/2`. -/
+theorem invN_width_sq_expansion
+    (n : ℕ) (t : ℝ) (hn : 0 < n) :
+    (n : ℝ) * (t + 1 / Real.sqrt (n : ℝ)) ^ 2 / 2 =
+      (n : ℝ) * t ^ 2 / 2 + t * Real.sqrt (n : ℝ) + 1 / 2 := by
+  set w : ℝ := 1 / Real.sqrt (n : ℝ)
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hsqrt_ne : Real.sqrt (n : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hn0).ne'
+  have hnw : (n : ℝ) * w = Real.sqrt (n : ℝ) := by
+    rw [show w = 1 / Real.sqrt (n : ℝ) from rfl]
+    calc
+      (n : ℝ) * (1 / Real.sqrt (n : ℝ))
+          = (n : ℝ) / Real.sqrt (n : ℝ) := by ring
+      _ = (Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ)) / Real.sqrt (n : ℝ) := by
+            rw [Real.mul_self_sqrt hn0.le]
+      _ = Real.sqrt (n : ℝ) := mul_div_cancel_left₀ _ hsqrt_ne
+  have hnw2 : (n : ℝ) * w ^ 2 = 1 := by
+    rw [show w = 1 / Real.sqrt (n : ℝ) from rfl]
+    have hwsq : (1 / Real.sqrt (n : ℝ)) ^ 2 = 1 / (n : ℝ) := by
+      rw [div_pow, one_pow, pow_two, Real.mul_self_sqrt hn0.le]
+    rw [hwsq, mul_one_div, div_self hn0.ne']
+  change (n : ℝ) * (t + w) ^ 2 / 2 =
+      (n : ℝ) * t ^ 2 / 2 + t * Real.sqrt (n : ℝ) + 1 / 2
+  calc
+    (n : ℝ) * (t + w) ^ 2 / 2
+        = (n : ℝ) * (t ^ 2 + 2 * t * w + w ^ 2) / 2 := by ring
+    _ = (n : ℝ) * t ^ 2 / 2 + (n : ℝ) * t * w + (n : ℝ) * w ^ 2 / 2 := by ring
+    _ = (n : ℝ) * t ^ 2 / 2 + t * Real.sqrt (n : ℝ) + 1 / 2 := by
+          rw [show (n : ℝ) * t * w = t * ((n : ℝ) * w) from by ring, hnw, hnw2]
+
+/-- Prefactor identity:
+`(1/√n) / √(2π/n) · e^{-1/2} = 1/√(2π e)`. -/
+theorem invN_density_prefactor (n : ℕ) (hn : 0 < n) :
+    (1 / Real.sqrt (n : ℝ)) /
+        Real.sqrt (2 * Real.pi * (1 / (n : ℝ))) *
+          Real.exp (-(1 : ℝ) / 2) =
+      1 / Real.sqrt (2 * Real.pi * Real.exp 1) := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hsqrt_ne : Real.sqrt (n : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hn0).ne'
+  have hsqrt :
+      Real.sqrt (2 * Real.pi * (1 / (n : ℝ))) =
+        Real.sqrt (2 * Real.pi) / Real.sqrt (n : ℝ) := by
+    have harg : 2 * Real.pi * (1 / (n : ℝ)) = (2 * Real.pi) / (n : ℝ) := by ring
+    rw [harg]
+    exact Real.sqrt_div (by positivity : (0 : ℝ) ≤ 2 * Real.pi) (n : ℝ)
+  have hw_div :
+      (1 / Real.sqrt (n : ℝ)) / Real.sqrt (2 * Real.pi * (1 / (n : ℝ))) =
+        1 / Real.sqrt (2 * Real.pi) := by
+    rw [hsqrt]
+    -- (1/√n) / (√(2π)/√n) = 1/√(2π)
+    calc
+      (1 / Real.sqrt (n : ℝ)) / (Real.sqrt (2 * Real.pi) / Real.sqrt (n : ℝ))
+          = (1 / Real.sqrt (n : ℝ)) * (Real.sqrt (n : ℝ) / Real.sqrt (2 * Real.pi)) := by
+            field_simp
+      _ = 1 / Real.sqrt (2 * Real.pi) := by
+            field_simp [hsqrt_ne]
+  have hprod :
+      Real.sqrt (2 * Real.pi) * Real.exp ((1 : ℝ) / 2) =
+        Real.sqrt (2 * Real.pi * Real.exp 1) := by
+    rw [Real.exp_half 1, ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
+  have hneg : Real.exp (-(1 : ℝ) / 2) = (Real.exp ((1 : ℝ) / 2))⁻¹ := by
+    rw [show -(1 : ℝ) / 2 = -((1 : ℝ) / 2) from by ring, Real.exp_neg]
+  rw [hw_div, hneg]
+  calc
+    1 / Real.sqrt (2 * Real.pi) * (Real.exp ((1 : ℝ) / 2))⁻¹
+        = 1 / (Real.sqrt (2 * Real.pi) * Real.exp ((1 : ℝ) / 2)) := by
+          field_simp
+    _ = 1 / Real.sqrt (2 * Real.pi * Real.exp 1) := by rw [hprod]
+
+/-- Density lower bound at variance `1/n` with width `1/√n`:
+`P(N(0,1/n) ≥ t) ≥ (1/√(2π e)) · exp(-n t²/2) · exp(-t √n)`. -/
+theorem gaussianReal_invN_ge_ge_density
+    (n : ℕ) (t : ℝ) (hn : 0 < n) (ht : 0 ≤ t) :
+    (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+        Real.exp (-(n : ℝ) * t ^ 2 / 2) * Real.exp (-t * Real.sqrt (n : ℝ)) ≤
+      (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+        {x | t ≤ x} := by
+  set σ2 : NNReal := ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hσ : σ2 ≠ 0 := (NNReal.coe_ne_zero).1 (one_div_ne_zero hn0.ne')
+  set w : ℝ := 1 / Real.sqrt (n : ℝ)
+  have hw : 0 < w := one_div_pos.mpr (Real.sqrt_pos.mpr hn0)
+  have hbound := gaussianReal_ge_ge_mul_pdf σ2 t w hσ ht hw
+  have hσcoe : (σ2 : ℝ) = 1 / (n : ℝ) := rfl
+  have hqw :
+      -(t + w) ^ 2 / (2 * (σ2 : ℝ)) =
+        -((n : ℝ) * (t + w) ^ 2 / 2) := by
+    have hpos :
+        (t + w) ^ 2 / (2 * (σ2 : ℝ)) = (n : ℝ) * (t + w) ^ 2 / 2 := by
+      rw [hσcoe]
+      field_simp [hn0.ne']
+    rw [neg_div, hpos]
+  have hexp_arg :
+      (n : ℝ) * (t + w) ^ 2 / 2 =
+        (n : ℝ) * t ^ 2 / 2 + t * Real.sqrt (n : ℝ) + 1 / 2 := by
+    simpa [w] using invN_width_sq_expansion n t hn
+  have hexp_split :
+      Real.exp (-(t + w) ^ 2 / (2 * (σ2 : ℝ))) =
+        Real.exp (-(n : ℝ) * t ^ 2 / 2) *
+          Real.exp (-t * Real.sqrt (n : ℝ)) *
+          Real.exp (-(1 : ℝ) / 2) := by
+    rw [hqw, hexp_arg]
+    have :
+        -((n : ℝ) * t ^ 2 / 2 + t * Real.sqrt (n : ℝ) + 1 / 2) =
+          (-(n : ℝ) * t ^ 2 / 2) + (-t * Real.sqrt (n : ℝ)) + (-(1 : ℝ) / 2) := by
+      ring
+    rw [this, Real.exp_add, Real.exp_add]
+  have hpref := invN_density_prefactor n hn
+  have hmid :
+      w / Real.sqrt (2 * Real.pi * (σ2 : ℝ)) * Real.exp (-(1 : ℝ) / 2) =
+        1 / Real.sqrt (2 * Real.pi * Real.exp 1) := by
+    simpa [w, hσcoe] using hpref
+  have hpdf :
+      w * ProbabilityTheory.gaussianPDFReal (0 : ℝ) σ2 (t + w) =
+        (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+          Real.exp (-(n : ℝ) * t ^ 2 / 2) *
+          Real.exp (-t * Real.sqrt (n : ℝ)) := by
+    simp only [ProbabilityTheory.gaussianPDFReal, sub_zero]
+    calc
+      w * ((Real.sqrt (2 * Real.pi * (σ2 : ℝ)))⁻¹ *
+            Real.exp (-(t + w) ^ 2 / (2 * (σ2 : ℝ))))
+          = (w / Real.sqrt (2 * Real.pi * (σ2 : ℝ))) *
+              Real.exp (-(t + w) ^ 2 / (2 * (σ2 : ℝ))) := by ring
+      _ = (w / Real.sqrt (2 * Real.pi * (σ2 : ℝ))) *
+            (Real.exp (-(n : ℝ) * t ^ 2 / 2) *
+              Real.exp (-t * Real.sqrt (n : ℝ)) *
+              Real.exp (-(1 : ℝ) / 2)) := by rw [hexp_split]
+      _ = (w / Real.sqrt (2 * Real.pi * (σ2 : ℝ)) *
+              Real.exp (-(1 : ℝ) / 2)) *
+            Real.exp (-(n : ℝ) * t ^ 2 / 2) *
+            Real.exp (-t * Real.sqrt (n : ℝ)) := by ring
+      _ = (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+            Real.exp (-(n : ℝ) * t ^ 2 / 2) *
+            Real.exp (-t * Real.sqrt (n : ℝ)) := by rw [hmid]
+  exact le_trans (le_of_eq hpdf.symm) hbound
+
+/-- Named Prop for frontier tracking. -/
+def GaussianMaxLowerDensityRewriteGoal : Prop :=
+  ∀ (n : ℕ) (t : ℝ), 0 < n → 0 ≤ t →
+    (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+        Real.exp (-(n : ℝ) * t ^ 2 / 2) * Real.exp (-t * Real.sqrt (n : ℝ)) ≤
+      (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+        {x | t ≤ x}
+
+/-- The density rewrite goal holds. -/
+theorem GaussianMaxLowerDensityRewriteGoal_holds :
+    GaussianMaxLowerDensityRewriteGoal :=
+  gaussianReal_invN_ge_ge_density
+
+/-- Lower-scale algebraic identity: if `n t² ≤ (2-δ) log p` with `0 < δ < 2`
+and `p > 1`, then `p · exp(-n t²/2) ≥ p^{δ/2}`. -/
+theorem p_exp_ge_pow_of_lower_scale
+    (n p : ℕ) (t δ : ℝ)
+    (hp : 1 < p)
+    (_hδ0 : 0 < δ) (_hδ2 : δ < 2)
+    (hscale : (n : ℝ) * t ^ 2 ≤ (2 - δ) * Real.log (p : ℝ)) :
+    (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2) ≥
+      (p : ℝ) ^ (δ / 2) := by
+  have hp0 : (0 : ℝ) < p := Nat.cast_pos.mpr (lt_trans Nat.zero_lt_one hp)
+  have hmono :
+      -((2 - δ) / 2) * Real.log (p : ℝ) ≤ -(n : ℝ) * t ^ 2 / 2 := by
+    have hrew : -((2 - δ) / 2) * Real.log (p : ℝ) =
+        -((2 - δ) * Real.log (p : ℝ)) / 2 := by ring
+    rw [hrew]
+    linarith [hscale]
+  have hid :
+      (p : ℝ) * Real.exp (-((2 - δ) / 2) * Real.log (p : ℝ)) =
+        (p : ℝ) ^ (δ / 2) := by
+    have hadd :
+        Real.log (p : ℝ) + (-((2 - δ) / 2)) * Real.log (p : ℝ) =
+          (δ / 2) * Real.log (p : ℝ) := by ring
+    calc
+      (p : ℝ) * Real.exp (-((2 - δ) / 2) * Real.log (p : ℝ))
+          = Real.exp (Real.log (p : ℝ)) *
+              Real.exp (-((2 - δ) / 2) * Real.log (p : ℝ)) := by
+            nth_rw 1 [← Real.exp_log hp0]
+      _ = Real.exp (Real.log (p : ℝ) + (-((2 - δ) / 2)) * Real.log (p : ℝ)) := by
+            rw [← Real.exp_add]
+      _ = Real.exp ((δ / 2) * Real.log (p : ℝ)) := by rw [hadd]
+      _ = (p : ℝ) ^ (δ / 2) := by
+            rw [Real.rpow_def_of_pos hp0]
+            congr 1
+            ring
+  calc
+    (p : ℝ) ^ (δ / 2)
+        = (p : ℝ) * Real.exp (-((2 - δ) / 2) * Real.log (p : ℝ)) := hid.symm
+    _ ≤ (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2) := by
+          refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmono) hp0.le
+
+/-- Combined lower-scale density envelope: if `n t² ≤ (2-δ) log p` with
+`0 < δ < 2`, `t ≥ 0`, `p > 1`, then
+`p · P(N(0,1/n) ≥ t) ≥ C · p^{δ/2} / exp(√(2-δ) √(log p))`. -/
+theorem p_mul_tail_ge_of_lower_scale
+    (n p : ℕ) (t δ : ℝ)
+    (hn : 0 < n) (hp : 1 < p) (ht : 0 ≤ t)
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hscale : (n : ℝ) * t ^ 2 ≤ (2 - δ) * Real.log (p : ℝ)) :
+    (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
+        (p : ℝ) ^ (δ / 2) /
+          Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ))) ≤
+      (p : ℝ) *
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t ≤ x} := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hlog : 0 < Real.log (p : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hp)
+  have h2δ : 0 < 2 - δ := sub_pos.mpr hδ2
+  set C : ℝ := 1 / Real.sqrt (2 * Real.pi * Real.exp 1)
+  have hC : 0 ≤ C := by positivity
+  have htail := gaussianReal_invN_ge_ge_density n t hn ht
+  have hpexp := p_exp_ge_pow_of_lower_scale n p t δ hp hδ0 hδ2 hscale
+  have htbound : t * Real.sqrt (n : ℝ) ≤
+      Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ)) := by
+    have hL : 0 ≤ t * Real.sqrt (n : ℝ) := mul_nonneg ht (Real.sqrt_nonneg _)
+    have hR : 0 ≤ Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ)) :=
+      mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    refine (sq_le_sq₀ hL hR).mp ?_
+    calc
+      (t * Real.sqrt (n : ℝ)) ^ 2
+          = (n : ℝ) * t ^ 2 := by rw [mul_pow, Real.sq_sqrt hn0.le]; ring
+      _ ≤ (2 - δ) * Real.log (p : ℝ) := hscale
+      _ = (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ))) ^ 2 := by
+            rw [mul_pow, Real.sq_sqrt h2δ.le, Real.sq_sqrt hlog.le]
+  have hexp_mono :
+      Real.exp (-(Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ)))) ≤
+        Real.exp (-(t * Real.sqrt (n : ℝ))) :=
+    Real.exp_le_exp.mpr (neg_le_neg htbound)
+  have hpexp' : (p : ℝ) ^ (δ / 2) ≤
+      (p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2) := hpexp
+  have hmul :
+      (p : ℝ) ^ (δ / 2) *
+          Real.exp (-(Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ)))) ≤
+        ((p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2)) *
+          Real.exp (-(t * Real.sqrt (n : ℝ))) :=
+    mul_le_mul hpexp' hexp_mono (Real.exp_nonneg _)
+      (mul_nonneg (Nat.cast_nonneg _) (Real.exp_nonneg _))
+  have hstep :
+      C * ((p : ℝ) ^ (δ / 2) *
+          Real.exp (-(Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ))))) ≤
+        C * (((p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2)) *
+          Real.exp (-(t * Real.sqrt (n : ℝ)))) :=
+    mul_le_mul_of_nonneg_left hmul hC
+  have hrew :
+      C * (p : ℝ) ^ (δ / 2) /
+          Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ))) =
+        C * ((p : ℝ) ^ (δ / 2) *
+          Real.exp (-(Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ))))) := by
+    rw [div_eq_mul_inv, Real.exp_neg, mul_assoc]
+  have htail' :
+      C * Real.exp (-(n : ℝ) * t ^ 2 / 2) * Real.exp (-t * Real.sqrt (n : ℝ)) ≤
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t ≤ x} := by
+    simpa [C, mul_assoc] using htail
+  calc
+    C * (p : ℝ) ^ (δ / 2) /
+          Real.exp (Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ)))
+        = C * ((p : ℝ) ^ (δ / 2) *
+            Real.exp (-(Real.sqrt (2 - δ) * Real.sqrt (Real.log (p : ℝ))))) :=
+          hrew
+    _ ≤ C * (((p : ℝ) * Real.exp (-(n : ℝ) * t ^ 2 / 2)) *
+          Real.exp (-(t * Real.sqrt (n : ℝ)))) := hstep
+    _ = (p : ℝ) *
+          (C * Real.exp (-(n : ℝ) * t ^ 2 / 2) *
+            Real.exp (-t * Real.sqrt (n : ℝ))) := by ring
+    _ ≤ (p : ℝ) *
+          (ProbabilityTheory.gaussianReal (0 : ℝ)
+              ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+            {x | t ≤ x} :=
+          mul_le_mul_of_nonneg_left htail' (Nat.cast_nonneg _)
 
 /-! ## Convergence in probability interface -/
 
