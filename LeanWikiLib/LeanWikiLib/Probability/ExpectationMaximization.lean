@@ -144,4 +144,80 @@ theorem observedLogLik_mono_of_emStep
   have hge := observedLogLik_ge_emQ_add_entropy f θ (posterior f θ') hq0 hq1
   linarith [hEq', hQmax, hge]
 
+/-! ## Nonnegative-weight bookkeeping (RQ8 continuous-limit interface)
+
+The classical Wu argument assumes strictly positive `q`. Continuous and
+countable mixers are approximated by finite-support posteriors. The
+`0 log 0 = 0` entropy and Finset-restricted likelihood comparison below are
+the first reusable steps toward that limit.
+-/
+
+/-- Shannon entropy with the convention `0 · log 0 = 0`. -/
+noncomputable def entropy₀ {Z : Type*} [Fintype Z] (q : Z → ℝ) : ℝ :=
+  -∑ z, (if 0 < q z then q z * log (q z) else 0)
+
+theorem entropy₀_eq_entropy_of_pos {Z : Type*} [Fintype Z]
+    (q : Z → ℝ) (hq0 : ∀ z, 0 < q z) :
+    entropy₀ q = entropy q := by
+  simp [entropy₀, entropy, hq0]
+
+/-- Ambient observed likelihood dominates any nonempty Finset-restricted
+mixture log-likelihood. -/
+theorem observedLogLik_ge_sum_exp_log {Z : Type*} [Fintype Z] [Nonempty Z]
+    (f : Θ → Z → ℝ) (θ : Θ) (S : Finset Z) (hS : S.Nonempty) :
+    log (∑ z ∈ S, exp (f θ z)) ≤ observedLogLik f θ := by
+  have hposS : 0 < ∑ z ∈ S, exp (f θ z) :=
+    sum_pos' (fun _ _ => (exp_pos _).le) (by
+      obtain ⟨z, hz⟩ := hS
+      exact ⟨z, hz, exp_pos _⟩)
+  have hle : ∑ z ∈ S, exp (f θ z) ≤ ∑ z, exp (f θ z) :=
+    sum_le_sum_of_subset_of_nonneg (subset_univ S) fun _ _ _ => (exp_pos _).le
+  -- `log` is monotone on `ℝ₊`.
+  exact (Real.log_le_log_iff hposS (sum_exp_pos f θ)).mpr hle
+
+/-- Restricting a vanishing-off-`S` weight to its support preserves `emQ`. -/
+theorem emQ_eq_sum_support {Z : Type*} [Fintype Z] [DecidableEq Z]
+    (f : Θ → Z → ℝ) (θ : Θ) (q : Z → ℝ) (S : Finset Z)
+    (hq0' : ∀ z ∉ S, q z = 0) :
+    emQ f θ q = ∑ z ∈ S, q z * f θ z := by
+  classical
+  simp only [emQ]
+  have hsplit :
+      ∑ z, q z * f θ z =
+        ∑ z ∈ S, q z * f θ z + ∑ z ∈ Sᶜ, q z * f θ z := by
+    rw [← sum_union disjoint_compl_right]
+    simp
+  rw [hsplit]
+  have hzero : ∑ z ∈ Sᶜ, q z * f θ z = 0 := by
+    refine sum_eq_zero fun z hz => ?_
+    simp [hq0' z (mem_compl.mp hz)]
+  simp [hzero]
+
+/-- Restricting a vanishing-off-`S` positive-on-`S` weight preserves `entropy₀`. -/
+theorem entropy₀_eq_sum_support {Z : Type*} [Fintype Z] [DecidableEq Z]
+    (q : Z → ℝ) (S : Finset Z)
+    (hq0 : ∀ z ∈ S, 0 < q z)
+    (hq0' : ∀ z ∉ S, q z = 0) :
+    entropy₀ q = -∑ z ∈ S, q z * log (q z) := by
+  classical
+  have hsum :
+      ∑ z, (if 0 < q z then q z * log (q z) else 0) =
+        ∑ z ∈ S, q z * log (q z) := by
+    have hsplit :
+        ∑ z, (if 0 < q z then q z * log (q z) else 0) =
+          ∑ z ∈ S, (if 0 < q z then q z * log (q z) else 0)
+            + ∑ z ∈ Sᶜ, (if 0 < q z then q z * log (q z) else 0) := by
+      rw [← sum_union disjoint_compl_right]
+      simp
+    rw [hsplit]
+    have hS' : ∑ z ∈ S, (if 0 < q z then q z * log (q z) else 0) =
+        ∑ z ∈ S, q z * log (q z) :=
+      sum_congr rfl fun z hz => by simp [hq0 z hz]
+    have hSc : ∑ z ∈ Sᶜ, (if 0 < q z then q z * log (q z) else 0) = 0 := by
+      refine sum_eq_zero fun z hz => ?_
+      have : q z = 0 := hq0' z (mem_compl.mp hz)
+      simp [this]
+    simp [hS', hSc]
+  simp only [entropy₀, hsum]
+
 end LeanWikiLib.Probability.ExpectationMaximization
