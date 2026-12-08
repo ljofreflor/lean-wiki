@@ -1863,6 +1863,125 @@ theorem tendsto_n_mul_T_le_of_extremeValue
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
     tendsto_const_nhds hEV' hnonneg hle
 
+/-- From EV in probability: the upper deviation `P(R ≥ 1+ε) → 0`. -/
+theorem tendsto_ratio_ge_one_add_of_extremeValue
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (T : (k : ℕ) → Ω k → ℝ)
+    (ε : ℝ) (hε : 0 < ε)
+    (hEV : ExtremeValueInProbability μ n p T) :
+    Tendsto (fun k =>
+      (μ k).real
+        {ω |
+          1 + ε ≤
+            (n k : ℝ) * (T k ω) ^ 2 /
+              (2 * Real.log ((max (p k) 2 : ℕ) : ℝ))}) atTop (nhds 0) := by
+  have hEV' := hEV ε hε
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds hEV' (fun _ => measureReal_nonneg) ?_
+  intro k
+  refine measureReal_mono ?_
+  intro ω hω
+  set r :=
+    (n k : ℝ) * (T k ω) ^ 2 /
+      (2 * Real.log ((max (p k) 2 : ℕ) : ℝ))
+  have hR : 1 + ε ≤ r := hω
+  have hpos : 0 ≤ r - 1 := by linarith
+  change ε ≤ |r - 1|
+  rw [abs_of_nonneg hpos]
+  linarith
+
+/-- Universal noise threshold: under EV and measurable nonnegative `T`,
+`P(T ≤ √(2(1+δ) log(max(p,2)) / n)) → 1`. -/
+theorem tendsto_prob_T_le_universal_threshold
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (T : (k : ℕ) → Ω k → ℝ)
+    (δ : ℝ) (hδ : 0 < δ)
+    (hn : ∀ k, 0 < n k)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hT0 : ∀ k ω, 0 ≤ T k ω)
+    (hT_meas : ∀ k, Measurable (T k))
+    (hEV : ExtremeValueInProbability μ n p T) :
+    Tendsto (fun k =>
+      (μ k).real
+        {ω |
+          T k ω ≤
+            Real.sqrt
+              ((2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) /
+                (n k : ℝ))}) atTop (nhds 1) := by
+  set R : (k : ℕ) → Ω k → ℝ := fun k ω =>
+    (n k : ℝ) * (T k ω) ^ 2 /
+      (2 * Real.log ((max (p k) 2 : ℕ) : ℝ))
+  set thresh : (k : ℕ) → ℝ := fun k =>
+    Real.sqrt
+      ((2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) / (n k : ℝ))
+  have hbad := tendsto_ratio_ge_one_add_of_extremeValue μ n p T δ hδ hEV
+  have hlog : ∀ k, 0 < Real.log ((max (p k) 2 : ℕ) : ℝ) := fun k =>
+    Real.log_pos (Nat.one_lt_cast.mpr
+      (lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2) (Nat.le_max_right _ _)))
+  have hAe : ∀ k,
+      {ω | T k ω ≤ thresh k} = {ω | R k ω ≤ 1 + δ} := by
+    intro k
+    ext ω
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have hlg : 0 < Real.log ((max (p k) 2 : ℕ) : ℝ) := hlog k
+    have hden : 0 < 2 * Real.log ((max (p k) 2 : ℕ) : ℝ) := by positivity
+    have h1δ : 0 ≤ 1 + δ := by linarith
+    have harg : 0 ≤
+        (2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) / (n k : ℝ) :=
+      div_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) h1δ) hlg.le)
+        hn0.le
+    constructor
+    · intro hT
+      have hsq : (T k ω) ^ 2 ≤
+          (2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) / (n k : ℝ) := by
+        have := (sq_le_sq₀ (hT0 k ω) (Real.sqrt_nonneg _)).mpr hT
+        rwa [Real.sq_sqrt harg] at this
+      have hnum : (n k : ℝ) * (T k ω) ^ 2 ≤
+          2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ) := by
+        have := mul_le_mul_of_nonneg_left hsq hn0.le
+        rwa [mul_div_cancel₀ _ hn0.ne'] at this
+      change R k ω ≤ 1 + δ
+      dsimp [R]
+      exact (div_le_iff₀ hden).mpr (by linarith)
+    · intro hR
+      change R k ω ≤ 1 + δ at hR
+      have hnum : (n k : ℝ) * (T k ω) ^ 2 ≤
+          (1 + δ) * (2 * Real.log ((max (p k) 2 : ℕ) : ℝ)) :=
+        (div_le_iff₀ hden).mp hR
+      have hsq : (T k ω) ^ 2 ≤
+          (2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) / (n k : ℝ) := by
+        rw [le_div_iff₀ hn0, mul_comm]
+        linarith
+      exact (Real.le_sqrt (hT0 k ω) harg).mpr hsq
+  have hAc_sub : ∀ k,
+      {ω | T k ω ≤ thresh k}ᶜ ⊆ {ω | 1 + δ ≤ R k ω} := by
+    intro k ω hω
+    have : ω ∉ {ω | R k ω ≤ 1 + δ} := by
+      rwa [← hAe k]
+    exact le_of_not_ge (by simpa using this)
+  have hAc_tendsto : Tendsto (fun k =>
+      (μ k).real ({ω | T k ω ≤ thresh k}ᶜ)) atTop (nhds 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hbad
+      (fun _ => measureReal_nonneg)
+      (fun k => measureReal_mono (hAc_sub k))
+  have hA_eq : ∀ k,
+      (μ k).real {ω | T k ω ≤ thresh k} =
+        1 - (μ k).real ({ω | T k ω ≤ thresh k}ᶜ) := by
+    intro k
+    have hmeas : MeasurableSet {ω | T k ω ≤ thresh k} :=
+      measurableSet_le (hT_meas k) measurable_const
+    have hsum := measureReal_compl (μ := μ k) hmeas
+    rw [probReal_univ] at hsum
+    linarith
+  have hsub1 : Tendsto (fun k =>
+      1 - (μ k).real ({ω | T k ω ≤ thresh k}ᶜ)) atTop (nhds 1) := by
+    simpa using hAc_tendsto.const_sub (1 : ℝ)
+  exact (tendsto_congr hA_eq).mpr hsub1
+
 /-! ## Abstract selection probability bound -/
 
 /-- Under a product / coordinate upper bound by the inactive pilot factor,
