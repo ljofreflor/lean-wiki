@@ -10,6 +10,11 @@ import LeanWikiLib.Optimization.WeightedLassoStability
 import LeanWikiLib.Optimization.EmArgminClosed
 import LeanWikiLib.Optimization.KKTMargins
 import LeanWikiLib.Optimization.ScoreGap
+import LeanWikiLib.Optimization.BregmanDeletion
+import LeanWikiLib.Optimization.SparsityBudget
+import LeanWikiLib.Optimization.MonotoneThresholding
+import LeanWikiLib.Optimization.GreedyCardinality
+import LeanWikiLib.Optimization.ApproximateArgmin
 import LeanWikiLib.Optimization.LogisticPotential
 import LeanWikiLib.Optimization.PoissonPotential
 import LeanWikiLib.Optimization.MultistageAdaptive
