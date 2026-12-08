@@ -1777,6 +1777,92 @@ theorem GaussianMaxExtremeValueGoal_holds : GaussianMaxExtremeValueGoal.{0} := b
       (fun k => iidInactiveGaussian_iIndepFun (n k) (p k) (hn k))
       (fun k j => iidInactiveGaussian_hasLaw (n k) (p k) (hn k) j)
 
+/-- Under EV convergence in probability and `p→∞`, a fixed bound `M` cannot
+capture the inactive max: `P(n T ≤ M) → 0`. This is the probabilistic form of
+the bounded-weight obstruction (inactive pilots of order `√(log p / n)`). -/
+theorem tendsto_n_mul_T_le_of_extremeValue
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (T : (k : ℕ) → Ω k → ℝ)
+    (M : ℝ) (hM : 0 ≤ M)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hT0 : ∀ k ω, 0 ≤ T k ω)
+    (hEV : ExtremeValueInProbability μ n p T) :
+    Tendsto (fun k =>
+      (μ k).real {ω | (n k : ℝ) * T k ω ≤ M}) atTop (nhds 0) := by
+  have hlog : Tendsto (fun k => Real.log (p k : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp hp_top
+  have h2log :
+      Tendsto (fun k => 2 * Real.log (p k : ℝ)) atTop atTop :=
+    Filter.Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2) hlog
+  have hM2div : Tendsto (fun k => M ^ 2 / (2 * Real.log (p k : ℝ)))
+      atTop (nhds 0) :=
+    tendsto_bdd_div_atTop_nhds_zero
+      (Eventually.of_forall fun _ => le_rfl)
+      (Eventually.of_forall fun _ => le_rfl) h2log
+  have hsmall : ∀ᶠ k in atTop,
+      M ^ 2 / (2 * Real.log (p k : ℝ)) < (1 / 2 : ℝ) :=
+    hM2div.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))
+  have hEV' := hEV (1 / 2) (by norm_num)
+  have hnonneg : ∀ᶠ k in atTop,
+      (0 : ℝ) ≤ (μ k).real {ω | (n k : ℝ) * T k ω ≤ M} :=
+    Eventually.of_forall fun _ => measureReal_nonneg
+  have hle : ∀ᶠ k in atTop,
+      (μ k).real {ω | (n k : ℝ) * T k ω ≤ M} ≤
+        (μ k).real
+          {ω |
+            |(n k : ℝ) * (T k ω) ^ 2 /
+                (2 * Real.log ((max (p k) 2 : ℕ) : ℝ)) - 1| ≥
+              (1 / 2 : ℝ)} := by
+    filter_upwards [hsmall] with k hk
+    refine measureReal_mono ?_
+    intro ω hω
+    have hω' : (n k : ℝ) * T k ω ≤ M := hω
+    have hn0 : (0 : ℝ) ≤ n k := Nat.cast_nonneg _
+    have hT : 0 ≤ T k ω := hT0 k ω
+    have hlogpos : 0 < Real.log (p k : ℝ) :=
+      Real.log_pos (Nat.one_lt_cast.mpr
+        (lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2) (hp2 k)))
+    have hpmax : (max (p k) 2 : ℕ) = p k := max_eq_left (hp2 k)
+    set R :=
+      (n k : ℝ) * (T k ω) ^ 2 /
+        (2 * Real.log ((max (p k) 2 : ℕ) : ℝ))
+    have hR : R =
+        (n k : ℝ) * (T k ω) ^ 2 / (2 * Real.log (p k : ℝ)) := by
+      simp [R, hpmax]
+    have hsq : (n k : ℝ) * (T k ω) ^ 2 ≤ M ^ 2 := by
+      by_cases hnpos : (0 : ℝ) < n k
+      · have hn1 : (1 : ℝ) ≤ n k :=
+          Nat.one_le_cast.mpr (Nat.succ_le_of_lt (Nat.cast_pos.mp hnpos))
+        have hTleM : T k ω ≤ M := by
+          have : T k ω ≤ M / n k := by
+            rw [le_div_iff₀ hnpos, mul_comm]
+            exact hω'
+          exact this.trans (div_le_self hM hn1)
+        calc
+          (n k : ℝ) * (T k ω) ^ 2
+              = ((n k : ℝ) * T k ω) * T k ω := by ring
+          _ ≤ M * T k ω := mul_le_mul_of_nonneg_right hω' hT
+          _ ≤ M * M := mul_le_mul_of_nonneg_left hTleM hM
+          _ = M ^ 2 := by ring
+      · have : (n k : ℝ) = 0 := le_antisymm (not_lt.mp hnpos) hn0
+        simp [this, sq_nonneg]
+    have hRle : R ≤ M ^ 2 / (2 * Real.log (p k : ℝ)) := by
+      rw [hR]
+      exact div_le_div_of_nonneg_right hsq (by positivity)
+    have hRlt : R < (1 / 2 : ℝ) := lt_of_le_of_lt hRle hk
+    change |R - 1| ≥ 1 / 2
+    have hRle1 : R ≤ 1 := (hRlt.trans (by norm_num : (1 / 2 : ℝ) < 1)).le
+    have habs : |R - 1| = 1 - R := by
+      rw [abs_of_nonpos (sub_nonpos.mpr hRle1)]
+      ring
+    rw [habs]
+    linarith [hRlt]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    tendsto_const_nhds hEV' hnonneg hle
+
 /-! ## Abstract selection probability bound -/
 
 /-- Under a product / coordinate upper bound by the inactive pilot factor,

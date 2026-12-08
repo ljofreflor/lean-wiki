@@ -66,3 +66,4 @@ Axiom audit for GaussianMax algebraic / CDF packaging.
 #print axioms LeanWikiLib.Probability.GaussianMax.iidInactiveGaussian_iIndepFun
 #print axioms LeanWikiLib.Probability.GaussianMax.iidInactiveGaussian_hasLaw
 #print axioms LeanWikiLib.Probability.GaussianMax.GaussianMaxExtremeValueGoal_holds
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_n_mul_T_le_of_extremeValue
