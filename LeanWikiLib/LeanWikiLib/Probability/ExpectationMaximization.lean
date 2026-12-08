@@ -220,4 +220,47 @@ theorem entropy₀_eq_sum_support {Z : Type*} [Fintype Z] [DecidableEq Z]
     simp [hS', hSc]
   simp only [entropy₀, hsum]
 
+/-- ELBO for Finset-supported weights (strictly positive on the support).
+Reduces to Wu's strictly positive case on the subtype `↥S`. -/
+theorem observedLogLik_ge_emQ_add_entropy₀_of_finset_support
+    {Z : Type*} [Fintype Z] [DecidableEq Z] [Nonempty Z]
+    (f : Θ → Z → ℝ) (θ : Θ) (q : Z → ℝ) (S : Finset Z)
+    (hS : S.Nonempty)
+    (hq0 : ∀ z ∈ S, 0 < q z)
+    (hq0' : ∀ z ∉ S, q z = 0)
+    (hq1 : ∑ z ∈ S, q z = 1) :
+    observedLogLik f θ ≥ emQ f θ q + entropy₀ q := by
+  classical
+  let ZS := {z // z ∈ S}
+  haveI : Nonempty ZS := by
+    obtain ⟨z, hz⟩ := hS
+    exact ⟨⟨z, hz⟩⟩
+  let fS : Θ → ZS → ℝ := fun θ' z => f θ' (z : Z)
+  let qS : ZS → ℝ := fun z => q (z : Z)
+  have hqS0 : ∀ z : ZS, 0 < qS z := fun z => hq0 (z : Z) z.property
+  have hqS1 : ∑ z : ZS, qS z = 1 := by
+    change ∑ z : ↥S, q (z : Z) = 1
+    rw [sum_coe_sort]
+    exact hq1
+  have hgeS := observedLogLik_ge_emQ_add_entropy fS θ qS hqS0 hqS1
+  have hQ : emQ f θ q = emQ fS θ qS := by
+    rw [emQ_eq_sum_support f θ q S hq0']
+    change ∑ z ∈ S, q z * f θ z = ∑ z : ↥S, q (z : Z) * f θ (z : Z)
+    rw [← sum_coe_sort]
+  have hH : entropy₀ q = entropy qS := by
+    rw [entropy₀_eq_sum_support q S hq0 hq0']
+    change -∑ z ∈ S, q z * log (q z) = -∑ z : ↥S, q (z : Z) * log (q (z : Z))
+    rw [← sum_coe_sort]
+  have hℓ : observedLogLik fS θ ≤ observedLogLik f θ := by
+    dsimp [observedLogLik, fS]
+    have hsum : ∑ z : ↥S, exp (f θ (z : Z)) = ∑ z ∈ S, exp (f θ z) :=
+      sum_coe_sort (s := S) (f := fun z : Z => exp (f θ z))
+    change log (∑ z : ZS, exp (f θ (z : Z))) ≤ observedLogLik f θ
+    rw [show ∑ z : ZS, exp (f θ (z : Z)) = ∑ z ∈ S, exp (f θ z) from hsum]
+    exact observedLogLik_ge_sum_exp_log f θ S hS
+  calc
+    observedLogLik f θ ≥ observedLogLik fS θ := hℓ
+    _ ≥ emQ fS θ qS + entropy qS := hgeS
+    _ = emQ f θ q + entropy₀ q := by rw [← hQ, ← hH]
+
 end LeanWikiLib.Probability.ExpectationMaximization
