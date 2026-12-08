@@ -1,0 +1,8 @@
+import LeanWikiLib.Optimization.WeightedLassoStability
+import LeanWikiLib.Optimization.EmArgminClosed
+
+#print axioms LeanWikiLib.Optimization.WeightedLassoStability.softThreshold_lipschitz_threshold
+#print axioms LeanWikiLib.Optimization.WeightedLassoStability.support_stable_of_margin
+#print axioms LeanWikiLib.Optimization.WeightedLassoStability.orthogonalMap_lipschitz
+#print axioms LeanWikiLib.Optimization.WeightedLassoStability.quadratic_plugin_bound
+#print axioms LeanWikiLib.Optimization.EmArgminClosed.isWeightedAbsMin_of_tendsto

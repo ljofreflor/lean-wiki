@@ -1,0 +1,3 @@
+import LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity.twoPointWeight_lipschitz
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity.twoPointSizeBiasedVar_le_quarter_gap_sq

@@ -1,41 +1,41 @@
 # Frontier: Diverging dimensionality and hierarchical rate learning
 
-Updated 2026-12-08 after ingesting Huang–Ma–Zhang (2008), Zou–Zhang (2009), Fan–Lv (2011), Fan–Peng (2004).
+Updated 2026-12-08 after formalizing HMZ/ZZ/FL/FP oracle **statement packages**.
 
 ## Verified Lean (LeanWiki)
 
-| Module | Declarations | Compile |
+| Module | Declarations | Status |
 | --- | --- | --- |
-| `Statistics.Dimensionality` | regimes; `fanPengExistence_of_littleO_quarter`; `tendsto_p_div_n_of_exactPower` | OK |
-| `Statistics.HighDimWeights` | `WeightOracleSparseHD`; `sqrt_mul_log_eq`; `weight_div_sqrt_eq_log_mul_hd` | OK |
-| `Statistics.PartialOrthogonality` | partial orth.; irrep / weighted irrep; pilot zero; adaptive weights | OK |
-| `Shrinkage.FiniteMixtureRates` | `responsibilityH_rewrite`; `ecmLambdaH_ge_card`; `matchingScale_eq` | OK |
+| `Statistics.Dimensionality` | regimes; Fan–Peng scale bridges | proved |
+| `Statistics.HighDimWeights` | HD inactive weight rates | defs + algebra |
+| `Statistics.PartialOrthogonality` | partial orth.; irrep; pilot zero | defs + adaptive-weight lemmas |
+| `Statistics.OracleProperty` | abstract Fan–Li oracle / weak-oracle schema | defs |
+| `Statistics.FanLv2011` | T2/T3/T4 packages; **L₁ rate obstruction** | obstruction **proved** |
+| `Statistics.FanPeng2004` | Thm 1–2 packages; SCAD normality reduction; scale bridge | scale/algebra **proved** |
+| `Statistics.HuangMaZhang2008` | Thm 1–3 packages; pilot-zero ⇒ weighted irrep algebra | algebra **proved** |
+| `Statistics.ZouZhang2009` | Thm 3.2–3.3 packages; `γ`-threshold; `lam2=0` specialization | algebra **proved** |
+| `Shrinkage.FiniteMixtureRates` | mixture ECM algebra | proved |
 
-## Not yet formalized (source theorems)
+## Probabilistic oracle theorems (still open)
 
-- HMZ selection consistency + oracle normality under partial orthogonality
-- ZZ adaptive elastic-net oracle under $p_n=O(n^\nu)$
-- Fan–Peng full existence/oracle theorems (only the $p^4/n$ scale marker)
-- Fan–Lv weak/strong oracle PMLE characterizations and GLM score concentration
-- Weighted KKT / PDW constructions for coefficient-specific weights
-- Uniform concentration of scores at rate $\sqrt{n\log p_n}$
+These are formalized as `Hyp → OracleProperty …` **statement packages**, not proved CLTs:
+
+| Source | Open obligation |
+| --- | --- |
+| HMZ Thm 1–2 | selection consistency + active normality under (A1)–(A5) |
+| HMZ Thm 3 | marginal pilot `rₙ`-consistency under (B1)–(B3) (probabilistic) |
+| Fan–Peng Thm 1–2 | local maximizer existence rate; sparsity + normality under (A)–(H) |
+| Zou–Zhang Thm 3.1–3.3 | risk bound; oracle characterization; oracle property under (A1)–(A6) |
+| Fan–Lv T2–T4 | weak oracle probability bound; existence rate; strong oracle CLT |
+
+Missing infrastructure: uniform score concentration at `√(n log p)`, Lindeberg CLTs for diverging active dimension, weighted KKT / primal-dual witness arguments.
 
 ## glm-oracle research hypothesis (open)
 
-Candidate learning window: $\sqrt{n\log p_n}\ll p_n\ll n$ (i.e. $1/2<\alpha<1$ for $p_n\asymp n^\alpha$), for learning shared hyperparameters of coefficient-specific rates without CV.
+Candidate learning window: `√(n log pₙ) ≪ pₙ ≪ n` (`1/2 < α < 1` for `p ≍ n^α`).
 
-Treat as hypothesis: prove sufficient conditions, necessary conditions, counterexamples, and whether the window is nonempty for the proposed estimator.
-
-Distinguish: information about individual $\beta_j$, individual $\lambda_j$, shared $\theta$, mixture assignments, and the mixing distribution itself.
-
-## Mixture benchmark open points
-
-- Verify (do not assume) ECM denominator stochastic boundedness for $\lambda_H=\Theta_p(p_n)$
-- Necessity/sufficiency of $p_n/\sqrt{n\log p_n}\to\infty$ for this learning rule
-- Responsibility obstruction when $\lambda_H$ diverges rapidly
-
-## Semantic audit notes
+## Semantic audit
 
 - Oracle **properties** ≠ oracle **inequalities**
-- Preserve each source’s normalization and asymptotic regime
-- Do not assume Gamma; mixture ECM is optional benchmark only
+- Statement packages are not verified theorems; only listed “proved” lemmas are
+- Do not assume Gamma; preserve each source’s regime

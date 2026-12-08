@@ -37,11 +37,11 @@ Inactive penalty rates involve $\sqrt{n\log p_n}$ from uniform score concentrati
 
 | Object | Lean declaration | Status |
 | --- | --- | --- |
+| Thm 1–3 statement packages | `HuangMaZhang2008.*Theorem` | defined (unproved CLTs) |
 | Partial orthogonality | `PartialOrthogonality` | defined |
-| Irrepresentable / weighted irrep markers | `IrrepresentableOf`, `WeightedIrrepresentableOf` | defined |
-| Min signal / pilot zero | `MinSignalStrength`, `PilotZeroOnInactive` | defined + adaptive-weight lemmas |
+| Adaptive irrep under pilot zero | `weightedIrrep_of_pilotZero_activeWeights` | **proved** |
+| Inactive vs active adaptive weights | `inactive_weight_ge_active` | **proved** |
 | HD inactive weights | `WeightOracleSparseHD` | defined |
-| Dimensionality regimes | `Dimensionality.*` | defs + Fan–Peng / $o(n)$ lemmas |
 
 ## Links
 

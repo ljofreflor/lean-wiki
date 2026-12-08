@@ -30,6 +30,10 @@
 | [src:zouzhang2009elasticnet](sources/zouzhang2009elasticnet.md) | Zou–Zhang (2009) adaptive elastic-net | partial | Dimensionality regimes |
 | [src:fanlv2011npdim](sources/fanlv2011npdim.md) | Fan–Lv (2011) NP-dimensionality | partial | FanLvLogDim + HD weights |
 | [src:fanpeng2004diverging](sources/fanpeng2004diverging.md) | Fan–Peng (2004) diverging PMLE | partial | FanPeng scale proved |
+| [src:zhang2015bernstein](sources/zhang2015bernstein.md) | Zhang (2015) Bernstein penalties | partial | Thm 17 audited (prescribed rates) |
+| [src:zhangli2013compound](sources/zhangli2013compound.md) | Zhang–Li (2013) subordinators / ECME | partial | properness warning recorded |
+| [src:lindsay1983mixture](sources/lindsay1983mixture.md) | Lindsay (1983) mixture likelihood geometry | partial | NPMLE support ≤ K |
+| [src:winkler1988extrememoments](sources/winkler1988extrememoments.md) | Winkler (1988) extreme moment sets | abstract | PDF pending |
 
 ## Definitions
 
@@ -64,6 +68,8 @@
 | [thm:gdp-os-oracle](theorems/gdp-os-oracle.md) | GDP(OS) oracle properties (Thm. 2) | cited |
 | [thm:exp-mixture-envelope-duality](theorems/exp-mixture-envelope-duality.md) | Exp-mixture / envelope duality (Polson–Scott Thm. 2) | cited |
 | [thm:gaussian-scale-mixture-duality](theorems/gaussian-scale-mixture-duality.md) | Gaussian scale-mixture duality (Thm. 3) | cited |
+| [thm:fanlv-l1-oracle-obstruction](theorems/fanlv-l1-oracle-obstruction.md) | Fan–Lv L₁ strong-oracle rate obstruction | **proved** |
+| [thm:hmz-adaptive-irrep-pilot-zero](theorems/hmz-adaptive-irrep-pilot-zero.md) | HMZ adaptive weights under pilot zero | **proved** (deterministic) |
 
 ## Techniques
 

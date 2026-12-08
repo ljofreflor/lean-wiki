@@ -6,6 +6,10 @@ import LeanWikiLib.Optimization.SoftThreshold
 import LeanWikiLib.Optimization.AdaptiveLasso
 import LeanWikiLib.Optimization.WeightedLasso
 import LeanWikiLib.Optimization.WeightedLassoFinite
+import LeanWikiLib.Optimization.WeightedLassoStability
+import LeanWikiLib.Optimization.EmArgminClosed
+import LeanWikiLib.Optimization.KKTMargins
+import LeanWikiLib.Optimization.ScoreGap
 import LeanWikiLib.Optimization.LogisticPotential
 import LeanWikiLib.Optimization.PoissonPotential
 import LeanWikiLib.Optimization.MultistageAdaptive
@@ -30,5 +34,18 @@ import LeanWikiLib.Statistics.OraclePenaltyConditions
 import LeanWikiLib.Statistics.Dimensionality
 import LeanWikiLib.Statistics.HighDimWeights
 import LeanWikiLib.Statistics.PartialOrthogonality
+import LeanWikiLib.Statistics.OracleProperty
+import LeanWikiLib.Statistics.HuangMaZhang2008
+import LeanWikiLib.Statistics.FanPeng2004
+import LeanWikiLib.Statistics.ZouZhang2009
+import LeanWikiLib.Statistics.FanLv2011
 import LeanWikiLib.Shrinkage.FiniteMixtureRates
+import LeanWikiLib.Analysis.ExpQuadratic
+import LeanWikiLib.Analysis.LaplaceTransform.Weight
+import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+import LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv
+import LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
+import LeanWikiLib.MeasureTheory.GeneralizedMomentSets
+
+import LeanWikiLib.Probability.GaussianMax
 

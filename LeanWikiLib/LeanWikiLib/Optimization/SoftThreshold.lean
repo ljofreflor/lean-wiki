@@ -105,6 +105,21 @@ lemma softThresholdObj_min_neg (lam y x : ℝ) (h : y < -lam) (hlam : 0 ≤ lam)
     exact add_nonneg (by positivity) (mul_nonneg hlam (abs_add_self_nonneg x))
   linarith
 
+/-- Soft-threshold vanishes iff `|y| ≤ lam` (for `lam ≥ 0`). -/
+theorem softThreshold_eq_zero_iff (lam y : ℝ) (hlam : 0 ≤ lam) :
+    softThreshold lam y = 0 ↔ |y| ≤ lam := by
+  constructor
+  · intro h
+    by_cases hpos : lam < y
+    · rw [softThreshold_of_pos lam y hpos] at h; linarith
+    · by_cases hneg : y < -lam
+      · rw [softThreshold_of_neg lam y hlam hneg] at h; linarith
+      · exact abs_le.mpr ⟨le_of_not_gt hneg, le_of_not_gt hpos⟩
+  · intro h
+    have h₁ : y ≤ lam := (abs_le.mp h).2
+    have h₂ : -lam ≤ y := (abs_le.mp h).1
+    exact softThreshold_of_le lam y h₁ h₂
+
 /-- Soft-thresholding minimizes `½(y-x)² + lam|x|` for `lam ≥ 0`. -/
 theorem softThreshold_is_minimizer (lam y : ℝ) (hlam : 0 ≤ lam) (x : ℝ) :
     softThresholdObj lam y (softThreshold lam y) ≤ softThresholdObj lam y x := by

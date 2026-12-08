@@ -23,9 +23,18 @@ open Filter Real
 
 abbrev DimSeq := ℕ → ℕ
 
+/-- Eventual positivity of ambient dimension (avoids `/ pₙ` singularities). -/
+def EventuallyPositive (p : DimSeq) : Prop :=
+  ∀ᶠ n in atTop, 0 < p n
+
 /-- Exact power growth: `pₙ / n^α → c` for some `c > 0`. -/
 def ExactPowerGrowth (p : DimSeq) (α c : ℝ) : Prop :=
   0 < c ∧ Tendsto (fun n : ℕ => (p n : ℝ) / (n : ℝ) ^ α) atTop (nhds c)
+
+/-- Asymptotic equivalence `pₙ ≍ n^α`: positive limit of the ratio (same as
+`ExactPowerGrowth`). Prefer this name when stating `p ≍ n^α` without naming `c`. -/
+def AsymptoticPowerEquiv (p : DimSeq) (α : ℝ) : Prop :=
+  ∃ c : ℝ, ExactPowerGrowth p α c
 
 /-- Little-o power bound: `pₙ / n^α → 0`. -/
 def LittleOPower (p : DimSeq) (α : ℝ) : Prop :=
@@ -35,9 +44,15 @@ def LittleOPower (p : DimSeq) (α : ℝ) : Prop :=
 def BigOPower (p : DimSeq) (α : ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop, (p n : ℝ) ≤ C * (n : ℝ) ^ α
 
-/-- Fan–Peng (2004) existence scale: `pₙ⁴ / n → 0`. -/
+/-- Fan–Peng (2004) **existence** scale (Theorem 1): `pₙ⁴ / n → 0`.
+Distinct from the oracle theorem, which additionally needs `λₙ → 0`,
+`n/(pₙ λₙ) → ∞`, and `pₙ/n → 0`. -/
 def FanPengExistenceScale (p : DimSeq) : Prop :=
   Tendsto (fun n : ℕ => (p n : ℝ) ^ 4 / (n : ℝ)) atTop (nhds 0)
+
+/-- Fan–Peng oracle ambient condition: `pₙ / n → 0` (part of Theorem 2). -/
+def FanPengOracleAmbient (p : DimSeq) : Prop :=
+  Tendsto (fun n : ℕ => (p n : ℝ) / (n : ℝ)) atTop (nhds 0)
 
 /-- Zou–Zhang (2009): `pₙ = O(n^ν)` with `0 ≤ ν < 1`. -/
 def ZouZhangPolynomial (p : DimSeq) (ν : ℝ) : Prop :=
@@ -50,12 +65,29 @@ def FanLvLogDim (p : DimSeq) (α : ℝ) : Prop :=
       Real.log ((max (p n) 2 : ℕ) : ℝ) ≤ C * (n : ℝ) ^ α
 
 /-- Candidate glm-oracle learning window (hypothesis):
-`√(n log pₙ) ≪ pₙ ≪ n`. For `pₙ ≍ n^α` this is `1/2 < α < 1`. -/
+`√(n log pₙ) ≪ pₙ ≪ n`. For `pₙ ≍ n^α` this is `1/2 < α < 1`.
+Requires eventual positivity so the ratio is well-defined. -/
 def CandidateLearningWindow (p : DimSeq) : Prop :=
+  EventuallyPositive p ∧
   Tendsto (fun n : ℕ =>
       (n : ℝ).sqrt * (Real.log ((max (p n) 2 : ℕ) : ℝ)).sqrt / (p n : ℝ))
     atTop (nhds 0) ∧
-  Tendsto (fun n : ℕ => (p n : ℝ) / (n : ℝ)) atTop (nhds 0)
+  FanPengOracleAmbient p
+
+/-- Exact power growth with `c > 0` implies eventual positivity of `p`. -/
+theorem eventuallyPositive_of_exactPower
+    (p : DimSeq) (α c : ℝ) (h : ExactPowerGrowth p α c) :
+    EventuallyPositive p := by
+  have hc := h.1
+  have htend := h.2
+  have hpos : ∀ᶠ n in atTop, 0 < (p n : ℝ) / (n : ℝ) ^ α := by
+    have : ∀ᶠ x in nhds c, 0 < x := eventually_gt_nhds hc
+    exact htend.eventually this
+  filter_upwards [hpos, eventually_gt_atTop 0] with n hp hn
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hden : 0 < (n : ℝ) ^ α := Real.rpow_pos_of_pos hn0 _
+  have : 0 < (p n : ℝ) := (div_pos_iff_of_pos_right hden).mp hp
+  exact_mod_cast this
 
 /-- Identity used in Fan–Peng scale comparisons. -/
 theorem rpow_quarter_pow_four (n : ℝ) (hn : 0 ≤ n) :

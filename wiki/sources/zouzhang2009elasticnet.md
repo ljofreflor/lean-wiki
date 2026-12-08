@@ -26,8 +26,10 @@ Selection consistency + asymptotic normality of active coefficients under stated
 
 | Object | Lean | Status |
 | --- | --- | --- |
+| Thm 3.2–3.3 statement packages | `OracleCharacterization`, `AdaptiveElasticNetOracle` | defined (unproved CLTs) |
+| $\gamma > 2\nu/(1-\nu)$ | `AdaptiveGammaThreshold` + positivity lemma | **proved** |
+| `lam2 = 0` ⇒ adaptive Lasso | `adaptiveLasso_special_case` | **proved** |
 | $p_n=O(n^\nu)$, $\nu<1$ | `ZouZhangPolynomial` | defined |
-| Exact vs little-o powers | `ExactPowerGrowth`, `LittleOPower` | defined |
 
 ## Links
 

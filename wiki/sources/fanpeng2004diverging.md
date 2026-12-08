@@ -26,9 +26,10 @@ Sparsity + asymptotic normality of nonzero components under diverging $p_n$, SCA
 
 | Object | Lean | Status |
 | --- | --- | --- |
-| $p_n^4/n\to 0$ | `FanPengExistenceScale` | defined |
-| $o(n^{1/4})\Rightarrow$ Fan–Peng | `fanPengExistence_of_littleO_quarter` | **proved** |
-| Exact power $\Rightarrow o(n)$ | `tendsto_p_div_n_of_exactPower` | **proved** |
+| Thm 1–2 statement packages | `FanPeng2004.ExistenceTheorem`, `OracleTheorem` | defined (unproved CLTs) |
+| Conditions A/B/C/H markers | `PenaltySingularAtZero`, … | defined |
+| $o(n^{1/4})\Rightarrow$ Fan–Peng scale | `existenceScale_of_littleO_quarter` | **proved** |
+| SCAD unbiased normality reduction | `scad_normality_reduces` | **proved** (definitional) |
 
 ## Links
 

@@ -30,7 +30,9 @@ Fan–Lv strong-oracle theory for nonconcave PMLE typically requires $\alpha$ sm
 
 | Object | Lean | Status |
 | --- | --- | --- |
-| Log-dimension regime | `FanLvLogDim` | defined |
+| Log-dimension regime | `FanLvLogDim` / `StrongOracleLogDim` | defined |
+| T2/T3/T4 statement packages | `WeakOracleTheorem`, `ExistenceSparseTheorem`, `StrongOracleTheorem` | defined (unproved CLTs) |
+| L₁ strong-oracle rate obstruction | `not_l1_oracle_rates_of_diverging_support` | **proved** |
 | HD weight package | `WeightOracleConditionHD` | defined |
 
 ## Links
