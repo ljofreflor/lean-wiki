@@ -69,3 +69,6 @@ Axiom audit for GaussianMax algebraic / CDF packaging.
 #print axioms LeanWikiLib.Probability.GaussianMax.tendsto_n_mul_T_le_of_extremeValue
 #print axioms LeanWikiLib.Probability.GaussianMax.tendsto_ratio_ge_one_add_of_extremeValue
 #print axioms LeanWikiLib.Probability.GaussianMax.tendsto_prob_T_le_universal_threshold
+#print axioms LeanWikiLib.Probability.GaussianMax.inactiveMax_le_iff
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_prob_forall_abs_le_universal_threshold
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_prob_forall_abs_le_universal_iid

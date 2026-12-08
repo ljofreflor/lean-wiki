@@ -11,6 +11,7 @@ import Mathlib.Probability.HasLaw
 import Mathlib.Probability.HasLawExists
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.Basic
+import Mathlib.MeasureTheory.Order.Lattice
 import Mathlib.Tactic
 
 /-!
@@ -1348,6 +1349,13 @@ theorem inactiveMax_lt_iff
     inactiveMax Z ω < t ↔ ∀ j, |Z j ω| < t := by
   simp [inactiveMax, Finset.sup'_lt_iff, Finset.mem_univ]
 
+/-- `inactiveMax Z ≤ t` iff every coordinate satisfies `|Zⱼ| ≤ t`. -/
+theorem inactiveMax_le_iff
+    {Ω : Type*} {p : ℕ} [NeZero p]
+    (Z : Fin p → Ω → ℝ) (ω : Ω) (t : ℝ) :
+    inactiveMax Z ω ≤ t ↔ ∀ j, |Z j ω| ≤ t := by
+  simp [inactiveMax, Finset.sup'_le_iff, Finset.mem_univ]
+
 /-- Level set of the inactive max equals the coordinatewise intersection. -/
 theorem inactiveMax_lt_eq_iInter
     {Ω : Type*} {p : ℕ} [NeZero p]
@@ -1355,6 +1363,14 @@ theorem inactiveMax_lt_eq_iInter
     {ω | inactiveMax Z ω < t} = ⋂ j : Fin p, {ω | |Z j ω| < t} := by
   ext ω
   simp [inactiveMax_lt_iff]
+
+/-- Closed level set of the inactive max equals the coordinatewise intersection. -/
+theorem inactiveMax_le_eq_iInter
+    {Ω : Type*} {p : ℕ} [NeZero p]
+    (Z : Fin p → Ω → ℝ) (t : ℝ) :
+    {ω | inactiveMax Z ω ≤ t} = ⋂ j : Fin p, {ω | |Z j ω| ≤ t} := by
+  ext ω
+  simp [inactiveMax_le_iff]
 
 /-- Lower EV for the inactive-max statistic under iid Gaussians. -/
 theorem tendsto_inactiveMax_lt_of_lower_scale
@@ -1981,6 +1997,83 @@ theorem tendsto_prob_T_le_universal_threshold
       1 - (μ k).real ({ω | T k ω ≤ thresh k}ᶜ)) atTop (nhds 1) := by
     simpa using hAc_tendsto.const_sub (1 : ℝ)
   exact (tendsto_congr hA_eq).mpr hsub1
+
+/-- Universal threshold applied to coordinatewise maxima: under EV for
+`T = inactiveMax Z`,
+`P(∀ j, |Zⱼ| ≤ √(2(1+δ) log(max(p,2))/n)) → 1`. -/
+theorem tendsto_prob_forall_abs_le_universal_threshold
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    (δ : ℝ) (hδ : 0 < δ)
+    [∀ k, NeZero (p k)]
+    (hn : ∀ k, 0 < n k)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hZ_meas : ∀ k j, Measurable (Z k j))
+    (hEV : ExtremeValueInProbability μ n p
+      (fun k => inactiveMax (Z k))) :
+    Tendsto (fun k =>
+      (μ k).real
+        {ω |
+          ∀ j,
+            |Z k j ω| ≤
+              Real.sqrt
+                ((2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) /
+                  (n k : ℝ))}) atTop (nhds 1) := by
+  have hT0 : ∀ k ω, 0 ≤ inactiveMax (Z k) ω := fun k ω => by
+    obtain ⟨j, hj⟩ := Finset.univ_nonempty (α := Fin (p k))
+    have : |Z k j ω| ≤ inactiveMax (Z k) ω := by
+      simp only [inactiveMax]
+      exact Finset.le_sup' (fun i => |Z k i ω|) hj
+    exact le_trans (abs_nonneg _) this
+  have hT_meas : ∀ k, Measurable (inactiveMax (Z k)) := fun k => by
+    have hsup :
+        Measurable
+          ((Finset.univ : Finset (Fin (p k))).sup'
+            Finset.univ_nonempty fun j => abs ∘ Z k j) :=
+      Finset.measurable_sup' Finset.univ_nonempty
+        (fun j _ => continuous_abs.measurable.comp (hZ_meas k j))
+    convert hsup using 1
+    funext ω
+    simp [inactiveMax, Function.comp]
+  have hMax :=
+    tendsto_prob_T_le_universal_threshold μ n p
+      (fun k => inactiveMax (Z k)) δ hδ hn hp2 hT0 hT_meas hEV
+  refine (tendsto_congr fun k => ?_).mpr hMax
+  set t : ℝ :=
+    Real.sqrt
+      ((2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) / (n k : ℝ))
+  change (μ k).real {ω | ∀ j, |Z k j ω| ≤ t} =
+    (μ k).real {ω | inactiveMax (Z k) ω ≤ t}
+  congr 1
+  ext ω
+  exact (inactiveMax_le_iff (Z k) ω t).symm
+
+/-- Canonical iid product: uniform absolute coordinate bound at the universal
+threshold has probability → 1. -/
+theorem tendsto_prob_forall_abs_le_universal_iid
+    (n p : ℕ → ℕ) (δ : ℝ) (hδ : 0 < δ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          ∀ j,
+            |ω j| ≤
+              Real.sqrt
+                ((2 * (1 + δ) * Real.log ((max (p k) 2 : ℕ) : ℝ)) /
+                  (n k : ℝ))}) atTop (nhds 1) := by
+  have hEV :=
+    extremeValueInProbability_inactiveMax
+      (fun k => iidInactiveGaussianMeasure (n k) (p k) (hn k)) n p
+      (fun k j ω => ω j) hn hp2 hp_top
+      (fun k => iidInactiveGaussian_iIndepFun (n k) (p k) (hn k))
+      (fun k j => iidInactiveGaussian_hasLaw (n k) (p k) (hn k) j)
+  exact tendsto_prob_forall_abs_le_universal_threshold
+      (fun k => iidInactiveGaussianMeasure (n k) (p k) (hn k)) n p
+      (fun k j ω => ω j) δ hδ hn hp2 (fun _ _ => measurable_pi_apply _) hEV
 
 /-! ## Abstract selection probability bound -/
 
