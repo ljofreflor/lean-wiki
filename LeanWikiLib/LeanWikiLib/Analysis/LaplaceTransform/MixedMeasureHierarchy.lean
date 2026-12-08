@@ -84,4 +84,29 @@ theorem intrinsicHardSoft_eq_softCandidate_of_g_zero
       simpa [intrinsicAbsThreshold_of_g_zero a w ha] using this
     exact (intrinsicHardSoft_eq_soft_of_abs_gt a w 0 Z ha hw le_rfl hthr).2
 
+/-! ## Auxiliary Q from E-step means
+
+After integrating a mixer over `(lam,c)`, the coefficient-block auxiliary
+objective (up to additive terms independent of `b`) is
+`-½ a (Z-b)² - w|b| - g 1_{b≠0}` with `w = E[lam]`, `g = E[c]`.
+Maximizing it is equivalent to minimizing `intrinsicObj`.
+-/
+
+/-- Negative auxiliary objective matching `intrinsicObj` (Gaussian + mixed prior). -/
+noncomputable def auxiliaryNegQ (a w g Z b : ℝ) : ℝ :=
+  intrinsicObj a w g Z b
+
+theorem auxiliaryNegQ_eq_intrinsicObj (a w g Z b : ℝ) :
+    auxiliaryNegQ a w g Z b = intrinsicObj a w g Z b :=
+  rfl
+
+/-- The exact orthogonal M-step maximizes the mixed-measure auxiliary Q
+(equivalently minimizes `intrinsicObj`). -/
+theorem isMaxOn_auxiliary_of_intrinsicHardSoft
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g) (b : ℝ) :
+    -auxiliaryNegQ a w g Z (intrinsicHardSoft a w g Z) ≥
+      -auxiliaryNegQ a w g Z b := by
+  have h := isMinOn_intrinsicHardSoft a w g Z ha hw hg b
+  simpa [auxiliaryNegQ] using neg_le_neg h
+
 end LeanWikiLib.Analysis.LaplaceTransform.MixedMeasureHierarchy

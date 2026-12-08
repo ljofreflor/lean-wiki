@@ -267,4 +267,65 @@ theorem intrinsicHardSoft_eq_soft_of_abs_gt
       (by simpa [intrinsicAbsThreshold] using hgt)
   exact ⟨hu0, intrinsicHardSoft_of_soft_beats a w g Z hbeats⟩
 
+/-- Continuous (weighted-L1) part of the mixed objective. -/
+noncomputable def continuousPart (a w Z b : ℝ) : ℝ :=
+  (a / 2) * (Z - b) ^ 2 + w * |b|
+
+theorem continuousPart_le_of_softCandidate
+    (a w Z b : ℝ) (ha : 0 < a) (hw : 0 ≤ w) :
+    continuousPart a w Z (softCandidate a w Z) ≤ continuousPart a w Z b := by
+  set thr : ℝ := w / a
+  have hthr0 : 0 ≤ thr := div_nonneg hw ha.le
+  have hmin := softThreshold_is_minimizer thr Z hthr0 b
+  have := mul_le_mul_of_nonneg_left hmin ha.le
+  -- Rewrite both sides via weighted_eq_softThresholdObj
+  have hu := weighted_eq_softThresholdObj a w Z (softCandidate a w Z) ha
+  have hb := weighted_eq_softThresholdObj a w Z b ha
+  dsimp [continuousPart, softCandidate, thr] at *
+  linarith
+
+/-- Exact one-dimensional M-step: `intrinsicHardSoft` globally minimizes
+`intrinsicObj` (RQ8 orthogonal mixed L1+L0). -/
+theorem isMinOn_intrinsicHardSoft
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g) (b : ℝ) :
+    intrinsicObj a w g Z (intrinsicHardSoft a w g Z) ≤
+      intrinsicObj a w g Z b := by
+  set u := softCandidate a w Z
+  have hcont : continuousPart a w Z u ≤ continuousPart a w Z b :=
+    continuousPart_le_of_softCandidate a w Z b ha hw
+  by_cases hu0 : u = 0
+  · have hhs : intrinsicHardSoft a w g Z = 0 :=
+      intrinsicHardSoft_of_soft_zero a w g Z hu0
+    simpa [hhs] using
+      isMinOn_intrinsicObj_zero_of_soft_zero a w g Z ha hw hg hu0 b
+  · by_cases hbeats :
+        intrinsicObj a w g Z u < intrinsicObj a w g Z 0
+    · have hhs : intrinsicHardSoft a w g Z = u :=
+        intrinsicHardSoft_of_soft_beats a w g Z hbeats
+      rw [hhs]
+      by_cases hb : b = 0
+      · simpa [hb] using hbeats.le
+      · have hu_obj : intrinsicObj a w g Z u = continuousPart a w Z u + g := by
+          simp [intrinsicObj, continuousPart, hu0]
+        have hb_obj : intrinsicObj a w g Z b = continuousPart a w Z b + g := by
+          simp [intrinsicObj, continuousPart, hb]
+        linarith [hcont, hu_obj, hb_obj]
+    · have hhs : intrinsicHardSoft a w g Z = 0 := by
+        change (if intrinsicObj a w g Z u < intrinsicObj a w g Z 0 then u else 0) = 0
+        rw [if_neg hbeats]
+      rw [hhs]
+      by_cases hb : b = 0
+      · simp [hb]
+      · have hu_obj : intrinsicObj a w g Z u = continuousPart a w Z u + g := by
+          simp [intrinsicObj, continuousPart, hu0]
+        have hb_obj : intrinsicObj a w g Z b = continuousPart a w Z b + g := by
+          simp [intrinsicObj, continuousPart, hb]
+        have h0 : intrinsicObj a w g Z 0 ≤ intrinsicObj a w g Z u :=
+          le_of_not_gt hbeats
+        calc
+          intrinsicObj a w g Z 0 ≤ intrinsicObj a w g Z u := h0
+          _ = continuousPart a w Z u + g := hu_obj
+          _ ≤ continuousPart a w Z b + g := by linarith [hcont]
+          _ = intrinsicObj a w g Z b := hb_obj.symm
+
 end LeanWikiLib.Optimization.IntrinsicThreshold
