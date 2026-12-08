@@ -50,3 +50,13 @@ Axiom audit for GaussianMax algebraic / CDF packaging.
 #print axioms LeanWikiLib.Probability.GaussianMax.tendsto_p_mul_abs_tail_of_lower_scale
 #print axioms LeanWikiLib.Probability.GaussianMax.tendsto_exp_neg_p_mul_abs_tail_of_lower_scale
 #print axioms LeanWikiLib.Probability.GaussianMax.tendsto_inactive_max_lower_envelope
+#print axioms LeanWikiLib.Probability.GaussianMax.inactive_max_lt_measure_eq_prod
+#print axioms LeanWikiLib.Probability.GaussianMax.inactive_max_lt_measure_eq_pow
+#print axioms LeanWikiLib.Probability.GaussianMax.measureReal_abs_lt_eq_one_sub_real
+#print axioms LeanWikiLib.Probability.GaussianMax.hasLaw_abs_ge
+#print axioms LeanWikiLib.Probability.GaussianMax.hasLaw_abs_lt
+#print axioms LeanWikiLib.Probability.GaussianMax.inactive_max_lt_eq_one_sub_pow
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_inactive_max_lt_of_lower_scale
+#print axioms LeanWikiLib.Probability.GaussianMax.inactiveMax_lt_iff
+#print axioms LeanWikiLib.Probability.GaussianMax.inactiveMax_lt_eq_iInter
+#print axioms LeanWikiLib.Probability.GaussianMax.tendsto_inactiveMax_lt_of_lower_scale

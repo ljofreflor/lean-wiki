@@ -7,6 +7,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.CDF
+import Mathlib.Probability.HasLaw
+import Mathlib.Probability.HasLawExists
+import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.Basic
 import Mathlib.Tactic
 
@@ -30,8 +33,9 @@ Upper EV half: Chernoff + Finset union + `(2+δ) log p` scale ⇒ envelope → 0
 (proved). Lower EV half: density rewrite, `p·tail ≥ C·p^{δ/2}/exp(√(2-δ)√log p)`,
 `p·P(|N|≥t)→∞`, and `exp(-pα)→0` under lower scale proved; product-CDF
 envelope `tendsto_inactive_max_lower_envelope` proved under a uniform
-`(1-α)^p` bound. Closing `→ₚ 1` still needs an independent inactive-max
-product construction inhabiting `ExtremeValueInProbability`.
+`(1-α)^p` bound, iid product CDF, and `tendsto_inactiveMax_lt_of_lower_scale`
+proved. Full `ExtremeValueInProbability` ratio sandwich + `exists_iid`
+inhabitation of `GaussianMaxExtremeValueGoal` remains open.
 Abs-le ↔ `inactivePilotFactor` scaling proved (`stdNormal_*`, `gaussianReal_invN_*`).
 -/
 
@@ -1166,6 +1170,155 @@ theorem tendsto_inactive_max_lower_envelope
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le
     tendsto_const_nhds henv hP0 hle
 
+/-! ## Independent inactive-max product (lower EV input) -/
+
+/-- Under coordinate independence, the strict inactive-max CDF factors. -/
+theorem inactive_max_lt_measure_eq_prod
+    {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (Z : Fin p → Ω → ℝ) (t : ℝ)
+    (hindep : ProbabilityTheory.iIndepFun Z μ) :
+    μ.real (⋂ j : Fin p, {ω | |Z j ω| < t}) =
+      ∏ j : Fin p, μ.real {ω | |Z j ω| < t} := by
+  have habs : Measurable (fun x : ℝ => |x|) := continuous_abs.measurable
+  have hset :
+      ∀ j ∈ (Finset.univ : Finset (Fin p)),
+        MeasurableSet[MeasurableSpace.comap (Z j) inferInstance]
+          {ω | |Z j ω| < t} := by
+    intro j _
+    refine ⟨{x : ℝ | |x| < t}, measurableSet_lt habs measurable_const, ?_⟩
+    ext ω; simp
+  have hμ :=
+    hindep.meas_biInter (S := Finset.univ) (s := fun j => {ω | |Z j ω| < t}) hset
+  have hI :
+      (⋂ j ∈ (Finset.univ : Finset (Fin p)), {ω | |Z j ω| < t}) =
+        (⋂ j : Fin p, {ω | |Z j ω| < t}) := by
+    ext ω; simp
+  simp only [Measure.real]
+  rw [← hI, hμ, ENNReal.toReal_prod]
+
+/-- Identical inactive laws collapse the product to a power. -/
+theorem inactive_max_lt_measure_eq_pow
+    {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (Z : Fin p → Ω → ℝ) (t α : ℝ)
+    (hindep : ProbabilityTheory.iIndepFun Z μ)
+    (hα : ∀ j, μ.real {ω | |Z j ω| < t} = α) :
+    μ.real (⋂ j : Fin p, {ω | |Z j ω| < t}) = α ^ p := by
+  rw [inactive_max_lt_measure_eq_prod μ Z t hindep]
+  calc
+    ∏ j : Fin p, μ.real {ω | |Z j ω| < t} = ∏ j : Fin p, α :=
+      Finset.prod_congr rfl fun j _ => hα j
+    _ = α ^ p := by simp
+
+/-- On `ℝ`, `P(|x| < t) = 1 − P(|x| ≥ t)` for a probability measure. -/
+theorem measureReal_abs_lt_eq_one_sub_real
+    (μ : Measure ℝ) [IsProbabilityMeasure μ] (t : ℝ) :
+    μ.real {x | |x| < t} = 1 - μ.real {x | t ≤ |x|} := by
+  have hmeas : MeasurableSet {x : ℝ | |x| < t} :=
+    measurableSet_lt continuous_abs.measurable measurable_const
+  have hcompl : {x : ℝ | |x| < t}ᶜ = {x | t ≤ |x|} := by
+    ext x; simp [not_lt]
+  have hsum := measureReal_compl (μ := μ) hmeas
+  rw [hcompl, probReal_univ] at hsum
+  linarith
+
+/-- `HasLaw` transfers absolute-value survival probabilities. -/
+theorem hasLaw_abs_ge
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (Z : Ω → ℝ) (ν : Measure ℝ) (t : ℝ)
+    (hlaw : ProbabilityTheory.HasLaw Z ν μ) :
+    μ.real {ω | t ≤ |Z ω|} = ν.real {x | t ≤ |x|} :=
+  hlaw.measureReal_eq
+    (measurableSet_le measurable_const continuous_abs.measurable)
+
+/-- `HasLaw` transfers absolute-value strict CDF probabilities. -/
+theorem hasLaw_abs_lt
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (Z : Ω → ℝ) (ν : Measure ℝ) (t : ℝ)
+    (hlaw : ProbabilityTheory.HasLaw Z ν μ) :
+    μ.real {ω | |Z ω| < t} = ν.real {x | |x| < t} :=
+  hlaw.measureReal_eq
+    (measurableSet_lt continuous_abs.measurable measurable_const)
+
+/-- Under iid `N(0,1/n)` inactive pilots, the strict max-CDF equals
+`(1 − P(|N| ≥ t))^p`. -/
+theorem inactive_max_lt_eq_one_sub_pow
+    {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (Z : Fin p → Ω → ℝ) (n : ℕ) (t : ℝ) (_hn : 0 < n)
+    (hindep : ProbabilityTheory.iIndepFun Z μ)
+    (hlaw : ∀ j,
+      ProbabilityTheory.HasLaw (Z j)
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩) μ) :
+    μ.real (⋂ j : Fin p, {ω | |Z j ω| < t}) =
+      (1 -
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+            ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+          {x | t ≤ |x|}) ^ p := by
+  set ν :=
+    ProbabilityTheory.gaussianReal (0 : ℝ)
+      ⟨1 / (n : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+  haveI : IsProbabilityMeasure ν :=
+    ProbabilityTheory.instIsProbabilityMeasureGaussianReal _ _
+  have hαj : ∀ j, μ.real {ω | |Z j ω| < t} =
+      1 - ν.real {x | t ≤ |x|} := by
+    intro j
+    rw [hasLaw_abs_lt μ (Z j) ν t (hlaw j),
+      measureReal_abs_lt_eq_one_sub_real ν t]
+  rw [inactive_max_lt_measure_eq_pow μ Z t _ hindep hαj]
+
+/-- Lower EV: under iid inactive Gaussians and the `(2-δ) log p` scale,
+`P(max |Zⱼ| < t) → 0`. -/
+theorem tendsto_inactive_max_lt_of_lower_scale
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hn : ∀ k, 0 < n k)
+    (hp1 : ∀ k, 1 < p k)
+    (ht : ∀ k, 0 ≤ t k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ))
+    (hindep : ∀ k, ProbabilityTheory.iIndepFun (Z k) (μ k))
+    (hlaw : ∀ k j,
+      ProbabilityTheory.HasLaw (Z k j)
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+        (μ k)) :
+    Tendsto (fun k =>
+      (μ k).real (⋂ j : Fin (p k), {ω | |Z k j ω| < t k}))
+      atTop (nhds 0) := by
+  set α : ℕ → ℝ := fun k =>
+    (ProbabilityTheory.gaussianReal (0 : ℝ)
+        ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩).real
+      {x | t k ≤ |x|}
+  set P : ℕ → ℝ := fun k =>
+    (μ k).real (⋂ j : Fin (p k), {ω | |Z k j ω| < t k})
+  have hPeq : ∀ k, P k = (1 - α k) ^ (p k) := by
+    intro k
+    simpa [P, α] using
+      inactive_max_lt_eq_one_sub_pow (μ k) (Z k) (n k) (t k) (hn k)
+        (hindep k) (hlaw k)
+  have hP0 : ∀ k, 0 ≤ P k := fun k => measureReal_nonneg
+  have hα0 : ∀ k, 0 ≤ α k := fun k => measureReal_nonneg
+  have hα1 : ∀ k, α k ≤ 1 := by
+    intro k
+    set ν :=
+      ProbabilityTheory.gaussianReal (0 : ℝ)
+        ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩
+    haveI : IsProbabilityMeasure ν :=
+      ProbabilityTheory.instIsProbabilityMeasureGaussianReal _ _
+    exact measureReal_le_one (μ := ν) (s := {x : ℝ | t k ≤ |x|})
+  refine tendsto_inactive_max_lower_envelope n p t δ P α hδ0 hδ2 hn hp1 ht
+    hp_top hscale hP0 ?_ hα0 hα1 ?_
+  · intro k; rfl
+  · intro k; exact (hPeq k).le
+
 /-! ## Convergence in probability interface -/
 
 /-- Convergence in probability of the EV ratio to `1` on `n`-indexed spaces.
@@ -1182,9 +1335,65 @@ def ExtremeValueInProbability
               (2 * Real.log ((max (p k) 2 : ℕ) : ℝ)) - 1| ≥ ε})
       atTop (nhds 0)
 
+/-- Inactive-max statistic: `T = max_j |Zⱼ|` on `Fin p`. -/
+noncomputable def inactiveMax
+    {Ω : Type*} {p : ℕ} [NeZero p]
+    (Z : Fin p → Ω → ℝ) (ω : Ω) : ℝ :=
+  (Finset.univ : Finset (Fin p)).sup' Finset.univ_nonempty fun j => |Z j ω|
+
+/-- `inactiveMax Z < t` iff every coordinate satisfies `|Zⱼ| < t`. -/
+theorem inactiveMax_lt_iff
+    {Ω : Type*} {p : ℕ} [NeZero p]
+    (Z : Fin p → Ω → ℝ) (ω : Ω) (t : ℝ) :
+    inactiveMax Z ω < t ↔ ∀ j, |Z j ω| < t := by
+  simp [inactiveMax, Finset.sup'_lt_iff, Finset.mem_univ]
+
+/-- Level set of the inactive max equals the coordinatewise intersection. -/
+theorem inactiveMax_lt_eq_iInter
+    {Ω : Type*} {p : ℕ} [NeZero p]
+    (Z : Fin p → Ω → ℝ) (t : ℝ) :
+    {ω | inactiveMax Z ω < t} = ⋂ j : Fin p, {ω | |Z j ω| < t} := by
+  ext ω
+  simp [inactiveMax_lt_iff]
+
+/-- Lower EV for the inactive-max statistic under iid Gaussians. -/
+theorem tendsto_inactiveMax_lt_of_lower_scale
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (t : ℕ → ℝ) (δ : ℝ)
+    (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    [∀ k, NeZero (p k)]
+    (hδ0 : 0 < δ) (hδ2 : δ < 2)
+    (hn : ∀ k, 0 < n k)
+    (hp1 : ∀ k, 1 < p k)
+    (ht : ∀ k, 0 ≤ t k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hscale : ∀ k,
+      (n k : ℝ) * (t k) ^ 2 ≤ (2 - δ) * Real.log (p k : ℝ))
+    (hindep : ∀ k, ProbabilityTheory.iIndepFun (Z k) (μ k))
+    (hlaw : ∀ k j,
+      ProbabilityTheory.HasLaw (Z k j)
+        (ProbabilityTheory.gaussianReal (0 : ℝ)
+          ⟨1 / (n k : ℝ), div_nonneg zero_le_one (Nat.cast_nonneg _)⟩)
+        (μ k)) :
+    Tendsto (fun k =>
+      (μ k).real {ω | inactiveMax (Z k) ω < t k}) atTop (nhds 0) := by
+  have hrew : ∀ k,
+      (μ k).real {ω | inactiveMax (Z k) ω < t k} =
+        (μ k).real (⋂ j : Fin (p k), {ω | |Z k j ω| < t k}) := by
+    intro k
+    simp [inactiveMax_lt_eq_iInter]
+  refine (tendsto_congr hrew).mpr ?_
+  exact tendsto_inactive_max_lt_of_lower_scale μ n p t δ Z hδ0 hδ2 hn hp1 ht
+    hp_top hscale hindep hlaw
+
 /-- Open probabilistic extreme-value obligation for inactive Gaussian maxima.
 Inhabiting requires independent inactive pilots `N(0,1/n)` and `pₙ → ∞`, with
-an explicit Mills / EV sandwich — not a deterministic `Tendsto` marker. -/
+an explicit Mills / EV sandwich — not a deterministic `Tendsto` marker.
+Lower inactive-max CDF under iid Gaussians is available via
+`tendsto_inactiveMax_lt_of_lower_scale`; the remaining obligation is the full
+ratio sandwich `ExtremeValueInProbability`. -/
 def GaussianMaxExtremeValueGoal : Prop :=
   ∃ (Ω : ℕ → Type*) (_ : ∀ k, MeasurableSpace (Ω k))
     (μ : (k : ℕ) → Measure (Ω k))
@@ -1199,8 +1408,8 @@ def GaussianMaxExtremeValueGoal : Prop :=
 /-- Under a product / coordinate upper bound by the inactive pilot factor,
 recovery probability is at most `(2Φ(M/√n) − 1)^{p−s}`.
 
-Producing the product bound from independent `N(0,1/n)` laws is the remaining
-Gaussian-law obligation (see `InactiveGaussianLawGoal` in glm-oracle). -/
+The Gaussian-law product packaging is in glm-oracle
+(`InactiveGaussianLawGoal_holds`). -/
 theorem selection_prob_le_inactiveFactor_pow
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (n p s : ℕ) (M : ℝ) (A : Set Ω)
