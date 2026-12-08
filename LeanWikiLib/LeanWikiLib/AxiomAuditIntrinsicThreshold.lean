@@ -14,3 +14,6 @@ Axiom audit for intrinsic hard/soft threshold identities.
 #print axioms LeanWikiLib.Optimization.IntrinsicThreshold.soft_beats_zero_iff
 #print axioms LeanWikiLib.Optimization.IntrinsicThreshold.soft_beats_zero_iff_abs_threshold
 #print axioms LeanWikiLib.Optimization.IntrinsicThreshold.isMinOn_intrinsicObj_zero_of_soft_zero
+#print axioms LeanWikiLib.Optimization.IntrinsicThreshold.softCandidate_eq_zero_iff
+#print axioms LeanWikiLib.Optimization.IntrinsicThreshold.intrinsicHardSoft_eq_zero_of_abs_le
+#print axioms LeanWikiLib.Optimization.IntrinsicThreshold.intrinsicHardSoft_eq_soft_of_abs_gt

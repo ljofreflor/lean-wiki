@@ -220,4 +220,51 @@ theorem isMinOn_intrinsicObj_zero_of_soft_zero
     rw [hscale0, hb']
     linarith [hscale_cont, hg]
 
+/-- Absolute intrinsic threshold (no prior family prescribed). -/
+noncomputable def intrinsicAbsThreshold (a w g : ℝ) : ℝ :=
+  w / a + Real.sqrt (2 * g / a)
+
+/-- Soft candidate vanishes exactly when `|Z| ≤ w/a`. -/
+theorem softCandidate_eq_zero_iff
+    (a w Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) :
+    softCandidate a w Z = 0 ↔ |Z| ≤ w / a := by
+  simpa [softCandidate] using
+    softThreshold_eq_zero_iff (w / a) Z (div_nonneg hw ha.le)
+
+/-- If `|Z| ≤ w/a + √(2g/a)`, the intrinsic hard/soft map returns zero. -/
+theorem intrinsicHardSoft_eq_zero_of_abs_le
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g)
+    (hle : |Z| ≤ intrinsicAbsThreshold a w g) :
+    intrinsicHardSoft a w g Z = 0 := by
+  by_cases hu0 : softCandidate a w Z = 0
+  · exact intrinsicHardSoft_of_soft_zero a w g Z hu0
+  · have hnot : ¬ intrinsicObj a w g Z (softCandidate a w Z) <
+        intrinsicObj a w g Z 0 := by
+      have hiff :=
+        soft_beats_zero_iff_abs_threshold a w g Z ha hw hg hu0
+      have hthr : ¬ w / a + Real.sqrt (2 * g / a) < |Z| := by
+        simpa [intrinsicAbsThreshold, not_lt] using hle
+      exact mt hiff.mp hthr
+    simp [intrinsicHardSoft, hnot]
+
+/-- If `|Z| > w/a + √(2g/a)`, the soft candidate is nonzero and is selected. -/
+theorem intrinsicHardSoft_eq_soft_of_abs_gt
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g)
+    (hgt : intrinsicAbsThreshold a w g < |Z|) :
+    softCandidate a w Z ≠ 0 ∧
+      intrinsicHardSoft a w g Z = softCandidate a w Z := by
+  have hu0 : softCandidate a w Z ≠ 0 := by
+    intro h
+    have : |Z| ≤ w / a := (softCandidate_eq_zero_iff a w Z ha hw).mp h
+    have hsqrt : 0 ≤ Real.sqrt (2 * g / a) := Real.sqrt_nonneg _
+    have : |Z| ≤ intrinsicAbsThreshold a w g := by
+      simp only [intrinsicAbsThreshold]
+      linarith
+    exact not_lt_of_ge this hgt
+  have hbeats :
+      intrinsicObj a w g Z (softCandidate a w Z) < intrinsicObj a w g Z 0 :=
+    (soft_beats_zero_iff_abs_threshold a w g Z ha hw hg hu0).mpr
+      (by simpa [intrinsicAbsThreshold] using hgt)
+  exact ⟨hu0, intrinsicHardSoft_of_soft_beats a w g Z hbeats⟩
+
 end LeanWikiLib.Optimization.IntrinsicThreshold
