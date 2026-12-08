@@ -135,4 +135,35 @@ theorem softThreshold_is_minimizer (lam y : ℝ) (hlam : 0 ≤ lam) (x : ℝ) :
       rw [softThreshold_of_le lam y h₁ h₂]
       exact softThresholdObj_min_zero lam y x hlam habs
 
+/-- When `|y| ≤ lam`, the pilot-to-zero gap is `lam|y| − ½ y²`. -/
+theorem softThresholdObj_pilot_gap_of_le
+    (lam y : ℝ) (_hlam : 0 ≤ lam) (_h : |y| ≤ lam) :
+    softThresholdObj lam y y - softThresholdObj lam y 0 =
+      lam * |y| - (1 / 2) * y ^ 2 := by
+  unfold softThresholdObj
+  ring
+
+/-- Nonnegativity of the inactive pilot-to-zero gap under `|y| ≤ lam`. -/
+theorem softThresholdObj_pilot_gap_of_le_nonneg
+    (lam y : ℝ) (hlam : 0 ≤ lam) (h : |y| ≤ lam) :
+    0 ≤ softThresholdObj lam y y - softThresholdObj lam y 0 := by
+  rw [softThresholdObj_pilot_gap_of_le lam y hlam h]
+  have hy2 : y ^ 2 ≤ lam * |y| := by
+    have : |y| ^ 2 ≤ lam * |y| := by
+      have h1 : |y| ≤ lam := h
+      nlinarith [abs_nonneg y]
+    simpa [sq_abs] using this
+  nlinarith
+
+/-- Stronger inactive surplus: `gap ≥ ½ lam |y|` when `|y| ≤ lam`. -/
+theorem softThresholdObj_pilot_gap_of_le_ge_half
+    (lam y : ℝ) (hlam : 0 ≤ lam) (h : |y| ≤ lam) :
+    (1 / 2) * lam * |y| ≤
+      softThresholdObj lam y y - softThresholdObj lam y 0 := by
+  rw [softThresholdObj_pilot_gap_of_le lam y hlam h]
+  have hy2 : y ^ 2 ≤ lam * |y| := by
+    have : |y| ^ 2 ≤ lam * |y| := by nlinarith [abs_nonneg y, h]
+    simpa [sq_abs] using this
+  nlinarith
+
 end LeanWikiLib.Optimization
