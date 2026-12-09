@@ -30,5 +30,8 @@ theory needed to characterize optimizers of affine criteria over `𝒜`.
 ## Lean status
 
 Elementary convexity of moment inequalities formalized in
-`LeanWikiLib.MeasureTheory.GeneralizedMomentSets`. Full Winkler theorem not
-proved; registered as pending acquisition.
+`LeanWikiLib.MeasureTheory.GeneralizedMomentSets`. Mathlib-backed
+moment-*image* Carathéodory bound in `ℝ×ℝ` proved
+(`exists_finset_card_le_three_of_mem_convexHull_R2`; support ≤ 3). Full
+Winkler extreme-point theorem for the *set of measures* not proved;
+registered as pending acquisition.
