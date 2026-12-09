@@ -120,6 +120,24 @@ theorem softThreshold_eq_zero_iff (lam y : ℝ) (hlam : 0 ≤ lam) :
     have h₂ : -lam ≤ y := (abs_le.mp h).1
     exact softThreshold_of_le lam y h₁ h₂
 
+/-- Soft-threshold never increases absolute magnitude (`lam ≥ 0`). -/
+theorem abs_softThreshold_le (lam y : ℝ) (hlam : 0 ≤ lam) :
+    |softThreshold lam y| ≤ |y| := by
+  by_cases hpos : lam < y
+  · have hy : 0 ≤ y := le_trans hlam hpos.le
+    rw [softThreshold_of_pos lam y hpos, abs_of_nonneg (sub_nonneg.mpr hpos.le),
+      abs_of_nonneg hy]
+    linarith
+  · by_cases hneg : y < -lam
+    · have hy : y < 0 := lt_of_lt_of_le hneg (neg_nonpos.mpr hlam)
+      rw [softThreshold_of_neg lam y hlam hneg, abs_of_neg (by linarith),
+        abs_of_neg hy]
+      linarith
+    · have h₁ : y ≤ lam := le_of_not_gt hpos
+      have h₂ : -lam ≤ y := le_of_not_gt hneg
+      rw [softThreshold_of_le lam y h₁ h₂, abs_zero]
+      exact abs_nonneg _
+
 /-- Soft-thresholding minimizes `½(y-x)² + lam|x|` for `lam ≥ 0`. -/
 theorem softThreshold_is_minimizer (lam y : ℝ) (hlam : 0 ≤ lam) (x : ℝ) :
     softThresholdObj lam y (softThreshold lam y) ≤ softThresholdObj lam y x := by

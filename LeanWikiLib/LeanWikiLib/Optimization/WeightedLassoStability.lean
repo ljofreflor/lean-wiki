@@ -72,6 +72,13 @@ theorem softThreshold_lipschitz_threshold (y a b : ℝ) (ha : 0 ≤ a) (hb : 0 �
 noncomputable def orthogonalMap (n lam Z : ℝ) : ℝ :=
   softThreshold (lam / n) Z
 
+/-- Orthogonal soft-threshold never exceeds the absolute pilot. -/
+theorem abs_orthogonalMap_le
+    (n lam Z : ℝ) (hn : 0 < n) (hlam : 0 ≤ lam) :
+    |orthogonalMap n lam Z| ≤ |Z| := by
+  simpa [orthogonalMap] using
+    abs_softThreshold_le (lam / n) Z (div_nonneg hlam hn.le)
+
 theorem orthogonalMap_lipschitz
     (n lam mu Z : ℝ) (hn : 0 < n) (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) :
     |orthogonalMap n lam Z - orthogonalMap n mu Z| ≤ |lam - mu| / n := by

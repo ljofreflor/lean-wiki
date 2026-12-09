@@ -33,7 +33,7 @@
 | [src:zhang2015bernstein](sources/zhang2015bernstein.md) | Zhang (2015) Bernstein penalties | partial | Thm 17 audited (prescribed rates) |
 | [src:zhangli2013compound](sources/zhangli2013compound.md) | Zhang–Li (2013) subordinators / ECME | partial | properness warning recorded |
 | [src:lindsay1983mixture](sources/lindsay1983mixture.md) | Lindsay (1983) mixture likelihood geometry | partial | NPMLE support ≤ K |
-| [src:winkler1988extrememoments](sources/winkler1988extrememoments.md) | Winkler (1988) extreme moment sets | abstract | PDF pending |
+| [src:winkler1988extrememoments](sources/winkler1988extrememoments.md) | Winkler (1988) extreme moment sets | abstract | PDF pending (OA search 2026-12-09: Unpaywall closed) |
 
 ## Definitions
 

@@ -5,6 +5,24 @@
   DOI [10.1287/moor.13.4.581](https://doi.org/10.1287/moor.13.4.581)
 - Status: **pending full PDF** (INFORMS paywall); abstract digested
 
+## Acquisition attempts (2026-12-09)
+
+No legally open full text located. Recorded blocker for `sources/pending.jsonl`:
+
+| Source | Result |
+| --- | --- |
+| Unpaywall (`doi:10.1287/moor.13.4.581`) | `is_oa=false`, `has_repository_copy=false`, `oa_status=closed`, `best_oa_location=null` |
+| Semantic Scholar (`bb7bf8b3b314542df94d78f14d49d40140a6fb4b`) | `isOpenAccess=false`, `openAccessPdf.status=CLOSED` |
+| INFORMS PubsOnline article page | Abstract + metadata only; © 1988 INFORMS |
+| INFORMS PDF endpoint (`…/doi/pdf/10.1287/moor.13.4.581`) | HTTP 403 without subscription |
+| ACM DL, IAOR/IFORS, MaRDI/zbMATH, DeepDyve | Bibliographic/abstract or rental gate; no open PDF |
+| Author-site / ResearchGate open PDF search | No open full text of *this* 1988 article found (a ResearchGate PDF hit was Pinelis 2016, a different paper) |
+| JSTOR keyword search | No open host of this article located |
+
+**Blocker:** closed INFORMS publication with no Unpaywall/Semantic Scholar repository copy. Manual institutional download or human drop into `lean-wiki/inbox/` required before digestion/formalization.
+
+Related OA literature (not a Winkler substitute): Pinelis (2016), *On the extreme points of moments sets*, *Math. Methods Oper. Res.* — available in open ecosystems; may later support formalization of adjacent extreme-moment statements once provenance is registered separately.
+
 ## Abstract claim
 
 Extreme points of sets of probability measures determined by a finite number of
