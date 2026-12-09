@@ -3,7 +3,9 @@ import LeanWikiLib.Analysis.CompletelyMonotone.BernsteinWidder
 import LeanWikiLib.Analysis.CompletelyMonotone.Closures
 import LeanWikiLib.Analysis.CompletelyMonotone.ExpMixture
 import LeanWikiLib.Optimization.SoftThreshold
+import LeanWikiLib.Optimization.MonotoneMagnitudeIterate
 import LeanWikiLib.Optimization.IntrinsicThreshold
+import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint
 import LeanWikiLib.Optimization.AdaptiveLasso
 import LeanWikiLib.Optimization.WeightedLasso
 import LeanWikiLib.Optimization.WeightedLassoFinite
