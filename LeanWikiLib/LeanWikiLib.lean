@@ -5,6 +5,7 @@ import LeanWikiLib.Analysis.CompletelyMonotone.ExpMixture
 import LeanWikiLib.Optimization.SoftThreshold
 import LeanWikiLib.Optimization.MonotoneMagnitudeIterate
 import LeanWikiLib.Optimization.IntrinsicThreshold
+import LeanWikiLib.Optimization.RefinedMajorantThreshold
 import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint
 import LeanWikiLib.Optimization.AdaptiveLasso
 import LeanWikiLib.Optimization.WeightedLasso
