@@ -1,0 +1,18 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceGaussMixtureShift
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_id_laplaceGaussMixtureLaw
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_id_shiftedLaplaceGaussMixtureLaw
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.shiftedLaplaceGaussMixtureLaw_eq_center_iff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.shiftedLaplaceGaussMixtureLaw_eq_withDensity
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.shiftedLaplaceGaussMixture_weight_unique
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.shiftedLaplaceGaussMixtureLaw_injective
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.shiftedConvPopLogLik_le_of_wellSpecified
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.l1On_eq_zero_of_shiftedConvPopLogLik_eq
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.shiftedConvPopLogLik_eq_iff_l1On_eq_zero
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.convSampleNpmle_isShiftedSampleMax
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_convSampleNpmle_of_shift

@@ -36,7 +36,8 @@ size `s` and growing `pₙ` must be analyzed separately.
 
 ## Formalization frontier
 
-- Convex hull of likelihood vectors; supporting hyperplanes.
-- Support-size bound ≤ `K`.
-- Directional derivative optimality certificate.
-- Application to Gaussian–Laplace hierarchical marginals.
+- Finite-grid existence, directional score, unique fitted mixture vector, and a representative with at most one atom per observation: `LeanWikiLib.Probability.MixtureNPMLE`.
+- Population identification of an arbitrary finite positive-rate Laplace mixture, including distinct unknown supports and the exponential tail of the slowest atom: `LeanWikiLib.Probability.LaplaceMixtureIdentifiability`.
+- Slab equicontinuity of the empirical average log-likelihood, without the non-integrable component-density ratio: `empiricalLogAvg_abs_sub_le` in `LeanWikiLib.Probability.LaplaceMixtureEquicontinuity`.
+- Identification of that mixer after convolution with `N(0,v)`, `v ≠ 0`, including the tail limits below and at a component rate: `LeanWikiLib.Probability.LaplaceGaussianConvolution`.
+- Finite-net sample NPMLE consistency is proved in outer measure. For a general marginal, uniqueness of the population maximizer is a hypothesis (`tendsto_measureReal_exists_farSampleMax`). When the marginal is a probability weight on the grid, Gibbs' inequality discharges it (`tendsto_measureReal_exists_farSampleMax_of_wellSpecified`). A measurable argmax selector is not formalized. Above the slowest rate, a nonnegative Gaussian convolution of the mixture diverges (`tendsto_scaled_gaussMixture_above`).

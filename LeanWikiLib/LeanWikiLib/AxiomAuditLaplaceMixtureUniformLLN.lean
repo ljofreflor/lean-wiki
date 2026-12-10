@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceMixtureUniformLLN
+
+#print axioms LeanWikiLib.Probability.SimplexL1Net.exists_simplexNet_l1
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.abs_popLogLik_sub_le
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_popTrunc_zero
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.ae_tendsto_iid_average
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.ae_tendsto_empiricalLog
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.ae_tendsto_empiricalTrunc
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.exists_popLogLik_gap
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.sampleMax_l1_lt_of_uniformDev
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_measureReal_exists_farSampleMax

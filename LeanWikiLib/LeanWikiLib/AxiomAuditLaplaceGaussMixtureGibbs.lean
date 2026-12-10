@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceGaussMixtureMeasurableArgmax
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.convPopLogLik_le_of_wellSpecified
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.l1On_eq_zero_of_convPopLogLik_eq
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.convPopLogLik_eq_iff_l1On_eq_zero
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_exists_farConvMax_of_pilot
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.measurable_convSampleNpmle
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.convSampleNpmle_isSampleMax
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.measurableSet_convSampleNpmle_far
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_convSampleNpmle_far
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_convSampleNpmle_of_pilot

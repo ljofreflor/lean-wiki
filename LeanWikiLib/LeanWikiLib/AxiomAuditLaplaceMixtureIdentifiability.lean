@@ -1,0 +1,13 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceMixtureIdentifiability
+
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.expCoeff_eq_zero
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.finiteLaplaceMixtureDensity_weight_unique
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.finiteLaplaceMixture_weight_unique_support
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_scaled_below_slowest
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_scaled_slowest_rate
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_scaled_above_slowest

@@ -1,0 +1,17 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceGaussianConvolution
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.pos_integrand_eq
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_posPart
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.negPart_le
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_scaled_conv_below
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_scaled_conv_at
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_scaled_gaussMixture_slowest
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_scaled_gaussMixture_below
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.gaussConvCoeff_eq_zero
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.finiteLaplaceGaussMixture_weight_unique
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.finiteLaplaceGauss_weight_unique_support

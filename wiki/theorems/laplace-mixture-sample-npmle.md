@@ -1,0 +1,49 @@
+# Theorem: Finite-net sample NPMLE consistency
+
+**Stable ID:** `thm:laplace-mixture-sample-npmle`  
+**Lean:** `LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_measureReal_exists_farSampleMax`  
+**Project alias:** `GlmOracle.NpmleSampleConsistency.sampleMax_close_in_probability`
+
+## Statement
+
+Let `s` be a nonempty finite set of positive rates and let `Q` be a probability measure on `ℝ` with `∫ |y| dQ < ∞`. On the canonical i.i.d. sequence with marginal `Q`, write `ℓ_n(w)` for the average log-likelihood of the finite Laplace mixture with weights `w`, and write `L(w)` for its population integral.
+
+The probability simplex admits a finite `ℓ¹` net of mesh `2 (card s − 1) / N` (`exists_simplexNet_l1`). The empirical log-likelihood at each fixed weight, and the truncated envelope of order `λ_max |y|`, obey the strong law (`ae_tendsto_empiricalLog`, `ae_tendsto_empiricalTrunc`).
+
+If `w*` maximizes `L` and is the only maximizer up to `ℓ¹` distance, then for every `ε > 0` the outer measure of the samples that admit a maximizer at `ℓ¹` distance at least `ε` from `w*` tends to `0`.
+
+## Well-specified uniqueness
+
+Let `Q` be the law of a probability weight `w*` on the same grid (`laplaceMixtureLaw`). Each positive-rate Laplace kernel integrates to `1` (`integral_laplaceRateKernel_eq_one`), and so does the mixture (`integral_finiteLaplaceMixtureDensity_eq_one`). Gibbs' inequality `log t ≤ t − 1` yields `popLogLik_le_of_wellSpecified`. Equal population log-likelihoods force the densities to agree, hence `l1On_eq_zero_of_popLogLik_eq`. The two directions are `popLogLik_eq_iff_l1On_eq_zero`.
+
+`tendsto_measureReal_exists_farSampleMax_of_wellSpecified` is the sample theorem with that uniqueness supplied. Project aliases: `GlmOracle.NpmlePopulationUnique.populationLogLik_le`, `populationMaximizer_l1_unique`, `popLogLik_eq_iff`, `sampleMax_close_in_probability_of_wellSpecified`.
+
+## Measurable selector
+
+`sampleNpmle` is an exact maximizer of the empirical unconvolved log-likelihood. It is measurable, and the event that it is at least `ε` away from a unique population maximizer is measurable. `tendsto_measureReal_sampleNpmle_far` sends that probability to `0`. `tendsto_measureReal_sampleNpmle_far_of_wellSpecified` discharges uniqueness when the marginal is the finite mixture. The set of all far maximizers remains an outer measure.
+
+## Gaussian convolution
+
+The same uniqueness fails when the marginal is the Gaussian convolution of the mixture. For the equal mixture on `{1, 3}` convolved with `N(0, 100)`, `popLogLik_lt_slow_of_gaussConv` says the pure rate-`1` weight has strictly larger unconvolved population log-likelihood than the true weight. `not_popLogLik_unique_maximizer_of_gaussConv` records the positive `ℓ¹` distance. Project aliases: `GlmOracle.NpmleGaussConvMisspec.slowRate_beats_trueWeight_under_gaussConv`, `not_unique_popLogLik_maximizer_under_gaussConv`. This does not use `exp((λ_max − λ_min)|x|)`.
+
+## Convolved criterion
+
+The population integral of `log (finiteLaplaceGaussMixture v s w)` under `laplaceGaussMixtureLaw v s w*` obeys Gibbs' inequality. `convPopLogLik_le_of_wellSpecified` is the upper bound. `l1On_eq_zero_of_convPopLogLik_eq` says equal integrals force `ℓ¹` distance `0`, and `convPopLogLik_eq_iff_l1On_eq_zero` is the equivalence. The law is Lebesgue measure with that convolved density (`laplaceGaussMixtureLaw_eq_withDensity`).
+
+`convSampleNpmle` selects one maximizer of the empirical average of the same logarithm, by the quadratic-penalty double limit used for `sampleNpmle`. `convSampleNpmle_isSampleMax` is exact. `measurable_convSampleNpmle` and `measurableSet_convSampleNpmle_far` make the selected far event measurable. `tendsto_measureReal_convSampleNpmle_of_pilot` sends its probability to `0` under the pilot kernel. `tendsto_measureReal_exists_farConvMax_of_pilot` is the corresponding outer measure of every far maximizer. Project aliases live in `GlmOracle.NpmleGaussConvGibbs`.
+
+## Shifted coefficient
+
+The centered convolution is the pilot law only at coefficient `0`. Its barycenter is `0` (`integral_id_laplaceGaussMixtureLaw`). The law at coefficient `μ` is the translate by `μ` (`shiftedLaplaceGaussMixtureLaw`). The barycenter of the translate is `μ` (`integral_id_shiftedLaplaceGaussMixtureLaw`), so the two laws agree if and only if `μ = 0` (`shiftedLaplaceGaussMixtureLaw_eq_center_iff`). The translate is Lebesgue measure with density `finiteLaplaceGaussMixture (· − μ)` (`shiftedLaplaceGaussMixtureLaw_eq_withDensity`). Equal shifted laws have the same coefficient and the same weights (`shiftedLaplaceGaussMixtureLaw_injective`).
+
+The integral of `log (finiteLaplaceGaussMixture (· − μ))` against the shifted law equals the centered population log-likelihood (`shiftedConvPopLogLik_eq`). Gibbs' inequality and `ℓ¹` uniqueness transfer (`shiftedConvPopLogLik_eq_iff_l1On_eq_zero`). Subtracting the true coefficient from each observation makes `convSampleNpmle` a maximizer of the shifted empirical criterion (`convSampleNpmle_isShiftedSampleMax`), and `tendsto_measureReal_convSampleNpmle_of_shift` sends the probability of an `ℓ¹` error of at least `ε` to `0`. The outer measure of every far maximizer is not transferred. Project aliases live in `GlmOracle.NpmleGaussConvShift`.
+
+## Status
+
+**Proved in Lean.** Axiom audit: `propext`, `Classical.choice`, `Quot.sound` only.
+
+Uniqueness of `w*` is a hypothesis when `Q` is an arbitrary probability measure with an integrable absolute moment. It is a theorem when `Q` is the finite mixture. It is false for the true weights of the Gaussian-convolution example above, so `sampleNpmle` does not recover that pilot. `convSampleNpmle` does: it maximizes the convolved criterion, whose population maximizer is the true weight. At a nonzero coefficient the same selector applies after centering by that coefficient. The centering location is the true coefficient. A sample-mean plug-in, and a pooled sample of distinct coefficients, are not this theorem. Above a single component rate, the Gaussian convolution of a Laplace density tends to `+∞` after scaling (`tendsto_scaled_conv_above`). Above the slowest rate, a nonnegative mixture with positive mass there does the same (`tendsto_scaled_gaussMixture_above`).
+
+## Links
+
+- [index](../index.md)

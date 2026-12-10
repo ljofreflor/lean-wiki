@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceGaussMixtureLocation
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.abs_convLog_location_le
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.convEmp_shift_abs_sub
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.sum_range_centerByMean
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.not_map_centerByMean_one_eq_iid
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.ae_tendsto_sampleMean_centered
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.ae_tendsto_sampleMean_shifted
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.center_at_pooledBarycenter_eq_centered_iff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.pooledBarycenter_ne_left
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.pooledBarycenter_ne_right
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.ae_tendsto_pooledSampleMean
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.not_tendsto_pooledSampleMean_left
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.not_tendsto_pooledSampleMean_right
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_convSampleNpmle_of_sampleMean

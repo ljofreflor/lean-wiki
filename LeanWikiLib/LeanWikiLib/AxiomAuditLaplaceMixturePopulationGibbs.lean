@@ -1,0 +1,15 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceMixturePopulationGibbs
+
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.integral_laplaceRateKernel_eq_one
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.integral_finiteLaplaceMixtureDensity_eq_one
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.isProbabilityMeasure_laplaceMixtureLaw
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.integrable_abs_laplaceMixtureLaw
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.popLogLik_le_of_wellSpecified
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.l1On_eq_zero_of_popLogLik_eq
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.popLogLik_eq_iff_l1On_eq_zero
+#print axioms LeanWikiLib.Probability.LaplaceMixtureIdentifiability.tendsto_measureReal_exists_farSampleMax_of_wellSpecified
