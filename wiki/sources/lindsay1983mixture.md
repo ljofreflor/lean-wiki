@@ -36,7 +36,7 @@ size `s` and growing `pₙ` must be analyzed separately.
 
 ## Formalization frontier
 
-- Finite-grid existence, directional score, unique fitted mixture vector, and a representative with at most one atom per observation: `LeanWikiLib.Probability.MixtureNPMLE`.
+- Finite-grid existence, directional score certificate, and unique fitted mixture vector: `LeanWikiLib.Probability.MixtureNPMLE`. The Carathéodory support bound (`#supp ≤ #ι`) remains a frontier obligation.
 - Population identification of an arbitrary finite positive-rate Laplace mixture, including distinct unknown supports and the exponential tail of the slowest atom: `LeanWikiLib.Probability.LaplaceMixtureIdentifiability`.
 - Slab equicontinuity of the empirical average log-likelihood, without the non-integrable component-density ratio: `empiricalLogAvg_abs_sub_le` in `LeanWikiLib.Probability.LaplaceMixtureEquicontinuity`.
 - Identification of that mixer after convolution with `N(0,v)`, `v ≠ 0`, including the tail limits below and at a component rate: `LeanWikiLib.Probability.LaplaceGaussianConvolution`.
