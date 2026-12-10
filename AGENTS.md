@@ -35,3 +35,133 @@ Retrieve known results first, then identify missing lemmas, acquire literature, 
 
 ## Implementation approach
 Start with Git, Markdown/YAML, Lean 4, Mathlib, reusable skills and tested acquisition scripts. Validate MCP server packages and permissions before configuration. Do not claim the architecture is implemented until tested. Add complexity only when real research requirements justify it.
+
+## Mandatory Research Delivery Protocol
+
+No mathematical advance is fully delivered until it has passed through all of the following stages. This protocol is permanent and mandatory. It does not replace the scientific mission above; it governs how verified LeanWiki results are registered, published, compiled, and audited through GitHub.
+
+Stages for every coherent mathematical work unit:
+
+1. Mathematical statement and semantic review.
+2. Lean formalization.
+3. Local verification.
+4. GitHub issue.
+5. Dedicated Git branch.
+6. Commit and push.
+7. Pull request.
+8. Remote CI verification.
+9. Investigation of CI results.
+10. Final research status update.
+
+A coherent work unit is a theorem, a dependent lemma cluster, a bibliographic formalization, a verified counterexample, or a reusable library improvement. Do not open an issue for every tactic attempt, syntax fix, or isolated trivial lemma.
+
+### Research isolation
+
+Do not develop delivery work directly on `main`. Use a Git worktree, a research branch, or another isolated workspace. If formalization begins before an issue exists, keep the work isolated; after local verification, create the delivery branch associated with the issue. Do not lose or overwrite prior work. Do not force-push `main`. Do not use `git reset --hard` or `git clean` to resolve compilation problems without explicit authorization. Do not mix unrelated changes into the mathematical obligation being delivered.
+
+### Local verification gate
+
+Before publishing a result as verified:
+
+- Run `lake build` on new modules.
+- Run a full `lake build` when resources permit.
+- Run the repository verification script (`scripts/verify-lean.sh` when present).
+- Confirm imports from root modules.
+- Run `#print axioms` on new declarations.
+- Audit transitive axioms.
+- Review semantic correspondence between the mathematical proposition and its Lean representation.
+
+Allowed standard axioms only:
+
+```text
+propext
+Classical.choice
+Quot.sound
+```
+
+Reject results that depend on `sorry`, `admit`, `sorryAx`, unjustified custom axioms, circular hypotheses, or definitions that artificially trivialize the original goal. Compilation is not semantic correctness. A Markdown/LaTeX/LLM proof alone is not a formalized LeanWiki result. If local verification is blocked by RAM, disk, or infrastructure, record the exact blocker and open a draft PR for remote verification; do not mark the result verified without effective evidence.
+
+### GitHub issue creation
+
+After local verification of a coherent unit, create a GitHub issue. Search open issues first and reuse an exact match. Recommended titles:
+
+```text
+[THEOREM] Prove KL-induced activation cost identity
+[LEMMA] Establish uniform normal-Laplace kernel bounds
+[COUNTEREXAMPLE] Refute global contraction under oracle scaling
+[INFRA] Repair Lean verification workflow
+[RESEARCH] Establish authentic marginal learning rates
+```
+
+Each issue must contain:
+
+#### Mathematical objective
+Precise mathematical statement.
+
+#### Assumptions
+Hypotheses and domain of validity.
+
+#### Scientific motivation
+Which research problem the result unblocks.
+
+#### Dependencies
+Mathlib, LeanWiki, literature, and related issues.
+
+#### Acceptance criteria
+Concrete Lean declarations; compilable proof; axiom audit; no `sorry`/`admit`; semantic correspondence; updated documentation; successful remote CI.
+
+#### Verification evidence
+Commands run, exit codes, toolchain versions, and outcomes.
+
+#### Remaining limitations
+Extra hypotheses, unfinished obligations, and generalization risks.
+
+Use existing labels when relevant (`research`, `formalization`, `axiom-audit`, `ci`, …). Create those labels when authorized and missing. Do not close an issue merely because a commit exists.
+
+### Dedicated branch
+
+Every issue has an associated delivery branch:
+
+```text
+research/<issue-number>-<short-description>
+proof/<issue-number>-<short-description>
+infra/<issue-number>-<short-description>
+```
+
+Examples: `proof/42-kl-activation-identity`, `research/43-authentic-marginal-rates`, `infra/44-lean-ci-repair`. Create the branch from a compatible, up-to-date revision. Keep the chain issue → branch → commits → PR. Prefer small coherent commits whose messages name the mathematical result obtained.
+
+### Pull request creation
+
+After local verification and pushing the delivery branch, open a pull request into `main`. Use `Closes #<n>` only when the PR fully satisfies the issue acceptance criteria; otherwise use a non-closing reference. The PR body must include:
+
+#### Summary
+Mathematical or technical result.
+
+#### Formal statements
+Precise statements and fully qualified Lean declaration names.
+
+#### Mathematical verification
+Hypotheses, proof strategy, and dependencies.
+
+#### Local tests
+Commands executed and actual outcomes.
+
+#### Axiom audit
+Detected axioms and evidence.
+
+#### Semantic audit
+Confirmation that the formalization matches the investigated proposition.
+
+#### Dependency revisions
+Lean, Mathlib, and any external pins, with exact SHAs when applicable.
+
+#### Research status
+One of: Complete proof; Partial proof; Verified counterexample; Analytical result pending formalization; Infrastructure repair; Blocked (with exact blocker).
+
+### Remote CI verification and investigation
+
+Remote CI must run on pull requests and on commits published to `main`. Investigate failing checks from the actual Actions logs. Prefer repairing the existing Lean verification workflow and scripts over inventing parallel infrastructure. Do not merge until required checks pass, unless the failure is a documented infrastructure blocker being addressed by an `[INFRA]` issue/PR.
+
+### Final research status update
+
+Update wiki/frontier records with declaration names, commits, CI run URLs or statuses, axiom-audit outcomes, and remaining obligations. Distinguish formally verified Lean results from analytical progress. LeanWiki must remain independent of individual research repositories.
