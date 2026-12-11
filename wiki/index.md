@@ -71,6 +71,7 @@
 | [thm:fanlv-l1-oracle-obstruction](theorems/fanlv-l1-oracle-obstruction.md) | Fan–Lv L₁ strong-oracle rate obstruction | **proved** |
 | [thm:hmz-adaptive-irrep-pilot-zero](theorems/hmz-adaptive-irrep-pilot-zero.md) | HMZ adaptive weights under pilot zero | **proved** (deterministic) |
 | [thm:laplace-mixture-sample-npmle](theorems/laplace-mixture-sample-npmle.md) | Finite-net sample NPMLE consistency | **proved in Lean**; shifted pilots identified at a known coefficient |
+| [thm:gamma-exp-joint-em-oracle](theorems/gamma-exp-joint-em-oracle.md) | Gamma–Exp joint EM: monotonicity, selection consistency, active-block CLT | **proved in Lean** (Theorem A + CLT); B–D analytic |
 
 ## Techniques
 
