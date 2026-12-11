@@ -46,4 +46,4 @@ Here `ℓ` is an arbitrary log-likelihood, so the results hold for every GLM.
 
 ## Status
 
-Proved in Lean locally (`lake env lean`, pinned Lean `v4.37.0-rc1` and Mathlib `31ce06ea`). The local axiom audit passes for all 10 declarations. Remote CI is pending.
+Proved in Lean locally (`lake env lean`, pinned Lean `v4.37.0-rc1` and Mathlib `31ce06ea`). The local axiom audit passes for all 10 declarations. Remote CI ("Lean proof verification") passed on PR #11, run 48875874913.
