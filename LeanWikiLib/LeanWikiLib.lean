@@ -37,8 +37,8 @@ import LeanWikiLib.Shrinkage.LogPenalty
 import LeanWikiLib.Shrinkage.LogPenaltyEnvelope
 import LeanWikiLib.Shrinkage.EmWeight
 import LeanWikiLib.Shrinkage.GammaExpEM
-import LeanWikiLib.Shrinkage.GammaExpHyperNonexistence
 import LeanWikiLib.Shrinkage.NormalExpGamma
+import LeanWikiLib.Shrinkage.GammaExpHyperNonexistence
 import LeanWikiLib.Shrinkage.BaLasso
 import LeanWikiLib.Shrinkage.InversePrior
 import LeanWikiLib.Statistics.OraclePenaltyConditions
