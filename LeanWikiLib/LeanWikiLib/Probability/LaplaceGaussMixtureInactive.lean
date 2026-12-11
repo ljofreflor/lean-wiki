@@ -101,6 +101,46 @@ separation event and its swaps, one for each extracted zero, are disjoint, so
 the separation probability is `O(1/n)`. Two coordinates change, so the constant
 is `exp(2 λ_max |β|)`, not `exp((λ_max−λ_min)|x|)`. The oracle fast-cap penalty
 is not equivariant.
+
+A fixed finite set of labels breaks that symmetry without being given the
+active index. Outside the window, every index uses one function of the window
+values and the tested value. If the active index lies outside the window, the
+active coordinate and the extracted zeros outside the window share that
+keep-set. The window is a fixed finite factor. On the complement, the same
+compact density bound used for a same-value penalty sends the separation
+probability to `0`. The hypothesis that the active index misses the window is
+essential: on the singleton `{jStar}` the oracle fast-cap is a window-label
+penalty, and its separation probability does not tend to `0`.
+
+A window `0, …, N` whose length tends to infinity places the small fast-grid
+rate at the smallest index attaining the maximum absolute value in that
+window. The tie-break uses the label order, so the penalty is not
+index-equivariant, and the selected index is not confined to any fixed finite
+set of labels. Exclusion of one nonzero coefficient still requires that
+coefficient to be the selected index, or to exceed `fastLevel`. The first
+event forces every zero coordinate in a long initial segment to lie at most
+at `|x jStar|`, and that probability tends to `0`. The coordinate values are
+not conditioned on a slab.
+
+The same window can award the small rate to every index at most its lower
+median, so the small-rate set contains at least half the window. For `N ≥ 2`
+that is at least two indices, and the set leaves every fixed finite label set.
+Exclusion of one nonzero coefficient still forces that coefficient to lie at
+most at the median and strictly above `1/nScale`, or to exceed `fastLevel`.
+In the first case every extracted zero inside the window is at most
+`1/nScale` or strictly larger than the active coordinate. A thin shell above
+`1/nScale` is estimated by the uniform density ceiling, and above that shell
+the zeros must miss a fixed interval of positive centered mass. The separation
+probability tends to `0`. The coordinate values are not conditioned on a slab.
+
+The same window can instead award the small rate to every index strictly
+above that median. A window index at most the spike need not receive rate `1`.
+On a constant sample the upper set is empty. Exclusion of one nonzero
+coefficient still forces that coefficient strictly above `fastLevel`, or
+strictly above the median and strictly above `1/nScale`. In the second case
+every extracted zero inside the window lies at most at `1/nScale`, or strictly
+below the active coordinate. Both probabilities tend to `0`. The coordinate
+values are not conditioned on a slab.
 -/
 
 namespace LeanWikiLib.Probability.LaplaceGaussianConvolution
@@ -614,6 +654,76 @@ theorem tendsto_measureReal_zeroMax_lt_active (hv : v ≠ 0) (hs : s.Nonempty)
       {x | ∀ i ∈ Finset.range n, |x (ι i)| < |x jStar|} < ε := by
     calc
       (designLaw β v s w).real {x | ∀ i ∈ Finset.range n, |x (ι i)| < |x jStar|} ≤
+          (designLaw β v s w).real
+            ({x | (N : ℝ) < |x jStar|} ∪
+              {x | ∀ i ∈ Finset.range n, |x (ι i)| ≤ (N : ℝ)}) :=
+        measureReal_mono hsub (measure_ne_top _ _)
+      _ ≤ (designLaw β v s w).real {x | (N : ℝ) < |x jStar|} +
+          (designLaw β v s w).real {x | ∀ i ∈ Finset.range n, |x (ι i)| ≤ (N : ℝ)} :=
+        measureReal_union_le _ _
+      _ = (designLaw β v s w).real {x | (N : ℝ) < |x jStar|} +
+          (Q (Set.Icc (-(N : ℝ)) (N : ℝ))).toReal ^ n := by
+        rw [hslab]
+      _ < ε / 2 + ε / 2 := add_lt_add htailN hpow
+      _ = ε := add_halves ε
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg]
+  exact hbound
+
+/-- The first `n` zero coordinates all have absolute value at most that of one
+fixed nonzero coordinate with probability tending to `0`. The inequality is
+weak. The coordinate values are not conditioned on a slab. -/
+theorem tendsto_measureReal_zeroMax_le_active (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) :
+    Tendsto (fun n => (designLaw β v s w).real
+        {x | ∀ i ∈ Finset.range n, |x (ι i)| ≤ |x jStar|})
+      atTop (𝓝 0) := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  have htail := tendsto_measureReal_coord_abs_gt (v := v) hs hpos hw β jStar
+  refine Metric.tendsto_atTop.mpr ?_
+  intro ε hε
+  have hhalf : 0 < ε / 2 := half_pos hε
+  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp htail) (ε / 2) hhalf
+  let Q := laplaceGaussMixtureLaw v s w
+  haveI : IsProbabilityMeasure Q := isProbabilityMeasure_laplaceGaussMixtureLaw hs hpos hw
+  have hρlt : (Q (Set.Icc (-(N : ℝ)) (N : ℝ))).toReal < 1 := by
+    have hlt := laplaceGaussMixtureLaw_slab_lt_one hv hs hpos hw (N : ℝ)
+    exact (ENNReal.toReal_lt_toReal (measure_ne_top _ _) (by simp : (1 : ℝ≥0∞) ≠ ⊤)).mpr hlt
+  have hρ0 : 0 ≤ (Q (Set.Icc (-(N : ℝ)) (N : ℝ))).toReal := ENNReal.toReal_nonneg
+  obtain ⟨n0, hn0⟩ := (Metric.tendsto_atTop.mp
+    (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρlt)) (ε / 2) hhalf
+  refine ⟨n0, fun n hn => ?_⟩
+  have hsub : {x : ℕ → ℝ | ∀ i ∈ Finset.range n, |x (ι i)| ≤ |x jStar|} ⊆
+      {x : ℕ → ℝ | (N : ℝ) < |x jStar|} ∪
+        {x : ℕ → ℝ | ∀ i ∈ Finset.range n, |x (ι i)| ≤ (N : ℝ)} := by
+    intro x hx
+    by_cases hbig : (N : ℝ) < |x jStar|
+    · left
+      exact hbig
+    · right
+      intro i hi
+      exact (hx i hi).trans (not_lt.mp hbig)
+  have htailN : (designLaw β v s w).real {x | (N : ℝ) < |x jStar|} < ε / 2 := by
+    have hdist := hN N le_rfl
+    have hnonneg : 0 ≤ (designLaw β v s w).real {x | (N : ℝ) < |x jStar|} :=
+      measureReal_nonneg
+    rw [Real.dist_eq, sub_zero] at hdist
+    rwa [abs_of_nonneg hnonneg] at hdist
+  have hpow : (Q (Set.Icc (-(N : ℝ)) (N : ℝ))).toReal ^ n < ε / 2 := by
+    have hdist := hn0 n hn
+    have hnonneg : 0 ≤ (Q (Set.Icc (-(N : ℝ)) (N : ℝ))).toReal ^ n := pow_nonneg hρ0 _
+    rw [Real.dist_eq, sub_zero] at hdist
+    rwa [abs_of_nonneg hnonneg] at hdist
+  have hslab := measureReal_zeroCoords_in_slab_eq hv hs hpos hw hι hzero (N : ℝ) n
+  have hbound : (designLaw β v s w).real
+      {x | ∀ i ∈ Finset.range n, |x (ι i)| ≤ |x jStar|} < ε := by
+    calc
+      (designLaw β v s w).real {x | ∀ i ∈ Finset.range n, |x (ι i)| ≤ |x jStar|} ≤
           (designLaw β v s w).real
             ({x | (N : ℝ) < |x jStar|} ∪
               {x | ∀ i ∈ Finset.range n, |x (ι i)| ≤ (N : ℝ)}) :=
@@ -4009,6 +4119,2086 @@ theorem tendsto_measureReal_indexEqFastPenalty_sep (hv : v ≠ 0) (hs : s.Nonemp
     (fun n => indexEqFastPenalty nScale A n)
     (fun n => indexEqFastPenalty_indexEquivariant nScale A n)
     (fun n j => measurable_indexEqFastPenalty nScale A n j)
+
+/-- Outside a fixed finite set of labels, the penalty is one function of the
+window values and the tested value. Indices in the window share a second
+function of those same data. The rule is not given a distinguished index. -/
+def WindowLabelPenalty (W : Finset ℕ) (φ : (ℕ → ℝ) → ℕ → ℝ) : Prop :=
+  ∀ x x' j j', (∀ i ∈ W, x i = x' i) → x j = x' j' → (j ∈ W ↔ j' ∈ W) →
+    φ x j = φ x' j'
+
+theorem sameValue_windowLabel {φ : (ℕ → ℝ) → ℕ → ℝ} (h : SameValuePenalty φ)
+    (W : Finset ℕ) : WindowLabelPenalty W φ := by
+  intro x x' j j' _ hval _
+  exact h x x' j j' hval
+
+theorem windowLabel_empty_iff {φ : (ℕ → ℝ) → ℕ → ℝ} :
+    WindowLabelPenalty ∅ φ ↔ SameValuePenalty φ := by
+  constructor
+  · intro h x x' j k hval
+    exact h x x' j k (by simp) hval (by simp)
+  · intro h
+    exact sameValue_windowLabel h ∅
+
+/-- An index outside the window has the penalty of the active slot once that
+slot is overwritten by the tested value. The window coordinates are unchanged. -/
+lemma windowLabelPenalty_outside {W : Finset ℕ} {φ : (ℕ → ℝ) → ℕ → ℝ}
+    (hwin : WindowLabelPenalty W φ) {jStar j : ℕ} (hWstar : jStar ∉ W) (hj : j ∉ W)
+    (x : ℕ → ℝ) :
+    φ x j = φ (Function.update x jStar (x j)) jStar := by
+  apply hwin x (Function.update x jStar (x j)) j jStar
+  · intro i hi
+    have hne : i ≠ jStar := fun h => hWstar (h ▸ hi)
+    simp [Function.update_apply, hne]
+  · simp [Function.update_apply]
+  · simp [hj, hWstar]
+
+/-- Exclusion set at the active slot. It depends on the sample through the
+penalty. -/
+def windowExcl (φ : (ℕ → ℝ) → ℕ → ℝ) (nScale : ℝ) (jStar : ℕ) (x : ℕ → ℝ) : Set ℝ :=
+  {y | φ (Function.update x jStar y) jStar < nScale * |y|}
+
+lemma windowExcl_congr {W : Finset ℕ} {φ : (ℕ → ℝ) → ℕ → ℝ}
+    (hwin : WindowLabelPenalty W φ) {jStar : ℕ} (hWstar : jStar ∉ W)
+    {nScale : ℝ} {x x' : ℕ → ℝ} (h : ∀ i ∈ W, x i = x' i) :
+    windowExcl φ nScale jStar x = windowExcl φ nScale jStar x' := by
+  ext y
+  have hupd : ∀ i ∈ W,
+      Function.update x jStar y i = Function.update x' jStar y i := by
+    intro i hi
+    have hne : i ≠ jStar := fun h' => hWstar (h' ▸ hi)
+    simp [Function.update_apply, hne, h i hi]
+  have heq := hwin (Function.update x jStar y) (Function.update x' jStar y)
+    jStar jStar hupd (by simp [Function.update_apply]) (iff_of_false hWstar hWstar)
+  simp [windowExcl, heq]
+
+/-- On a measurable keep-set, the shifted mass times the centered complement to
+the power `m` is at most `convShiftRatio / m` plus the shifted tail outside
+`[-T, T]`. The keep-set is arbitrary. -/
+lemma shiftedExcl_compl_pow_le (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    (μ : ℝ) {K : Set ℝ} (hK : MeasurableSet K) {m : ℕ} (hm : 0 < m) (T : ℕ) :
+    (shiftedLaplaceGaussMixtureLaw μ v s w).real K *
+        (laplaceGaussMixtureLaw v s w).real Kᶜ ^ m ≤
+      convShiftRatio v s hs (T : ℝ) / (m : ℝ) +
+        (shiftedLaplaceGaussMixtureLaw μ v s w).real {y | (T : ℝ) < |y|} := by
+  set μStar := shiftedLaplaceGaussMixtureLaw μ v s w
+  set Q := laplaceGaussMixtureLaw v s w
+  haveI : IsProbabilityMeasure μStar :=
+    shiftedLaplaceGaussMixtureLaw_isProbability hs hpos hw μ
+  haveI : IsProbabilityMeasure Q :=
+    isProbabilityMeasure_laplaceGaussMixtureLaw hs hpos hw
+  set ratio : ℝ := convShiftRatio v s hs (T : ℝ)
+  have hratio0 : 0 ≤ ratio := by
+    unfold ratio convShiftRatio
+    exact div_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))
+      (mul_pos (convFloorConst_pos hv hs hpos) (Real.exp_pos _)).le
+  set α : ℝ := Q.real K
+  have hαle : α ≤ 1 := by
+    rw [show (1 : ℝ) = Q.real Set.univ by simp [measureReal_def, measure_univ]]
+    exact measureReal_mono (subset_univ _) (measure_ne_top _ _)
+  have hα0 : 0 ≤ α := measureReal_nonneg
+  have hcompl : Q.real Kᶜ = 1 - α := by
+    rw [measureReal_compl (μ := Q) hK]
+    simp [measureReal_def, measure_univ, α]
+  set A : Set ℝ := K ∩ Set.Icc (-(T : ℝ)) (T : ℝ)
+  set B : Set ℝ := K \ Set.Icc (-(T : ℝ)) (T : ℝ)
+  have hA : MeasurableSet A := hK.inter measurableSet_Icc
+  have hAsub : A ⊆ Set.Icc (-(T : ℝ)) (T : ℝ) := Set.inter_subset_right
+  have hμA : μStar A ≤ ENNReal.ofReal ratio * Q A :=
+    shiftedLaplaceGaussMixtureLaw_le_mul_centered_of_subset_Icc hv hs hpos hw
+      μ (T : ℝ) (Nat.cast_nonneg _) hA hAsub
+  have hμAreal : μStar.real A ≤ ratio * Q.real A := by
+    have hto := ENNReal.toReal_mono
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)) hμA
+    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hratio0] at hto
+    simpa [Measure.real] using hto
+  have hAα : Q.real A ≤ α :=
+    measureReal_mono Set.inter_subset_left (measure_ne_top _ _)
+  have hBmeasSet : MeasurableSet B := hK.diff measurableSet_Icc
+  have hdisjAB : Disjoint A B := by
+    rw [Set.disjoint_iff]
+    intro z hz
+    exact hz.2.2 hz.1.2
+  have hunion : A ∪ B = K := by
+    ext z
+    simp only [A, B, Set.mem_union, Set.mem_inter_iff, Set.mem_sdiff, Set.mem_Icc]
+    tauto
+  have hadd : μStar (A ∪ B) = μStar A + μStar B := measure_union hdisjAB hBmeasSet
+  have hsplit : μStar.real K = μStar.real A + μStar.real B := by
+    have hto : μStar.real K = (μStar A + μStar B).toReal := by
+      have h := hadd
+      rw [hunion] at h
+      simpa [Measure.real] using congrArg ENNReal.toReal h
+    rw [hto, ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
+    simp [Measure.real]
+  have hBsub : B ⊆ {y | (T : ℝ) < |y|} := by
+    intro y hy
+    change (T : ℝ) < |y|
+    have hnot : ¬(-(T : ℝ) ≤ y ∧ y ≤ (T : ℝ)) := by
+      simpa [Set.mem_Icc] using hy.2
+    rcases not_and_or.mp hnot with hlt | hgt
+    · have hyneg : y < 0 := by linarith [lt_of_not_ge hlt]
+      rw [abs_of_neg hyneg]
+      linarith [lt_of_not_ge hlt]
+    · exact lt_of_lt_of_le (lt_of_not_ge hgt) (le_abs_self y)
+  have hBtail : μStar.real B ≤ μStar.real {y | (T : ℝ) < |y|} :=
+    measureReal_mono hBsub (measure_ne_top _ _)
+  have hpow : α * (1 - α) ^ m ≤ 1 / (m : ℝ) := mul_compl_pow_le_inv m hm hα0 hαle
+  have hρ : 0 ≤ 1 - α := by linarith
+  have hρpow : (1 - α) ^ m ≤ 1 := by
+    have hone : (1 - α) ^ m ≤ (1 : ℝ) ^ m := pow_le_pow_left₀ hρ (by linarith) m
+    simpa using hone
+  have hbound : μStar.real K * (Q.real Kᶜ) ^ m ≤ ratio / (m : ℝ) + μStar.real B := by
+    rw [hcompl, hsplit]
+    calc
+      (μStar.real A + μStar.real B) * (1 - α) ^ m
+          = μStar.real A * (1 - α) ^ m + μStar.real B * (1 - α) ^ m := by ring
+      _ ≤ (ratio * α) * (1 - α) ^ m + μStar.real B * (1 - α) ^ m := by
+            refine add_le_add ?_ le_rfl
+            exact mul_le_mul_of_nonneg_right
+              (hμAreal.trans (mul_le_mul_of_nonneg_left hAα hratio0)) (pow_nonneg hρ m)
+      _ = ratio * (α * (1 - α) ^ m) + μStar.real B * (1 - α) ^ m := by ring
+      _ ≤ ratio * (1 / (m : ℝ)) + μStar.real B * 1 := by
+            refine add_le_add ?_ ?_
+            · exact mul_le_mul_of_nonneg_left hpow hratio0
+            · exact mul_le_mul_of_nonneg_left hρpow measureReal_nonneg
+      _ = ratio / (m : ℝ) + μStar.real B := by ring
+  linarith [hbound, hBtail]
+
+/-- The oracle fast-cap, read at the singleton `{jStar}`, is a window-label
+penalty. It does not read a coordinate. The separation probability of this
+penalty does not tend to `0`, so the active index must miss the window. -/
+theorem fastCapPenalty_windowLabel_singleton {nScale A : ℝ} (jStar n : ℕ) :
+    WindowLabelPenalty {jStar} (fun _x j => fastCapPenalty jStar nScale A n j) := by
+  intro x x' j j' _hW _hval hmem
+  by_cases hj : j = jStar
+  · have hj' : j' = jStar := by
+      have hjmem : j ∈ ({jStar} : Finset ℕ) := by simp [hj]
+      simpa using hmem.mp hjmem
+    simp [fastCapPenalty, hj, hj']
+  · have hj' : j' ≠ jStar := by
+      intro h
+      have hj'mem : j' ∈ ({jStar} : Finset ℕ) := by simp [h]
+      have hjmem := hmem.mpr hj'mem
+      simp [hj] at hjmem
+    simp [fastCapPenalty, hj, hj']
+
+/-- If the active index is outside the window, the oracle fast-cap assigns
+different penalties to two outside indices and is not a window-label penalty. -/
+theorem fastCapPenalty_not_windowLabel_of_not_mem {nScale A : ℝ}
+    (hn : 0 < nScale) (hA : 0 ≤ A) {W : Finset ℕ} {jStar : ℕ} (hjW : jStar ∉ W)
+    (n : ℕ) :
+    ¬ WindowLabelPenalty W (fun _x j => fastCapPenalty jStar nScale A n j) := by
+  intro h
+  let U := insert jStar W
+  have hU : U.Nonempty := ⟨jStar, Finset.mem_insert_self _ _⟩
+  let k := U.max' hU + 1
+  have hkU : k ∉ U := by
+    intro hk
+    have hle := Finset.le_max' U k hk
+    omega
+  have hkW : k ∉ W := fun hk => hkU (Finset.mem_insert_of_mem hk)
+  let x : ℕ → ℝ := fun _ => 0
+  have heq := h x x jStar k (fun i hi => rfl) rfl (iff_of_false hjW hkW)
+  have hleft : fastCapPenalty jStar nScale A n jStar = 1 := by simp [fastCapPenalty]
+  have hright : fastCapPenalty jStar nScale A n k = nScale * fastLevel A n + 1 := by
+    have hkne : k ≠ jStar := fun hk => hkU (by simp [hk, U])
+    simp [fastCapPenalty, hkne]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  linarith
+
+/-- The global-maximum penalty reads a coordinate outside every fixed finite
+window, so it is not a window-label penalty. -/
+theorem indexEqFastPenalty_not_windowLabel {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    (W : Finset ℕ) (n : ℕ) :
+    ¬ WindowLabelPenalty W (indexEqFastPenalty nScale A n) := by
+  intro h
+  let anchor : ℕ := if hW : W.Nonempty then W.max' hW else 0
+  let j := anchor + 1
+  let k := anchor + 2
+  have hjW : j ∉ W := by
+    intro hj
+    by_cases hW : W.Nonempty
+    · have hle := Finset.le_max' W j hj
+      simp [j, anchor, hW] at hle
+    · have hWe : W = ∅ := Finset.not_nonempty_iff_eq_empty.mp hW
+      simp [hWe] at hj
+  have hkW : k ∉ W := by
+    intro hk
+    by_cases hW : W.Nonempty
+    · have hle := Finset.le_max' W k hk
+      simp [k, anchor, hW] at hle
+    · have hWe : W = ∅ := Finset.not_nonempty_iff_eq_empty.mp hW
+      simp [hWe] at hk
+  let x : ℕ → ℝ := fun _ => 0
+  let x' : ℕ → ℝ := fun t => if t = k then 2 else 0
+  have hagree : ∀ i ∈ W, x i = x' i := by
+    intro i hi
+    have hik : i ≠ k := fun h' => hkW (h' ▸ hi)
+    simp [x, x', hik]
+  have hval : x j = x' j := by
+    have hjk : j ≠ k := by omega
+    simp [x, x', hjk]
+  have heq := h x x' j j hagree hval (iff_of_false hjW hjW)
+  have hleft : indexEqFastPenalty nScale A n x j = 1 := by
+    rw [indexEqFastPenalty, if_pos (fun t => by simp [x])]
+  have hnot : ¬ ∀ t, |x' t| ≤ |x' j| := by
+    intro hall
+    have hk := hall k
+    have hjk : j ≠ k := by omega
+    have hxk : x' k = 2 := by simp [x']
+    have hxj : x' j = 0 := by simp [x', hjk]
+    rw [hxk, hxj, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_zero] at hk
+    linarith
+  have hright : indexEqFastPenalty nScale A n x' j = nScale * fastLevel A n + 1 := by
+    rw [indexEqFastPenalty, if_neg hnot]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  linarith
+
+/-- Penalty `1` when an index outside `W` beats every absolute value on `W`,
+and the fast cap otherwise. Indices in `W` receive the fast cap. The rule
+reads the window and does not receive the active index. -/
+noncomputable def windowFastPenalty (W : Finset ℕ) (nScale A : ℝ) (n : ℕ)
+    (x : ℕ → ℝ) (j : ℕ) : ℝ :=
+  if j ∉ W ∧ ∀ i ∈ W, |x i| ≤ |x j| then 1 else nScale * fastLevel A n + 1
+
+lemma measurable_windowFastPenalty (W : Finset ℕ) (nScale A : ℝ) (n j : ℕ) :
+    Measurable fun x : ℕ → ℝ => windowFastPenalty W nScale A n x j := by
+  unfold windowFastPenalty
+  have hset : MeasurableSet {x : ℕ → ℝ | j ∉ W ∧ ∀ i ∈ W, |x i| ≤ |x j|} := by
+    by_cases hj : j ∈ W
+    · have hempty : {x : ℕ → ℝ | j ∉ W ∧ ∀ i ∈ W, |x i| ≤ |x j|} = ∅ := by
+        ext x
+        simp [hj]
+      rw [hempty]
+      exact MeasurableSet.empty
+    · have heq : {x : ℕ → ℝ | j ∉ W ∧ ∀ i ∈ W, |x i| ≤ |x j|} =
+          ⋂ i ∈ W, {x : ℕ → ℝ | |x i| ≤ |x j|} := by
+        ext x
+        simp [hj]
+      rw [heq]
+      exact MeasurableSet.biInter W.countable_toSet fun i _ =>
+        measurableSet_le (measurable_pi_apply i).norm (measurable_pi_apply j).norm
+  exact Measurable.ite hset measurable_const measurable_const
+
+theorem windowFastPenalty_windowLabel (W : Finset ℕ) (nScale A : ℝ) (n : ℕ) :
+    WindowLabelPenalty W (windowFastPenalty W nScale A n) := by
+  intro x x' j j' hW hval hmem
+  by_cases hj : j ∈ W
+  · have hj' : j' ∈ W := hmem.mp hj
+    simp [windowFastPenalty, hj, hj']
+  · have hj' : j' ∉ W := fun h => hj (hmem.mpr h)
+    have hiff : (∀ i ∈ W, |x i| ≤ |x j|) ↔ ∀ i ∈ W, |x' i| ≤ |x' j'| := by
+      constructor
+      · intro hall i hi
+        simpa [hW i hi, hval] using hall i hi
+      · intro hall i hi
+        simpa [hW i hi, hval] using hall i hi
+    simp [windowFastPenalty, hj, hj', hiff]
+
+theorem windowFastPenalty_not_sameValue {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    {W : Finset ℕ} (hW : W.Nonempty) (n : ℕ) :
+    ¬ SameValuePenalty (windowFastPenalty W nScale A n) := by
+  intro h
+  let i0 := W.max' hW
+  let j := i0 + 1
+  have hjW : j ∉ W := by
+    intro hj
+    have hle := Finset.le_max' W j hj
+    simp [j, i0] at hle
+  let x : ℕ → ℝ := fun _ => 0
+  let x' : ℕ → ℝ := fun t => if t = i0 then 2 else 0
+  have hval : x j = x' j := by
+    have hne : j ≠ i0 := by omega
+    simp [x, x', hne]
+  have heq := h x x' j j hval
+  have hbeat : ∀ i ∈ W, |x i| ≤ |x j| := by
+    intro i hi
+    simp [x]
+  have hleft : windowFastPenalty W nScale A n x j = 1 := by
+    rw [windowFastPenalty, if_pos ⟨hjW, hbeat⟩]
+  have hnot : ¬ ∀ i ∈ W, |x' i| ≤ |x' j| := by
+    intro hall
+    have hi0 := hall i0 (Finset.max'_mem W hW)
+    have hne : j ≠ i0 := by omega
+    have hxi : x' i0 = 2 := by simp [x']
+    have hxj : x' j = 0 := by simp [x', hne]
+    rw [hxi, hxj, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_zero] at hi0
+    linarith
+  have hright : windowFastPenalty W nScale A n x' j = nScale * fastLevel A n + 1 := by
+    rw [windowFastPenalty, if_neg (fun h => hnot h.2)]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  linarith
+
+theorem windowFastPenalty_not_indexEquivariant {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    {W : Finset ℕ} (hW : W.Nonempty) (n : ℕ) :
+    ¬ IndexEquivariant (windowFastPenalty W nScale A n) := by
+  intro h
+  let i0 := W.max' hW
+  let j0 := i0 + 1
+  have hj0 : j0 ∉ W := by
+    intro hj
+    have hle := Finset.le_max' W j0 hj
+    simp [j0, i0] at hle
+  let x : ℕ → ℝ := fun t => if t = i0 then 2 else 0
+  let σ := Equiv.swap i0 j0
+  have heq := h σ x j0
+  have hnot : ¬ (j0 ∉ W ∧ ∀ i ∈ W, |x i| ≤ |x j0|) := by
+    intro hall
+    have hi0 := hall.2 i0 (Finset.max'_mem W hW)
+    have hne : j0 ≠ i0 := by omega
+    have hxi : x i0 = 2 := by simp [x]
+    have hxj : x j0 = 0 := by simp [x, hne]
+    rw [hxi, hxj, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_zero] at hi0
+    linarith
+  have hmem : i0 ∈ W := Finset.max'_mem W hW
+  have hleft : windowFastPenalty W nScale A n x i0 = nScale * fastLevel A n + 1 := by
+    rw [windowFastPenalty, if_neg (fun h => h.1 hmem)]
+  have hy : ∀ i ∈ W, |(x ∘ σ) i| ≤ |(x ∘ σ) j0| := by
+    intro i hi
+    have hne : i ≠ j0 := fun h' => hj0 (h' ▸ hi)
+    by_cases hi0 : i = i0
+    · simp [hi0, σ, x, j0]
+    · have hσ : σ i = i := Equiv.swap_apply_of_ne_of_ne hi0 hne
+      simp [hσ, x, hi0, σ, j0]
+  have hright : windowFastPenalty W nScale A n (fun i => x (σ i)) j0 = 1 := by
+    have hout : j0 ∉ W := hj0
+    have hbeat : ∀ i ∈ W, |(fun i => x (σ i)) i| ≤ |(fun i => x (σ i)) j0| := by
+      intro i hi
+      simpa using hy i hi
+    rw [windowFastPenalty, if_pos ⟨hout, hbeat⟩]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  have hσj : σ j0 = i0 := Equiv.swap_apply_right i0 j0
+  rw [heq, hσj, hleft] at hright
+  linarith [hright, hlt]
+
+/-- A spike inside the window forces every outside index onto the fast cap,
+which exceeds every logarithmic cap. -/
+theorem windowFastPenalty_escapes_logCap {nScale A lamMax : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    (hlam : 0 < lamMax) {W : Finset ℕ} (hW : W.Nonempty) (M : ℕ → ℝ)
+    (hM : ∀ᶠ n in atTop, 0 ≤ M n ∧ M n + 2 ≤
+      Real.log ((n : ℝ) + 1) / (2 * lamMax)) :
+    ¬ ∀ n (x : ℕ → ℝ) (j : ℕ), windowFastPenalty W nScale A n x j ≤ nScale * M n := by
+  intro hall
+  rcases eventually_atTop.mp hM with ⟨N0, hN0⟩
+  let n : ℕ := max N0 (Nat.ceil (1 / (2 * lamMax)))
+  have hn0 : N0 ≤ n := le_max_left _ _
+  have hceil : 1 / (2 * lamMax) ≤ (n : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right N0 (Nat.ceil _)))
+  have hMn := hN0 n hn0
+  have hlog : Real.log ((n : ℝ) + 1) ≤ (n : ℝ) + 1 := by
+    have hpos : 0 < (n : ℝ) + 1 := by positivity
+    linarith [Real.log_le_sub_one_of_pos hpos]
+  have hden : 0 < 2 * lamMax := mul_pos two_pos hlam
+  have hdiv : Real.log ((n : ℝ) + 1) / (2 * lamMax) ≤ ((n : ℝ) + 1) / (2 * lamMax) :=
+    div_le_div_of_nonneg_right hlog hden.le
+  have hlt : ((n : ℝ) + 1) / (2 * lamMax) < ((n : ℝ) + 1) ^ 2 := by
+    rw [div_lt_iff₀ hden]
+    have hmul : 1 ≤ (n : ℝ) * (2 * lamMax) := (div_le_iff₀ hden).mp hceil
+    nlinarith
+  have hlevel : Real.log ((n : ℝ) + 1) / (2 * lamMax) < fastLevel A n := by
+    unfold fastLevel
+    have hA1 : (1 : ℝ) ≤ A + 1 := by linarith
+    have hsq : 0 ≤ ((n : ℝ) + 1) ^ 2 := sq_nonneg _
+    have hgrow : ((n : ℝ) + 1) ^ 2 ≤ ((n : ℝ) + 1) ^ 2 * (A + 1) := by
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hA1 hsq
+    exact (hdiv.trans_lt hlt).trans_le hgrow
+  let i0 := W.max' hW
+  let j := i0 + 1
+  have hjW : j ∉ W := by
+    intro hj
+    have hle := Finset.le_max' W j hj
+    simp [j, i0] at hle
+  let x : ℕ → ℝ := fun t => if t = i0 then 2 else 0
+  have hnot : ¬ ∀ i ∈ W, |x i| ≤ |x j| := by
+    intro hallAbs
+    have hi0 := hallAbs i0 (Finset.max'_mem W hW)
+    have hne : j ≠ i0 := by omega
+    have hxi : x i0 = 2 := by simp [x]
+    have hxj : x j = 0 := by simp [x, hne]
+    rw [hxi, hxj, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_zero] at hi0
+    linarith
+  have hpen : windowFastPenalty W nScale A n x j = nScale * fastLevel A n + 1 := by
+    rw [windowFastPenalty, if_neg (fun h => hnot h.2)]
+  have hgap : nScale * M n < windowFastPenalty W nScale A n x j := by
+    have hMle : M n ≤ Real.log ((n : ℝ) + 1) / (2 * lamMax) - 2 := by linarith
+    have hstrict : Real.log ((n : ℝ) + 1) / (2 * lamMax) - 2 < fastLevel A n := by linarith
+    have hmul := mul_lt_mul_of_pos_left hstrict hn
+    have hMmul := mul_le_mul_of_nonneg_left hMle hn.le
+    rw [hpen]
+    linarith [hmul, hMmul]
+  exact lt_irrefl _ ((hall n x j).trans_lt hgap)
+
+set_option backward.isDefEq.respectTransparency false in
+lemma piFinsetUnion_meas_apply {s t : Finset ℕ} (h : Disjoint s t)
+    (p : (Π i : s, ℝ) × (Π i : t, ℝ)) :
+    MeasurableEquiv.piFinsetUnion (fun _ : ℕ => ℝ) h p =
+      Equiv.piFinsetUnion (fun _ : ℕ => ℝ) h p :=
+  rfl
+
+/-- Separation for one window-label penalty, at one `n` large enough that at
+least one extracted zero lies outside the window. The probability is at most
+the same-value bound with denominator `n - |W|`. -/
+lemma designReal_windowLabel_sep_le (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) {nScale : ℝ} (_hnScale : 0 < nScale)
+    {W : Finset ℕ} (hWstar : jStar ∉ W) (n : ℕ) (hnW : W.card < n) (T : ℕ)
+    (φ : (ℕ → ℝ) → ℕ → ℝ) (hwin : WindowLabelPenalty W φ)
+    (hmeas : ∀ j, Measurable fun x => φ x j) :
+    (designLaw β v s w).real
+        {x | (∀ i ∈ Finset.range n, nScale * |x (ι i)| ≤ φ x (ι i)) ∧
+          φ x jStar < nScale * |x jStar|} ≤
+      convShiftRatio v s hs (T : ℝ) / ((n - W.card : ℕ) : ℝ) +
+        (designLaw β v s w).real {x | (T : ℝ) < |x jStar|} := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : ∀ j, SigmaFinite (coeffLaw β v s w j) := fun j => inferInstance
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  let out : Finset ℕ := (Finset.range n).filter (fun i => ι i ∉ W)
+  let inn : Finset ℕ := (Finset.range n).filter (fun i => ι i ∈ W)
+  let J : Finset ℕ := out.image ι
+  let u : Finset ℕ := insert jStar J
+  let coords : Finset ℕ := W ∪ u
+  have hdisjInn : Disjoint inn out := by
+    refine Finset.disjoint_left.mpr ?_
+    intro i hi ho
+    exact (Finset.mem_filter.mp ho).2 (Finset.mem_filter.mp hi).2
+  have hunionInn : inn ∪ out = Finset.range n := by
+    simpa [inn, out] using
+      Finset.filter_union_filter_not_eq (fun i => ι i ∈ W) (Finset.range n)
+  have hcardSum : inn.card + out.card = n := by
+    rw [← Finset.card_union_of_disjoint hdisjInn, hunionInn, Finset.card_range]
+  have hinn : inn.card ≤ W.card :=
+    Finset.card_le_card_of_injOn (s := inn) (t := W) ι
+      (fun i hi => (Finset.mem_filter.mp hi).2)
+      (fun a ha b hb hab => hι hab)
+  have hJcard : J.card = out.card := Finset.card_image_of_injective out hι
+  have hmge : n - W.card ≤ J.card := by
+    have hout : out.card = n - inn.card := by omega
+    have hsub : n - W.card ≤ n - inn.card := Nat.sub_le_sub_left hinn n
+    simpa [hJcard, hout] using hsub
+  have hmpos : 0 < J.card := by
+    have hden : 0 < n - W.card := Nat.sub_pos_of_lt hnW
+    exact lt_of_lt_of_le hden hmge
+  have hstarJ : jStar ∉ J := by
+    intro hjmem
+    obtain ⟨i, _, hieq⟩ := Finset.mem_image.mp hjmem
+    exact zeroExtract_ne_active hzero hj hieq
+  have hJW : Disjoint J W := by
+    refine Finset.disjoint_left.mpr ?_
+    intro j hjmem hiW
+    obtain ⟨i, hi, hieq⟩ := Finset.mem_image.mp hjmem
+    exact (Finset.mem_filter.mp hi).2 (hieq ▸ hiW)
+  have hdisj : Disjoint W u := by
+    refine Finset.disjoint_left.mpr ?_
+    intro i hiW hiu
+    rcases Finset.mem_insert.mp hiu with rfl | hiJ
+    · exact hWstar hiW
+    · exact Finset.disjoint_left.mp hJW hiJ hiW
+  have htailEq : (designLaw β v s w).real {x | (T : ℝ) < |x jStar|} =
+      (shiftedLaplaceGaussMixtureLaw (β jStar) v s w).real {y | (T : ℝ) < |y|} := by
+    have hBmeas : MeasurableSet {y | (T : ℝ) < |y|} :=
+      measurableSet_lt measurable_const continuous_abs.measurable
+    have hpre : {x : ℕ → ℝ | (T : ℝ) < |x jStar|} =
+        (fun x : ℕ → ℝ => x jStar) ⁻¹' {y | (T : ℝ) < |y|} := by
+      ext x
+      simp
+    rw [hpre, Measure.real, ← Measure.map_apply (measurable_pi_apply jStar) hBmeas, designLaw,
+      Measure.infinitePi_map_eval (μ := coeffLaw β v s w) jStar]
+    rfl
+  set ratio : ℝ := convShiftRatio v s hs (T : ℝ)
+  have hratio0 : 0 ≤ ratio := by
+    unfold ratio convShiftRatio
+    exact div_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))
+      (mul_pos (convFloorConst_pos hv hs hpos) (Real.exp_pos _)).le
+  set C : ℝ := ratio / ((n - W.card : ℕ) : ℝ) +
+    (designLaw β v s w).real {x | (T : ℝ) < |x jStar|}
+  let sep : Set (ℕ → ℝ) :=
+    {x | (∀ i ∈ Finset.range n, nScale * |x (ι i)| ≤ φ x (ι i)) ∧
+      φ x jStar < nScale * |x jStar|}
+  let E : Set (ℕ → ℝ) :=
+    {x | x jStar ∈ windowExcl φ nScale jStar x ∧
+      ∀ j ∈ J, x j ∉ windowExcl φ nScale jStar x}
+  have hsub : sep ⊆ E := by
+    intro x hx
+    refine ⟨?_, ?_⟩
+    · have hupd : Function.update x jStar (x jStar) = x := by
+        ext k
+        by_cases hk : k = jStar
+        · simp [hk]
+        · simp [Function.update_apply, hk]
+      simpa [windowExcl, hupd] using hx.2
+    · intro j hjJ
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hjJ
+      have hiout := Finset.mem_filter.mp hi
+      have heq := windowLabelPenalty_outside hwin hWstar hiout.2 x
+      intro hbad
+      have hlt : φ x (ι i) < nScale * |x (ι i)| := by
+        simpa [windowExcl, heq] using hbad
+      exact not_le_of_gt hlt (hx.1 i hiout.1)
+  let windowOf : (Π i : W, ℝ) → ℕ → ℝ :=
+    fun ξ i => if h : i ∈ W then ξ ⟨i, h⟩ else 0
+  let Kset : (Π i : W, ℝ) → Set ℝ :=
+    fun ξ => windowExcl φ nScale jStar (windowOf ξ)
+  have hKmeas : ∀ ξ, MeasurableSet (Kset ξ) := by
+    intro ξ
+    unfold Kset windowExcl
+    exact measurableSet_lt
+      ((hmeas jStar).comp (measurable_update (windowOf ξ)))
+      ((measurable_const.mul continuous_abs.measurable).comp measurable_id)
+  let windowPart : (Π i : coords, ℝ) → Π i : W, ℝ :=
+    fun y i => y ⟨i.1, Finset.mem_union_left u i.2⟩
+  let S : Set (Π i : coords, ℝ) :=
+    {y | y ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩ ∈
+        Kset (windowPart y) ∧
+      ∀ j (hj : j ∈ J), y ⟨j, Finset.mem_union_right W (Finset.mem_insert_of_mem hj)⟩ ∉
+        Kset (windowPart y)}
+  let iStar : coords := ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩
+  have hembedMeas : Measurable (fun y : Π i : coords, ℝ =>
+      Function.update (windowOf (windowPart y)) jStar (y iStar)) := by
+    refine Measurable.of_eval fun k => ?_
+    by_cases hk : k = jStar
+    · have hred : ∀ y, Function.update (windowOf (windowPart y)) jStar (y iStar) k =
+          y iStar := by
+        intro y
+        simp [Function.update_apply, hk]
+      simp_rw [hred]
+      exact measurable_pi_apply iStar
+    · have hupd : ∀ y : Π i : coords, ℝ,
+          Function.update (windowOf (windowPart y)) jStar (y iStar) k =
+          windowOf (windowPart y) k := by
+        intro y
+        simp [Function.update_apply, hk]
+      simp_rw [hupd]
+      by_cases hkW : k ∈ W
+      · simp only [windowOf, hkW, dite_true]
+        exact measurable_pi_apply (⟨k, Finset.mem_union_left u hkW⟩ : coords)
+      · simp [windowOf, hkW]
+  have hpredMeas : MeasurableSet
+      {y : Π i : coords, ℝ |
+        y ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩ ∈
+          Kset (windowPart y)} := by
+    have hfun : Measurable fun y : Π i : coords, ℝ =>
+        φ (Function.update (windowOf (windowPart y)) jStar
+          (y ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩)) jStar :=
+      (hmeas jStar).comp hembedMeas
+    have habs : Measurable fun y : Π i : coords, ℝ =>
+        nScale * |y ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩| :=
+      (measurable_const.mul continuous_abs.measurable).comp
+        (measurable_pi_apply _)
+    simpa [Kset, windowExcl, Set.mem_setOf] using measurableSet_lt hfun habs
+  have hS : MeasurableSet S := by
+    have hrest : MeasurableSet {y : Π i : coords, ℝ |
+        ∀ j (hj : j ∈ J), y ⟨j, Finset.mem_union_right W (Finset.mem_insert_of_mem hj)⟩ ∉
+          Kset (windowPart y)} := by
+      have heq : {y : Π i : coords, ℝ |
+          ∀ j (hj : j ∈ J), y ⟨j, Finset.mem_union_right W (Finset.mem_insert_of_mem hj)⟩ ∉
+            Kset (windowPart y)} =
+          ⋂ j : J, {y |
+            y ⟨j.1, Finset.mem_union_right W (Finset.mem_insert_of_mem j.2)⟩ ∉
+              Kset (windowPart y)} := by
+        ext y
+        simp
+      rw [heq]
+      refine MeasurableSet.iInter fun j => ?_
+      let ij : coords := ⟨j.1, Finset.mem_union_right W (Finset.mem_insert_of_mem j.2)⟩
+      have hfun : Measurable fun y : Π i : coords, ℝ =>
+          φ (Function.update (windowOf (windowPart y)) jStar (y ij)) jStar := by
+        have hmap : Measurable fun y : Π i : coords, ℝ =>
+            Function.update (windowOf (windowPart y)) jStar (y ij) := by
+          refine Measurable.of_eval fun k => ?_
+          by_cases hk : k = jStar
+          · have hred : ∀ y, Function.update (windowOf (windowPart y)) jStar (y ij) k =
+                y ij := by
+              intro y
+              simp [Function.update_apply, hk]
+            simp_rw [hred]
+            exact measurable_pi_apply ij
+          · have hupd : ∀ y,
+                Function.update (windowOf (windowPart y)) jStar (y ij) k =
+                windowOf (windowPart y) k := by
+              intro y
+              rw [Function.update_apply, if_neg hk]
+            simp_rw [hupd]
+            by_cases hkW : k ∈ W
+            · simp only [windowOf, hkW, dite_true]
+              exact measurable_pi_apply (⟨k, Finset.mem_union_left u hkW⟩ : coords)
+            · simp [windowOf, hkW]
+        exact (hmeas jStar).comp hmap
+      have habs : Measurable fun y : Π i : coords, ℝ =>
+          nScale * |y ij| :=
+        (measurable_const.mul continuous_abs.measurable).comp (measurable_pi_apply ij)
+      exact (measurableSet_lt hfun habs).compl
+    have hsplit : S =
+        {y | y ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩ ∈
+            Kset (windowPart y)} ∩
+        {y | ∀ j (hj : j ∈ J), y ⟨j, Finset.mem_union_right W (Finset.mem_insert_of_mem hj)⟩ ∉
+            Kset (windowPart y)} := by
+      ext y
+      simp [S]
+    rw [hsplit]
+    exact hpredMeas.inter hrest
+  have hEqE : E = MeasureTheory.cylinder coords S := by
+    ext x
+    simp only [MeasureTheory.cylinder, Set.mem_preimage, E, S, Set.mem_setOf_eq]
+    have hpart : ∀ i : W, windowPart (coords.restrict x) i = x i.1 := by
+      intro i
+      simp [windowPart, Finset.restrict]
+    have hagree : ∀ i ∈ W, windowOf (windowPart (coords.restrict x)) i = x i := by
+      intro i hi
+      simp [windowOf, hi, hpart ⟨i, hi⟩]
+    have hK : Kset (windowPart (coords.restrict x)) = windowExcl φ nScale jStar x := by
+      simpa [Kset] using
+        windowExcl_congr hwin hWstar (nScale := nScale) hagree
+    constructor
+    · intro hx
+      refine ⟨?_, ?_⟩
+      · simpa [Finset.restrict, hK] using hx.1
+      · intro j hjJ
+        simpa [Finset.restrict, hK] using hx.2 j hjJ
+    · intro hx
+      refine ⟨?_, ?_⟩
+      · simpa [Finset.restrict, hK] using hx.1
+      · intro j hjJ
+        simpa [Finset.restrict, hK] using hx.2 j hjJ
+  have hcylinder :=
+    Measure.infinitePi_cylinder (μ := coeffLaw β v s w) (s := coords) hS
+  have hmeasure : (designLaw β v s w) E =
+      Measure.pi (fun i : coords => coeffLaw β v s w i) S := by
+    rw [designLaw, hEqE, hcylinder]
+  let e := MeasurableEquiv.piFinsetUnion (fun _ : ℕ => ℝ) hdisj
+  haveI : SFinite (Measure.pi (fun i : u => coeffLaw β v s w i)) := inferInstance
+  have hpres := measurePreserving_piFinsetUnion hdisj (coeffLaw β v s w)
+  have hpreS : MeasurableSet (e ⁻¹' S) := hS.preimage e.measurable
+  have hpush : Measure.pi (fun i : coords => coeffLaw β v s w i) S =
+      ((Measure.pi (fun i : W => coeffLaw β v s w i)).prod
+        (Measure.pi (fun i : u => coeffLaw β v s w i))) (e ⁻¹' S) := by
+    have hmap := hpres.map_eq
+    rw [← hmap, Measure.map_apply e.measurable hS]
+  have hprod := Measure.prod_apply (μ := Measure.pi (fun i : W => coeffLaw β v s w i))
+    (ν := Measure.pi (fun i : u => coeffLaw β v s w i)) hpreS
+  let μu : (i : u) → Measure ℝ := fun i => coeffLaw β v s w i
+  let t : (Π i : W, ℝ) → (i : u) → Set ℝ := fun ξ i =>
+    if i.1 = jStar then Kset ξ else (Kset ξ)ᶜ
+  have htmeas : ∀ ξ i, MeasurableSet (t ξ i) := by
+    intro ξ i
+    by_cases hi : i.1 = jStar
+    · simp [t, hi, hKmeas ξ]
+    · simp [t, hi, (hKmeas ξ).compl]
+  have hsec : ∀ ξ, Prod.mk ξ ⁻¹' (e ⁻¹' S) = Set.pi Set.univ (t ξ) := by
+    intro ξ
+    ext z
+    have hpart : windowPart (e (ξ, z)) = ξ := by
+      funext i
+      have hiW : (i : ℕ) ∈ W := i.2
+      have hiC : (i : ℕ) ∈ coords := Finset.mem_union_left u hiW
+      have hleft := Equiv.piFinsetUnion_left (fun _ : ℕ => ℝ) hdisj hiW hiC (f := ξ) (g := z)
+      rw [piFinsetUnion_meas_apply hdisj (ξ, z)]
+      simpa [windowPart, hiC] using hleft
+    have hKξ : Kset (windowPart (e (ξ, z))) = Kset ξ := by rw [hpart]
+    constructor
+    · intro hz
+      rw [Set.mem_preimage] at hz
+      rw [Set.mem_pi]
+      intro i _hi
+      have hy : e (ξ, z) ∈ S := hz
+      by_cases hi : i.1 = jStar
+      · have hiStar : i = ⟨jStar, Finset.mem_insert_self jStar J⟩ := by
+          ext
+          exact hi
+        have hcoord := Equiv.piFinsetUnion_right (fun _ : ℕ => ℝ) hdisj
+          (show jStar ∈ u from Finset.mem_insert_self _ _)
+          (show jStar ∈ coords from
+            Finset.mem_union_right W (Finset.mem_insert_self jStar J)) (f := ξ) (g := z)
+        have hval : e (ξ, z) ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩ =
+            z ⟨jStar, Finset.mem_insert_self jStar J⟩ := by
+          rw [piFinsetUnion_meas_apply hdisj (ξ, z)]
+          exact hcoord
+        have hmem := hy.1
+        simp only [t, hi]
+        rw [hiStar]
+        simpa [hKξ, hval] using hmem
+      · have hiJ : i.1 ∈ J := by
+          have hiu := i.2
+          simp only [u, Finset.mem_insert] at hiu
+          rcases hiu with h | h
+          · exact (hi h).elim
+          · exact h
+        have hcoord := Equiv.piFinsetUnion_right (fun _ : ℕ => ℝ) hdisj
+          (show i.1 ∈ u from Finset.mem_insert_of_mem hiJ)
+          (show i.1 ∈ coords from Finset.mem_union_right W (Finset.mem_insert_of_mem hiJ))
+          (f := ξ) (g := z)
+        have hval : e (ξ, z) ⟨i.1, Finset.mem_union_right W (Finset.mem_insert_of_mem hiJ)⟩ =
+            z ⟨i.1, Finset.mem_insert_of_mem hiJ⟩ := by
+          rw [piFinsetUnion_meas_apply hdisj (ξ, z)]
+          exact hcoord
+        have hnot := hy.2 i.1 hiJ
+        simp only [t, hi]
+        have hiEq : (⟨i.1, Finset.mem_insert_of_mem hiJ⟩ : u) = i := by
+          ext
+          rfl
+        simpa [hKξ, hval, hiEq] using hnot
+    · intro hz
+      rw [Set.mem_univ_pi] at hz
+      refine ⟨?_, ?_⟩
+      · have hmem := hz ⟨jStar, Finset.mem_insert_self jStar J⟩
+        have hcoord := Equiv.piFinsetUnion_right (fun _ : ℕ => ℝ) hdisj
+          (Finset.mem_insert_self jStar J)
+          (Finset.mem_union_right W (Finset.mem_insert_self jStar J)) (f := ξ) (g := z)
+        have hval : z ⟨jStar, Finset.mem_insert_self jStar J⟩ =
+            e (ξ, z) ⟨jStar, Finset.mem_union_right W (Finset.mem_insert_self jStar J)⟩ := by
+          symm
+          rw [piFinsetUnion_meas_apply hdisj (ξ, z)]
+          exact hcoord
+        simpa [hKξ, hval, t] using hmem
+      · intro j hjJ
+        have hmem := hz ⟨j, Finset.mem_insert_of_mem hjJ⟩
+        have hne : j ≠ jStar := fun h => hstarJ (h ▸ hjJ)
+        have hcoord := Equiv.piFinsetUnion_right (fun _ : ℕ => ℝ) hdisj
+          (Finset.mem_insert_of_mem hjJ)
+          (Finset.mem_union_right W (Finset.mem_insert_of_mem hjJ)) (f := ξ) (g := z)
+        have hval : z ⟨j, Finset.mem_insert_of_mem hjJ⟩ =
+            e (ξ, z) ⟨j, Finset.mem_union_right W (Finset.mem_insert_of_mem hjJ)⟩ := by
+          symm
+          rw [piFinsetUnion_meas_apply hdisj (ξ, z)]
+          exact hcoord
+        simpa [hKξ, hval, t, hne] using hmem
+  have hslice_le : ∀ ξ, (Measure.pi μu) (Set.pi Set.univ (t ξ)) ≤ ENNReal.ofReal C := by
+    intro ξ
+    have hpi := Measure.pi_pi (μ := μu) (t ξ)
+    rw [hpi]
+    set a : u := ⟨jStar, Finset.mem_insert_self jStar J⟩
+    have hsplit := Finset.mul_prod_erase (f := fun i : u => μu i (t ξ i))
+      (s := Finset.univ) (a := a) (Finset.mem_univ a)
+    rw [← hsplit]
+    have ha : μu a (t ξ a) = shiftedLaplaceGaussMixtureLaw (β jStar) v s w (Kset ξ) := by
+      simp [μu, t, a, coeffLaw]
+    have hrest : ∀ i ∈ Finset.univ.erase a, μu i (t ξ i) =
+        laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ := by
+      intro i hi
+      have hne : i.1 ≠ jStar := by
+        intro h
+        have hiEq : i = a := by
+          ext
+          exact h
+        have hne_a : i ≠ a := (Finset.mem_erase.mp hi).1
+        exact hne_a hiEq
+      have hiJ : i.1 ∈ J := by
+        have hiu := i.2
+        simp only [u, Finset.mem_insert] at hiu
+        rcases hiu with h | h
+        · exact (hne h).elim
+        · exact h
+      obtain ⟨k, hk, hkι⟩ := Finset.mem_image.mp hiJ
+      have hβ : β i.1 = 0 := by
+        rw [← hkι]
+        exact hzero k
+      simp [μu, t, hne, coeffLaw_eq_centered_of_zero hv hs hpos hw hβ]
+    have hprodRest : ∏ i ∈ Finset.univ.erase a, μu i (t ξ i) =
+        (laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ) ^ J.card := by
+      have hcard : (Finset.univ.erase a).card = J.card := by
+        rw [Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ, Fintype.card_coe,
+          Finset.card_insert_of_notMem hstarJ]
+        exact Nat.add_sub_cancel J.card 1
+      rw [Finset.prod_congr rfl hrest, Finset.prod_const, hcard]
+    rw [ha, hprodRest]
+    set p : ℝ≥0∞ := shiftedLaplaceGaussMixtureLaw (β jStar) v s w (Kset ξ) *
+      (laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ) ^ J.card
+    have hp_top : p ≠ ⊤ := by
+      haveI : IsProbabilityMeasure (shiftedLaplaceGaussMixtureLaw (β jStar) v s w) :=
+        shiftedLaplaceGaussMixtureLaw_isProbability hs hpos hw (β jStar)
+      haveI : IsProbabilityMeasure (laplaceGaussMixtureLaw v s w) :=
+        isProbabilityMeasure_laplaceGaussMixtureLaw hs hpos hw
+      refine ne_top_of_le_ne_top (by simp : (1 : ℝ≥0∞) ≠ ⊤) ?_
+      have h1 : shiftedLaplaceGaussMixtureLaw (β jStar) v s w (Kset ξ) ≤ 1 := by
+        calc
+          shiftedLaplaceGaussMixtureLaw (β jStar) v s w (Kset ξ)
+              ≤ shiftedLaplaceGaussMixtureLaw (β jStar) v s w Set.univ :=
+                measure_mono (subset_univ _)
+          _ = 1 := measure_univ
+      have h2 : laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ ≤ 1 := by
+        calc
+          laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ
+              ≤ laplaceGaussMixtureLaw v s w Set.univ :=
+                measure_mono (subset_univ _)
+          _ = 1 := measure_univ
+      have hpow : (laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ) ^ J.card ≤ 1 := by
+        calc
+          (laplaceGaussMixtureLaw v s w (Kset ξ)ᶜ) ^ J.card
+              ≤ (1 : ℝ≥0∞) ^ J.card := pow_le_pow_left₀ zero_le h2 J.card
+          _ = 1 := one_pow J.card
+      exact mul_le_one' h1 hpow
+    rw [← ENNReal.ofReal_toReal hp_top]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hreal : p.toReal =
+        (shiftedLaplaceGaussMixtureLaw (β jStar) v s w).real (Kset ξ) *
+          (laplaceGaussMixtureLaw v s w).real (Kset ξ)ᶜ ^ J.card := by
+      rw [ENNReal.toReal_mul, ENNReal.toReal_pow]
+      simp [Measure.real]
+    rw [hreal]
+    have hslice := shiftedExcl_compl_pow_le hv hs hpos hw (β jStar) (hKmeas ξ) hmpos T
+    have hden : ratio / (J.card : ℝ) ≤ ratio / ((n - W.card : ℕ) : ℝ) := by
+      have hcast : ((n - W.card : ℕ) : ℝ) ≤ (J.card : ℝ) := by exact_mod_cast hmge
+      have hposden : 0 < ((n - W.card : ℕ) : ℝ) := by
+        exact_mod_cast Nat.sub_pos_of_lt hnW
+      exact div_le_div_of_nonneg_left hratio0 hposden hcast
+    have htailLe : (shiftedLaplaceGaussMixtureLaw (β jStar) v s w).real
+        {y | (T : ℝ) < |y|} ≤
+        (designLaw β v s w).real {x | (T : ℝ) < |x jStar|} := by
+      rw [htailEq]
+    unfold C
+    linarith
+  have hint_le : ∫⁻ ξ, (Measure.pi μu) (Prod.mk ξ ⁻¹' (e ⁻¹' S))
+      ∂Measure.pi (fun i : W => coeffLaw β v s w i) ≤ ENNReal.ofReal C := by
+    have hpoint : ∀ ξ, (Measure.pi μu) (Prod.mk ξ ⁻¹' (e ⁻¹' S)) ≤ ENNReal.ofReal C := by
+      intro ξ
+      rw [hsec ξ]
+      exact hslice_le ξ
+    calc
+      ∫⁻ ξ, (Measure.pi μu) (Prod.mk ξ ⁻¹' (e ⁻¹' S))
+          ∂Measure.pi (fun i : W => coeffLaw β v s w i)
+          ≤ ∫⁻ _ξ, ENNReal.ofReal C ∂Measure.pi (fun i : W => coeffLaw β v s w i) :=
+            lintegral_mono hpoint
+      _ = ENNReal.ofReal C * Measure.pi (fun i : W => coeffLaw β v s w i) Set.univ :=
+            lintegral_const _
+      _ = ENNReal.ofReal C := by simp [measure_univ]
+  have hC0 : 0 ≤ C := by
+    unfold C
+    exact add_nonneg (div_nonneg hratio0 (by positivity)) measureReal_nonneg
+  have hreal_le : (designLaw β v s w).real E ≤ C := by
+    have hne1 : (designLaw β v s w) E ≠ ⊤ := measure_ne_top _ _
+    have hne2 : ENNReal.ofReal C ≠ ⊤ := ENNReal.ofReal_ne_top
+    have hcmp : (designLaw β v s w) E ≤ ENNReal.ofReal C := by
+      rw [hmeasure, hpush, hprod]
+      simpa [μu] using hint_le
+    have hto := (ENNReal.toReal_le_toReal hne1 hne2).2 hcmp
+    simpa [Measure.real, ENNReal.toReal_ofReal hC0] using hto
+  have hsep : (designLaw β v s w).real sep ≤ (designLaw β v s w).real E :=
+    measureReal_mono hsub (measure_ne_top _ _)
+  exact hsep.trans hreal_le
+
+/-- A window-label penalty covers the first `n` zero coordinates and excludes
+one nonzero coefficient with probability tending to `0`, whenever that
+coefficient's index lies outside the window. The penalty may read the window.
+It is not given the active index. The values are not conditioned on a slab. -/
+theorem tendsto_measureReal_windowLabelPenalty_sep (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) {nScale : ℝ} (hnScale : 0 < nScale)
+    (W : Finset ℕ) (hWstar : jStar ∉ W)
+    (φ : ℕ → (ℕ → ℝ) → ℕ → ℝ)
+    (hwin : ∀ n, WindowLabelPenalty W (φ n))
+    (hmeas : ∀ n j, Measurable fun x => φ n x j) :
+    Tendsto (fun n => (designLaw β v s w).real
+        {x | (∀ i ∈ Finset.range n,
+            nScale * |x (ι i)| ≤ φ n x (ι i)) ∧
+          φ n x jStar < nScale * |x jStar|})
+      atTop (𝓝 0) := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  refine Metric.tendsto_atTop.mpr ?_
+  intro ε hε
+  obtain ⟨Ntail, hNtail⟩ := (Metric.tendsto_atTop.mp
+      (tendsto_measureReal_coord_abs_gt hs hpos hw β jStar)) (ε / 2) (half_pos hε)
+  let T : ℕ := max Ntail 1
+  have hTN : Ntail ≤ T := le_max_left _ _
+  have htail : (designLaw β v s w).real {x | (T : ℝ) < |x jStar|} < ε / 2 := by
+    have hdist := hNtail T hTN
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hdist
+    exact hdist
+  set ratio : ℝ := convShiftRatio v s hs (T : ℝ)
+  have hratio0 : 0 ≤ ratio := by
+    unfold ratio convShiftRatio
+    exact div_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))
+      (mul_pos (convFloorConst_pos hv hs hpos) (Real.exp_pos _)).le
+  have hratioTend : Tendsto (fun k : ℕ => ratio / (k : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_div_atTop_nhds_zero_nat ratio
+  obtain ⟨Nrat, hNrat⟩ := (Metric.tendsto_atTop.mp hratioTend) (ε / 2) (half_pos hε)
+  refine ⟨max (W.card + Nrat) (W.card + 1), fun n hn => ?_⟩
+  have hn1 : W.card + 1 ≤ n := le_trans (le_max_right _ _) hn
+  have hnrat : W.card + Nrat ≤ n := le_trans (le_max_left _ _) hn
+  have hnW : W.card < n := by omega
+  have hk : Nrat ≤ n - W.card := by omega
+  have hle := designReal_windowLabel_sep_le hv hs hpos hw hι hzero hj hnScale
+    hWstar n hnW T (φ n) (hwin n) (hmeas n)
+  have hdistR := hNrat (n - W.card) hk
+  rw [Real.dist_eq, sub_zero,
+    abs_of_nonneg (div_nonneg hratio0 (Nat.cast_nonneg _))] at hdistR
+  have hsep0 : 0 ≤ (designLaw β v s w).real
+      {x | (∀ i ∈ Finset.range n, nScale * |x (ι i)| ≤ φ n x (ι i)) ∧
+        φ n x jStar < nScale * |x jStar|} := measureReal_nonneg
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hsep0]
+  linarith
+
+theorem tendsto_measureReal_windowFastPenalty_sep (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) {nScale : ℝ} (hnScale : 0 < nScale)
+    (W : Finset ℕ) (hWstar : jStar ∉ W) (A : ℝ) :
+    Tendsto (fun n => (designLaw β v s w).real
+        {x | (∀ i ∈ Finset.range n,
+            nScale * |x (ι i)| ≤ windowFastPenalty W nScale A n x (ι i)) ∧
+          windowFastPenalty W nScale A n x jStar < nScale * |x jStar|})
+      atTop (𝓝 0) :=
+  tendsto_measureReal_windowLabelPenalty_sep hv hs hpos hw hι hzero hj hnScale W hWstar
+    (fun n => windowFastPenalty W nScale A n)
+    (fun n => windowFastPenalty_windowLabel W nScale A n)
+    (fun n j => measurable_windowFastPenalty W nScale A n j)
+
+/-- `j` attains the maximum absolute value on the window `0, …, N`. -/
+def IsWindowMax (N : ℕ) (x : ℕ → ℝ) (j : ℕ) : Prop :=
+  j ≤ N ∧ ∀ i, i ≤ N → |x i| ≤ |x j|
+
+lemma exists_isWindowMax (N : ℕ) (x : ℕ → ℝ) : ∃ j, IsWindowMax N x j := by
+  obtain ⟨j, hj, hmax⟩ :=
+    Finset.exists_max_image (Finset.range (N + 1)) (fun i => |x i|)
+      ⟨0, Finset.mem_range.mpr (Nat.succ_pos N)⟩
+  refine ⟨j, Nat.lt_succ_iff.mp (Finset.mem_range.mp hj), ?_⟩
+  intro i hi
+  exact hmax i (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))
+
+/-- Smallest index in `0, …, N` attaining the maximum absolute value.
+The window is nonempty. Ties break toward the smaller label. -/
+noncomputable def growingMinIndex (N : ℕ) (x : ℕ → ℝ) : ℕ :=
+  Nat.find (exists_isWindowMax N x)
+
+lemma growingMinIndex_isWindowMax (N : ℕ) (x : ℕ → ℝ) :
+    IsWindowMax N x (growingMinIndex N x) := by
+  unfold growingMinIndex
+  exact Nat.find_spec (exists_isWindowMax N x)
+
+lemma growingMinIndex_le (N : ℕ) (x : ℕ → ℝ) : growingMinIndex N x ≤ N :=
+  (growingMinIndex_isWindowMax N x).1
+
+lemma growingMinIndex_abs_le (N : ℕ) (x : ℕ → ℝ) {i : ℕ} (hi : i ≤ N) :
+    |x i| ≤ |x (growingMinIndex N x)| :=
+  (growingMinIndex_isWindowMax N x).2 i hi
+
+/-- A strict unique maximum on the window is the smallest-index maximizer. -/
+lemma growingMinIndex_eq_of_unique {N j : ℕ} {x : ℕ → ℝ} (hj : j ≤ N)
+    (hmax : ∀ i, i ≤ N → i ≠ j → |x i| < |x j|) :
+    growingMinIndex N x = j := by
+  have hspec : IsWindowMax N x j := by
+    refine ⟨hj, fun i hi => ?_⟩
+    by_cases hij : i = j
+    · subst hij
+      exact le_rfl
+    · exact (hmax i hi hij).le
+  unfold growingMinIndex
+  have hle := Nat.find_le (h := exists_isWindowMax N x) hspec
+  refine le_antisymm hle ?_
+  by_contra hge
+  have hidx : Nat.find (exists_isWindowMax N x) < j := Nat.lt_of_not_ge hge
+  have hne : Nat.find (exists_isWindowMax N x) ≠ j := Nat.ne_of_lt hidx
+  have hile : Nat.find (exists_isWindowMax N x) ≤ N :=
+    (Nat.find_spec (exists_isWindowMax N x)).1
+  have hstrict := hmax _ hile hne
+  have habs := (Nat.find_spec (exists_isWindowMax N x)).2 j hj
+  exact lt_irrefl _ (lt_of_lt_of_le hstrict habs)
+
+/-- Every index is a maximizer of a constant sample, so the tie-break returns `0`. -/
+lemma growingMinIndex_const (N : ℕ) (c : ℝ) :
+    growingMinIndex N (fun _ => c) = 0 := by
+  unfold growingMinIndex
+  refine Nat.le_antisymm (Nat.find_le ?_) (Nat.zero_le _)
+  exact ⟨Nat.zero_le _, fun _ _ => by simp⟩
+
+/-- A positive spike at one in-window index is the unique maximizer. -/
+lemma growingMinIndex_spike {N k : ℕ} {a : ℝ} (hk : k ≤ N) (ha : 0 < a) :
+    growingMinIndex N (fun i => if i = k then a else 0) = k := by
+  refine growingMinIndex_eq_of_unique hk ?_
+  intro i _hi hne
+  rw [show |if i = k then a else 0| = 0 by simp [hne],
+    show |if k = k then a else 0| = a by simp [abs_of_pos ha]]
+  exact ha
+
+/-- One past every label in `W`. The empty set contributes `0`. -/
+def labelPast (W : Finset ℕ) : ℕ :=
+  if h : W.Nonempty then W.max' h + 1 else 0
+
+lemma labelPast_not_mem (W : Finset ℕ) : labelPast W ∉ W := by
+  intro hmem
+  by_cases hW : W.Nonempty
+  · have hle := Finset.le_max' W (labelPast W) hmem
+    simp [labelPast, hW] at hle
+  · simp [Finset.not_nonempty_iff_eq_empty.mp hW] at hmem
+
+lemma labelPast_succ_not_mem (W : Finset ℕ) : labelPast W + 1 ∉ W := by
+  intro hmem
+  by_cases hW : W.Nonempty
+  · have hle := Finset.le_max' W (labelPast W + 1) hmem
+    simp [labelPast, hW] at hle
+  · simp [Finset.not_nonempty_iff_eq_empty.mp hW] at hmem
+
+/-- For every fixed finite label set, a long enough window has a sample whose
+smallest-index maximizer lies outside that set. -/
+theorem growingMinIndex_escapes (W : Finset ℕ) {N : ℕ} (hN : labelPast W ≤ N) :
+    growingMinIndex N (fun i => if i = labelPast W then (1 : ℝ) else 0) =
+      labelPast W ∧
+      labelPast W ∉ W :=
+  ⟨growingMinIndex_spike hN (by norm_num : (0 : ℝ) < 1), labelPast_not_mem W⟩
+
+/-- Penalty `1` at the smallest-index maximizer of `0, …, N`, and the fast cap
+at every other index. The rule reads the window and does not receive an active
+index. -/
+noncomputable def growingMinFastPenalty (nScale A : ℝ) (n N : ℕ)
+    (x : ℕ → ℝ) (j : ℕ) : ℝ :=
+  if j = growingMinIndex N x then 1 else nScale * fastLevel A n + 1
+
+theorem growingMinFastPenalty_not_sameValue {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    (n N : ℕ) :
+    ¬ SameValuePenalty (growingMinFastPenalty nScale A n N) := by
+  intro h
+  let x : ℕ → ℝ := fun _ => 0
+  have hidx : growingMinIndex N x = 0 := growingMinIndex_const N 0
+  have hval : x 0 = x 1 := by simp [x]
+  have heq := h x x 0 1 hval
+  have hleft : growingMinFastPenalty nScale A n N x 0 = 1 := by
+    simp [growingMinFastPenalty, hidx]
+  have hne : (1 : ℕ) ≠ 0 := by decide
+  have hright : growingMinFastPenalty nScale A n N x 1 =
+      nScale * fastLevel A n + 1 := by
+    simp [growingMinFastPenalty, hidx, hne]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  rw [hleft, hright] at heq
+  linarith
+
+/-- Equal absolute values at `0` and `1` make the smallest label win. Swapping
+those labels does not move the penalty, so the rule is not index-equivariant.
+The window contains both labels. -/
+theorem growingMinFastPenalty_not_indexEquivariant {nScale A : ℝ}
+    (hn : 0 < nScale) (hA : 0 ≤ A) {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
+    ¬ IndexEquivariant (growingMinFastPenalty nScale A n N) := by
+  intro h
+  let x : ℕ → ℝ := fun i => if i = 0 ∨ i = 1 then 1 else 0
+  let σ := Equiv.swap 0 1
+  have hmax0 : IsWindowMax N x 0 := by
+    refine ⟨Nat.zero_le _, fun i _hi => ?_⟩
+    by_cases h0 : i = 0
+    · simp [x, h0]
+    · by_cases h1 : i = 1
+      · simp [x, h1]
+      · have hxi : x i = 0 := by simp [x, h0, h1]
+        have hx0 : x 0 = 1 := by simp [x]
+        rw [hxi, hx0]
+        norm_num
+  have hidx : growingMinIndex N x = 0 := by
+    unfold growingMinIndex
+    exact Nat.le_antisymm (Nat.find_le hmax0) (Nat.zero_le _)
+  have hxσ : ∀ i, x (σ i) = x i := by
+    intro i
+    by_cases h0 : i = 0
+    · simp [h0, σ, x]
+    · by_cases h1 : i = 1
+      · simp [h1, σ, x]
+      · have hσi : σ i = i := Equiv.swap_apply_of_ne_of_ne h0 h1
+        simp [hσi]
+  have hfun : (fun i => x (σ i)) = x := funext hxσ
+  have heq := h σ x 0
+  rw [hfun] at heq
+  have hleft : growingMinFastPenalty nScale A n N x 0 = 1 := by
+    simp [growingMinFastPenalty, hidx]
+  have hne : (1 : ℕ) ≠ 0 := by decide
+  have hσ0 : σ 0 = 1 := Equiv.swap_apply_left 0 1
+  have hright : growingMinFastPenalty nScale A n N x 1 =
+      nScale * fastLevel A n + 1 := by
+    simp [growingMinFastPenalty, hidx, hne]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  rw [hleft, hσ0, hright] at heq
+  linarith
+
+/-- Once the window sees two labels past `W`, a spike outside `W` changes the
+penalty at another outside index. The rule is not a window-label penalty. -/
+theorem growingMinFastPenalty_not_windowLabel {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    (W : Finset ℕ) {N : ℕ} (hN : labelPast W + 1 ≤ N) (n : ℕ) :
+    ¬ WindowLabelPenalty W (growingMinFastPenalty nScale A n N) := by
+  intro h
+  let k := labelPast W
+  let m := k + 1
+  have hkN : k ≤ N := by omega
+  have hmN : m ≤ N := hN
+  have hkW : k ∉ W := labelPast_not_mem W
+  have hmW : m ∉ W := labelPast_succ_not_mem W
+  have hkm : k ≠ m := by omega
+  let x : ℕ → ℝ := fun i => if i = k then 2 else 0
+  let x' : ℕ → ℝ := fun i => if i = m then 3 else if i = k then 2 else 0
+  have hidx : growingMinIndex N x = k :=
+    growingMinIndex_spike hkN (by norm_num : (0 : ℝ) < 2)
+  have hidx' : growingMinIndex N x' = m := by
+    refine growingMinIndex_eq_of_unique hmN ?_
+    intro i _hi hne
+    by_cases hik : i = k
+    · have hxi : x' i = 2 := by simp [x', hik, hkm]
+      have hxm : x' m = 3 := by simp [x']
+      rw [hxi, hxm]
+      norm_num
+    · have hxi : x' i = 0 := by simp [x', hne, hik]
+      have hxm : x' m = 3 := by simp [x']
+      rw [hxi, hxm]
+      norm_num
+  have hagree : ∀ i ∈ W, x i = x' i := by
+    intro i hi
+    have hik : i ≠ k := fun h' => hkW (h' ▸ hi)
+    have him : i ≠ m := fun h' => hmW (h' ▸ hi)
+    simp [x, x', hik, him]
+  have hval : x k = x' k := by simp [x, x', hkm]
+  have heq := h x x' k k hagree hval (iff_of_false hkW hkW)
+  have hleft : growingMinFastPenalty nScale A n N x k = 1 := by
+    simp [growingMinFastPenalty, hidx]
+  have hright : growingMinFastPenalty nScale A n N x' k =
+      nScale * fastLevel A n + 1 := by
+    simp [growingMinFastPenalty, hidx', hkm]
+  have hlt : (1 : ℝ) < nScale * fastLevel A n + 1 := by
+    have hpos : 0 < nScale * fastLevel A n := by
+      unfold fastLevel
+      positivity
+    linarith
+  rw [hleft, hright] at heq
+  linarith
+
+/-- The fast cap at a non-selected index exceeds every logarithmic cap. -/
+theorem growingMinFastPenalty_escapes_logCap {nScale A lamMax : ℝ}
+    (hn : 0 < nScale) (hA : 0 ≤ A) (hlam : 0 < lamMax) (N : ℕ) (M : ℕ → ℝ)
+    (hM : ∀ᶠ n in atTop, 0 ≤ M n ∧ M n + 2 ≤
+      Real.log ((n : ℝ) + 1) / (2 * lamMax)) :
+    ¬ ∀ n (x : ℕ → ℝ) (j : ℕ),
+      growingMinFastPenalty nScale A n N x j ≤ nScale * M n := by
+  intro hall
+  rcases eventually_atTop.mp hM with ⟨N0, hN0⟩
+  let n : ℕ := max N0 (Nat.ceil (1 / (2 * lamMax)))
+  have hn0 : N0 ≤ n := le_max_left _ _
+  have hceil : 1 / (2 * lamMax) ≤ (n : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right N0 (Nat.ceil _)))
+  have hMn := hN0 n hn0
+  have hlog : Real.log ((n : ℝ) + 1) ≤ (n : ℝ) + 1 := by
+    have hpos : 0 < (n : ℝ) + 1 := by positivity
+    linarith [Real.log_le_sub_one_of_pos hpos]
+  have hden : 0 < 2 * lamMax := mul_pos two_pos hlam
+  have hdiv : Real.log ((n : ℝ) + 1) / (2 * lamMax) ≤ ((n : ℝ) + 1) / (2 * lamMax) :=
+    div_le_div_of_nonneg_right hlog hden.le
+  have hlt : ((n : ℝ) + 1) / (2 * lamMax) < ((n : ℝ) + 1) ^ 2 := by
+    rw [div_lt_iff₀ hden]
+    have hmul : 1 ≤ (n : ℝ) * (2 * lamMax) := (div_le_iff₀ hden).mp hceil
+    nlinarith
+  have hlevel : Real.log ((n : ℝ) + 1) / (2 * lamMax) < fastLevel A n := by
+    unfold fastLevel
+    have hA1 : (1 : ℝ) ≤ A + 1 := by linarith
+    have hsq : 0 ≤ ((n : ℝ) + 1) ^ 2 := sq_nonneg _
+    have hgrow : ((n : ℝ) + 1) ^ 2 ≤ ((n : ℝ) + 1) ^ 2 * (A + 1) := by
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hA1 hsq
+    exact (hdiv.trans_lt hlt).trans_le hgrow
+  let x : ℕ → ℝ := fun _ => 0
+  have hidx : growingMinIndex N x = 0 := growingMinIndex_const N 0
+  have hne : (1 : ℕ) ≠ 0 := by decide
+  have hpen : growingMinFastPenalty nScale A n N x 1 =
+      nScale * fastLevel A n + 1 := by
+    simp [growingMinFastPenalty, hidx, hne]
+  have hgap : nScale * M n < growingMinFastPenalty nScale A n N x 1 := by
+    have hMle : M n ≤ Real.log ((n : ℝ) + 1) / (2 * lamMax) - 2 := by linarith
+    have hstrict : Real.log ((n : ℝ) + 1) / (2 * lamMax) - 2 < fastLevel A n := by linarith
+    have hmul := mul_lt_mul_of_pos_left hstrict hn
+    have hMmul := mul_le_mul_of_nonneg_left hMle hn.le
+    rw [hpen]
+    linarith [hmul, hMmul]
+  exact lt_irrefl _ ((hall n x 1).trans_lt hgap)
+
+/-- The smallest-index maximizer of a window whose length tends to infinity
+equals one fixed nonzero index with probability tending to `0`. Once the
+window contains the first `m` zero coordinates, that event forces those
+coordinates to lie at most at `|x jStar|`. -/
+theorem tendsto_measureReal_growingMinIndex_eq (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) {N : ℕ → ℕ} (hN : Tendsto N atTop atTop) :
+    Tendsto (fun n => (designLaw β v s w).real
+        {x | growingMinIndex (N n) x = jStar})
+      atTop (𝓝 0) := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  have hle := tendsto_measureReal_zeroMax_le_active hv hs hpos hw hι hzero hj
+  refine Metric.tendsto_atTop.mpr ?_
+  intro ε hε
+  obtain ⟨m, hm⟩ := (Metric.tendsto_atTop.mp hle) ε hε
+  have hPm : dist ((designLaw β v s w).real
+      {x | ∀ i ∈ Finset.range m, |x (ι i)| ≤ |x jStar|}) 0 < ε :=
+    hm m le_rfl
+  have hwin := eventually_window_covers_prefix (ι := ι) hN m
+  rcases eventually_atTop.mp hwin with ⟨n0, hn0⟩
+  refine ⟨n0, fun n hn => ?_⟩
+  have hsub : {x | growingMinIndex (N n) x = jStar} ⊆
+      {x | ∀ i ∈ Finset.range m, |x (ι i)| ≤ |x jStar|} := by
+    intro x hx i hi
+    have hιle : ι i ≤ N n := hn0 n hn i hi
+    have habs := growingMinIndex_abs_le (N n) x hιle
+    rw [hx] at habs
+    exact habs
+  have hmono := measureReal_mono (μ := designLaw β v s w) hsub (measure_ne_top _ _)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hPm ⊢
+  exact hmono.trans_lt hPm
+
+/-- The smallest-index fast penalty covers the first `n` zero coordinates and
+excludes one nonzero coefficient with probability tending to `0` when the
+window length tends to infinity. Exclusion places `jStar` at the selected
+index or past `fastLevel`. The first alternative tends to `0` by the weak
+maximum comparison. The second is one tight coordinate. The values are not
+conditioned on a slab. The penalty is not given `jStar`. -/
+theorem tendsto_measureReal_growingMinFastPenalty_sep (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) {nScale : ℝ} (hnScale : 0 < nScale)
+    {A : ℝ} (hA : 0 ≤ A) {N : ℕ → ℕ} (hN : Tendsto N atTop atTop) :
+    Tendsto (fun n => (designLaw β v s w).real
+        {x | (∀ i ∈ Finset.range n,
+            nScale * |x (ι i)| ≤
+              growingMinFastPenalty nScale A n (N n) x (ι i)) ∧
+          growingMinFastPenalty nScale A n (N n) x jStar < nScale * |x jStar|})
+      atTop (𝓝 0) := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  have hidx := tendsto_measureReal_growingMinIndex_eq hv hs hpos hw hι hzero hj hN
+  have htail := tendsto_measureReal_coord_abs_gt (v := v) hs hpos hw β jStar
+  refine Metric.tendsto_atTop.mpr ?_
+  intro ε hε
+  have hhalf : 0 < ε / 2 := half_pos hε
+  obtain ⟨nIdx, hnIdx⟩ := (Metric.tendsto_atTop.mp hidx) (ε / 2) hhalf
+  obtain ⟨T, hT⟩ := (Metric.tendsto_atTop.mp htail) (ε / 2) hhalf
+  refine ⟨max nIdx T, fun n hn => ?_⟩
+  have hnIdx' : nIdx ≤ n := le_trans (le_max_left _ _) hn
+  have hTn : T ≤ n := le_trans (le_max_right _ _) hn
+  have hlevel : (T : ℝ) ≤ fastLevel A n := by
+    have hcast : (T : ℝ) ≤ (n : ℝ) := by exact_mod_cast hTn
+    have hA1 : (1 : ℝ) ≤ A + 1 := by linarith
+    have hsq : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) ^ 2 := by nlinarith
+    have hmul : ((n : ℝ) + 1) ^ 2 ≤ ((n : ℝ) + 1) ^ 2 * (A + 1) := by
+      have hnn : 0 ≤ ((n : ℝ) + 1) ^ 2 := by positivity
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hA1 hnn
+    unfold fastLevel
+    linarith
+  set Sep : Set (ℕ → ℝ) :=
+    {x | (∀ i ∈ Finset.range n,
+        nScale * |x (ι i)| ≤ growingMinFastPenalty nScale A n (N n) x (ι i)) ∧
+      growingMinFastPenalty nScale A n (N n) x jStar < nScale * |x jStar|}
+  have hsub : Sep ⊆ {x | growingMinIndex (N n) x = jStar} ∪
+      {x | (T : ℝ) < |x jStar|} := by
+    intro x hx
+    by_cases hsel : growingMinIndex (N n) x = jStar
+    · left
+      exact hsel
+    · right
+      have hexcl := hx.2
+      have hne : jStar ≠ growingMinIndex (N n) x := fun h => hsel h.symm
+      have hpen : growingMinFastPenalty nScale A n (N n) x jStar =
+          nScale * fastLevel A n + 1 := by
+        rw [growingMinFastPenalty, if_neg hne]
+      have hfast : fastLevel A n < |x jStar| := by
+        by_contra hleAbs
+        have habs : |x jStar| ≤ fastLevel A n := not_lt.mp hleAbs
+        have hmul := mul_le_mul_of_nonneg_left habs hnScale.le
+        rw [hpen] at hexcl
+        linarith
+      exact lt_of_le_of_lt hlevel hfast
+  have hsepLe := measureReal_mono (μ := designLaw β v s w) hsub (measure_ne_top _ _)
+  have hunion := measureReal_union_le (μ := designLaw β v s w)
+    {x | growingMinIndex (N n) x = jStar} {x | (T : ℝ) < |x jStar|}
+  have hIdxε : (designLaw β v s w).real {x | growingMinIndex (N n) x = jStar} <
+      ε / 2 := by
+    have hdist := hnIdx n hnIdx'
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hdist
+    exact hdist
+  have hTailε : (designLaw β v s w).real {x | (T : ℝ) < |x jStar|} < ε / 2 := by
+    have hdist := hT T le_rfl
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hdist
+    exact hdist
+  have hsep0 : 0 ≤ (designLaw β v s w).real Sep := measureReal_nonneg
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hsep0]
+  linarith
+
+/-- Number of indices in `0, …, N` whose absolute value is at most `t`. -/
+def windowCardLe (N : ℕ) (x : ℕ → ℝ) (t : ℝ) : ℕ :=
+  ((Finset.range (N + 1)).filter (fun i => |x i| ≤ t)).card
+
+lemma windowCardLe_of_forall_le {N : ℕ} {x : ℕ → ℝ} {t : ℝ}
+    (h : ∀ i, i ≤ N → |x i| ≤ t) :
+    windowCardLe N x t = N + 1 := by
+  unfold windowCardLe
+  have hfilter : (Finset.range (N + 1)).filter (fun i => |x i| ≤ t) =
+      Finset.range (N + 1) := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor
+    · intro hi
+      exact hi.1
+    · intro hi
+      exact ⟨hi, h i (Nat.lt_succ_iff.mp hi)⟩
+  rw [hfilter, Finset.card_range]
+
+/-- Indices in `0, …, N` at which the absolute value already covers more than
+half the window. The lower median is the smallest such absolute value. -/
+def windowMedianCandIdx (N : ℕ) (x : ℕ → ℝ) : Finset ℕ :=
+  (Finset.range (N + 1)).filter (fun i => N / 2 < windowCardLe N x |x i|)
+
+lemma windowMedianCandIdx_nonempty (N : ℕ) (x : ℕ → ℝ) :
+    (windowMedianCandIdx N x).Nonempty := by
+  obtain ⟨j, hj⟩ := exists_isWindowMax N x
+  obtain ⟨hjle, hmax⟩ := hj
+  refine ⟨j, ?_⟩
+  refine mem_filter.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le hjle), ?_⟩
+  have hcard : windowCardLe N x |x j| = N + 1 := windowCardLe_of_forall_le hmax
+  have hlt : N / 2 < N + 1 := by
+    have hdiv : N / 2 ≤ N := Nat.div_le_self _ _
+    omega
+  rw [hcard]
+  exact hlt
+
+lemma windowMedianCand_existsMin (N : ℕ) (x : ℕ → ℝ) :
+    ∃ i ∈ windowMedianCandIdx N x,
+      ∀ j ∈ windowMedianCandIdx N x, |x i| ≤ |x j| :=
+  Finset.exists_min_image _ _ (windowMedianCandIdx_nonempty N x)
+
+/-- An index attaining the lower median of the absolute values on `0, …, N`. -/
+noncomputable def windowMedianIndex (N : ℕ) (x : ℕ → ℝ) : ℕ :=
+  Classical.choose (windowMedianCand_existsMin N x)
+
+/-- Lower median of the absolute values on `0, …, N`. At least `⌊N/2⌋ + 1`
+window indices lie at most at this value. -/
+noncomputable def windowAbsMedian (N : ℕ) (x : ℕ → ℝ) : ℝ :=
+  |x (windowMedianIndex N x)|
+
+lemma windowMedianIndex_spec (N : ℕ) (x : ℕ → ℝ) :
+    windowMedianIndex N x ∈ windowMedianCandIdx N x ∧
+      ∀ j ∈ windowMedianCandIdx N x, windowAbsMedian N x ≤ |x j| := by
+  have h := Classical.choose_spec (windowMedianCand_existsMin N x)
+  refine ⟨h.1, ?_⟩
+  intro j hj
+  simpa [windowAbsMedian, windowMedianIndex] using h.2 j hj
+
+lemma windowAbsMedian_card_gt (N : ℕ) (x : ℕ → ℝ) :
+    N / 2 < windowCardLe N x (windowAbsMedian N x) := by
+  have hmem := (windowMedianIndex_spec N x).1
+  have hcount := (mem_filter.mp hmem).2
+  simpa [windowAbsMedian] using hcount
+
+lemma windowAbsMedian_const (N : ℕ) (c : ℝ) :
+    windowAbsMedian N (fun _ => c) = |c| := by
+  have hspec := windowMedianIndex_spec N (fun _ => c)
+  simp [windowAbsMedian, hspec.1]
+
+/-- `j` receives the small rate when it lies in the window and its absolute
+value is at most the window median. -/
+def growingMedSmall (N : ℕ) (x : ℕ → ℝ) (j : ℕ) : Prop :=
+  j ≤ N ∧ |x j| ≤ windowAbsMedian N x
+
+lemma growingMedSmall_const {N j : ℕ} (hj : j ≤ N) (c : ℝ) :
+    growingMedSmall N (fun _ => c) j :=
+  ⟨hj, by simpa [windowAbsMedian]⟩
+
+/-- For every sample, a window of length at least `2` places at least two
+indices at most at the lower median. -/
+theorem growingMedSmall_card_ge_two {N : ℕ} (hN : 2 ≤ N) (x : ℕ → ℝ) :
+    2 ≤ ((Finset.range (N + 1)).filter (fun j => growingMedSmall N x j)).card := by
+  have hgt := windowAbsMedian_card_gt N x
+  have hdiv : 1 ≤ N / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr hN
+  have hfilter : (Finset.range (N + 1)).filter (fun j => growingMedSmall N x j) =
+      (Finset.range (N + 1)).filter (fun j => |x j| ≤ windowAbsMedian N x) := by
+    ext j
+    constructor
+    · intro hj
+      rw [Finset.mem_filter] at hj
+      rw [Finset.mem_filter]
+      exact ⟨hj.1, hj.2.2⟩
+    · intro hj
+      rw [Finset.mem_filter] at hj
+      rw [Finset.mem_filter]
+      have hlt : j < N + 1 := Finset.mem_range.mp hj.1
+      exact ⟨hj.1, ⟨Nat.lt_succ_iff.mp hlt, hj.2⟩⟩
+  rw [hfilter]
+  change 2 ≤ windowCardLe N x (windowAbsMedian N x)
+  omega
+
+/-- On the zero sample, once the window reaches `labelPast W`, that outside
+index receives the small rate. The small-rate set is not confined to `W`. -/
+theorem growingMedSmall_escapes (W : Finset ℕ) {N : ℕ} (hN : labelPast W ≤ N) :
+    growingMedSmall N (fun _ => (0 : ℝ)) (labelPast W) ∧ labelPast W ∉ W :=
+  ⟨growingMedSmall_const hN 0, labelPast_not_mem W⟩
+
+/-- Penalty `1` at every index of `0, …, N` whose absolute value is at most the
+window median, and the fast cap at every other index. The rule reads the
+window and does not receive an active index. -/
+noncomputable def growingMedFastPenalty (nScale A : ℝ) (n N : ℕ)
+    (x : ℕ → ℝ) (j : ℕ) : ℝ :=
+  if growingMedSmall N x j then 1 else nScale * fastLevel A n + 1
+
+lemma growingMedFastPenalty_of_small {nScale A : ℝ} {n N : ℕ} {x : ℕ → ℝ} {j : ℕ}
+    (hj : growingMedSmall N x j) :
+    growingMedFastPenalty nScale A n N x j = 1 := by
+  unfold growingMedFastPenalty
+  simp [hj]
+
+lemma growingMedFastPenalty_of_not_small {nScale A : ℝ} {n N : ℕ} {x : ℕ → ℝ}
+    {j : ℕ} (hj : ¬ growingMedSmall N x j) :
+    growingMedFastPenalty nScale A n N x j =
+      nScale * fastLevel A n + 1 := by
+  unfold growingMedFastPenalty
+  simp [hj]
+
+lemma fastCap_gt_one {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A) (n : ℕ) :
+    (1 : ℝ) < nScale * fastLevel A n + 1 := by
+  have hpos : 0 < nScale * fastLevel A n := by
+    unfold fastLevel
+    positivity
+  linarith
+
+theorem growingMedFastPenalty_not_sameValue {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    (n N : ℕ) :
+    ¬ SameValuePenalty (growingMedFastPenalty nScale A n N) := by
+  intro h
+  let x : ℕ → ℝ := fun _ => 0
+  have hsmall := growingMedSmall_const (Nat.zero_le N) (0 : ℝ)
+  have hleft := growingMedFastPenalty_of_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x) hsmall
+  have hnot : ¬ growingMedSmall N x (N + 1) := by
+    intro hj
+    exact Nat.not_succ_le_self N hj.1
+  have hright := growingMedFastPenalty_of_not_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x) (j := N + 1) hnot
+  have hval : x 0 = x (N + 1) := rfl
+  have heq := h x x 0 (N + 1) hval
+  rw [hleft, hright] at heq
+  exact (fastCap_gt_one hn hA n).ne' heq.symm
+
+/-- An index outside the window keeps the fast cap on a constant sample.
+Swapping it with `0` moves the penalty, so the rule is not index-equivariant. -/
+theorem growingMedFastPenalty_not_indexEquivariant {nScale A : ℝ}
+    (hn : 0 < nScale) (hA : 0 ≤ A) (n N : ℕ) :
+    ¬ IndexEquivariant (growingMedFastPenalty nScale A n N) := by
+  intro h
+  let x : ℕ → ℝ := fun _ => 0
+  let σ := Equiv.swap 0 (N + 1)
+  have hxσ : ∀ i, x (σ i) = x i := by
+    intro i
+    simp [x]
+  have hfun : (fun i => x (σ i)) = x := funext hxσ
+  have heq := h σ x 0
+  rw [hfun] at heq
+  have hsmall := growingMedSmall_const (Nat.zero_le N) (0 : ℝ)
+  have hleft := growingMedFastPenalty_of_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x) hsmall
+  have hσ0 : σ 0 = N + 1 := Equiv.swap_apply_left 0 (N + 1)
+  have hnot : ¬ growingMedSmall N x (N + 1) := by
+    intro hj
+    exact Nat.not_succ_le_self N hj.1
+  have hright := growingMedFastPenalty_of_not_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x) (j := N + 1) hnot
+  rw [hleft, hσ0, hright] at heq
+  exact (fastCap_gt_one hn hA n).ne' heq.symm
+
+lemma windowCardLe_spike {N k : ℕ} (hk : k ≤ N) {a : ℝ} (ha : 0 < a) :
+    windowCardLe N (fun i => if i = k then a else 0) 0 = N := by
+  unfold windowCardLe
+  have hfilter : (Finset.range (N + 1)).filter
+        (fun i => |if i = k then a else 0| ≤ 0) =
+      (Finset.range (N + 1)).erase k := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_erase]
+    constructor
+    · intro hi
+      have hne : i ≠ k := by
+        intro hik
+        have hpos : |if i = k then a else 0| = a := by simp [hik, abs_of_pos ha]
+        rw [hpos] at hi
+        linarith
+      exact ⟨hne, hi.1⟩
+    · intro hi
+      have hne : i ≠ k := hi.1
+      simp [hne, hi.2]
+  rw [hfilter, Finset.card_erase_of_mem (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)), card_range]
+  omega
+
+lemma windowAbsMedian_spike {N k : ℕ} (hk : k ≤ N) (hN : 1 ≤ N) {a : ℝ} (ha : 0 < a) :
+    windowAbsMedian N (fun i => if i = k then a else 0) = 0 := by
+  let x : ℕ → ℝ := fun i => if i = k then a else 0
+  let i0 : ℕ := if k = 0 then 1 else 0
+  have hi0 : i0 ≤ N := by
+    by_cases hk0 : k = 0
+    · simp [i0, hk0, hN]
+    · simp [i0, hk0]
+  have hne : i0 ≠ k := by
+    by_cases hk0 : k = 0
+    · simp [i0, hk0]
+    · have hi0z : i0 = 0 := by simp [i0, hk0]
+      rw [hi0z]
+      intro h
+      exact hk0 h.symm
+  have habs : |x i0| = 0 := by simp [x, hne]
+  have hmem : i0 ∈ windowMedianCandIdx N x := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hi0), ?_⟩
+    rw [habs, windowCardLe_spike hk ha]
+    exact Nat.div_lt_self (by omega : 0 < N) (by decide : 1 < 2)
+  have hspec := windowMedianIndex_spec N x
+  have hle : windowAbsMedian N x ≤ |x i0| := hspec.2 i0 hmem
+  rw [habs] at hle
+  exact le_antisymm hle (abs_nonneg _)
+
+lemma windowCardLe_complement_zero {W : Finset ℕ} {N : ℕ} (hk : labelPast W ≤ N) :
+    windowCardLe N (fun i => if i ∈ W then (0 : ℝ) else 2) 0 = W.card := by
+  unfold windowCardLe
+  have hsub : W ⊆ Finset.range (N + 1) := by
+    intro i hi
+    rw [Finset.mem_range]
+    by_cases hW : W.Nonempty
+    · have hle := Finset.le_max' W i hi
+      have hpast : labelPast W = W.max' hW + 1 := by simp [labelPast, hW]
+      have hlt : i < labelPast W := by
+        rw [hpast]
+        exact Nat.lt_succ_of_le hle
+      exact Nat.lt_succ_of_lt (lt_of_lt_of_le hlt hk)
+    · exact absurd hi (by simp [Finset.not_nonempty_iff_eq_empty.mp hW])
+  have hfilter : (Finset.range (N + 1)).filter
+        (fun i => |if i ∈ W then (0 : ℝ) else 2| ≤ 0) = W := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor
+    · intro hi
+      by_cases hiW : i ∈ W
+      · exact hiW
+      · have habs : |if i ∈ W then (0 : ℝ) else 2| = 2 := by
+          simp [hiW, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+        rw [habs] at hi
+        linarith
+    · intro hi
+      have hiN : i < N + 1 := by
+        rw [← Finset.mem_range]
+        exact hsub hi
+      simp [hi, abs_zero, hiN]
+  rw [hfilter]
+
+lemma windowAbsMedian_complement {W : Finset ℕ} {N : ℕ}
+    (hk : labelPast W ≤ N) (hcard : W.card ≤ N / 2) :
+    windowAbsMedian N (fun i => if i ∈ W then (0 : ℝ) else 2) = 2 := by
+  let x : ℕ → ℝ := fun i => if i ∈ W then (0 : ℝ) else 2
+  let k := labelPast W
+  have hkW : k ∉ W := labelPast_not_mem W
+  have hkN : k ≤ N := hk
+  have hxk : |x k| = 2 := by
+    simp [x, hkW, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  have hmem : k ∈ windowMedianCandIdx N x := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hkN), ?_⟩
+    rw [hxk]
+    have hcardAll : windowCardLe N x 2 = N + 1 := by
+      refine windowCardLe_of_forall_le ?_
+      intro i _hi
+      by_cases hiW : i ∈ W
+      · simp [x, hiW]
+      · simp [x, hiW, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    rw [hcardAll]
+    have hdiv : N / 2 ≤ N := Nat.div_le_self _ _
+    omega
+  have hnot : ¬ N / 2 < windowCardLe N x 0 := by
+    rw [windowCardLe_complement_zero hk]
+    exact not_lt.mpr hcard
+  have hspec := windowMedianIndex_spec N x
+  have hidx := hspec.1
+  have habs : |x (windowMedianIndex N x)| = 2 := by
+    by_cases hin : windowMedianIndex N x ∈ W
+    · have hzero : |x (windowMedianIndex N x)| = 0 := by simp [x, hin]
+      have hcount := (mem_filter.mp hidx).2
+      rw [hzero] at hcount
+      exact absurd hcount hnot
+    · simp [x, hin, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  simpa [windowAbsMedian] using habs
+
+/-- Once the window is long enough that `W` is at most half of it and both
+labels past `W` lie inside, changing one outside coordinate changes the median
+and the penalty at another outside index. -/
+theorem growingMedFastPenalty_not_windowLabel {nScale A : ℝ} (hn : 0 < nScale) (hA : 0 ≤ A)
+    (W : Finset ℕ) {N : ℕ} (hN : 1 ≤ N) (hk : labelPast W ≤ N) (hcard : W.card ≤ N / 2)
+    (n : ℕ) :
+    ¬ WindowLabelPenalty W (growingMedFastPenalty nScale A n N) := by
+  intro h
+  let k := labelPast W
+  have hkW : k ∉ W := labelPast_not_mem W
+  let x : ℕ → ℝ := fun i => if i ∈ W then 0 else 2
+  let x' : ℕ → ℝ := fun i => if i = k then 2 else 0
+  have hmed : windowAbsMedian N x = 2 := windowAbsMedian_complement hk hcard
+  have hmed' : windowAbsMedian N x' = 0 :=
+    windowAbsMedian_spike hk hN (by norm_num : (0 : ℝ) < 2)
+  have hsmall : growingMedSmall N x k := by
+    refine ⟨hk, ?_⟩
+    have hxk : |x k| = 2 := by
+      simp [x, hkW, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    rw [hmed, hxk]
+  have hnot : ¬ growingMedSmall N x' k := by
+    intro hj
+    have hxk : |x' k| = 2 := by simp [x', abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    have hle : |x' k| ≤ windowAbsMedian N x' := hj.2
+    rw [hxk, hmed'] at hle
+    linarith
+  have hagree : ∀ i ∈ W, x i = x' i := by
+    intro i hi
+    have hik : i ≠ k := fun h' => hkW (h' ▸ hi)
+    simp [x, x', hi, hik]
+  have hval : x k = x' k := by
+    simp [x, x', hkW]
+  have heq := h x x' k k hagree hval (iff_of_false hkW hkW)
+  have hleft := growingMedFastPenalty_of_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x) hsmall
+  have hright := growingMedFastPenalty_of_not_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x') (j := k) hnot
+  rw [hleft, hright] at heq
+  exact (fastCap_gt_one hn hA n).ne' heq.symm
+
+/-- The fast cap at an index outside the window exceeds every logarithmic cap. -/
+theorem growingMedFastPenalty_escapes_logCap {nScale A lamMax : ℝ}
+    (hn : 0 < nScale) (hA : 0 ≤ A) (hlam : 0 < lamMax) (N : ℕ) (M : ℕ → ℝ)
+    (hM : ∀ᶠ n in atTop, 0 ≤ M n ∧ M n + 2 ≤
+      Real.log ((n : ℝ) + 1) / (2 * lamMax)) :
+    ¬ ∀ n (x : ℕ → ℝ) (j : ℕ),
+      growingMedFastPenalty nScale A n N x j ≤ nScale * M n := by
+  intro hall
+  rcases eventually_atTop.mp hM with ⟨N0, hN0⟩
+  let n : ℕ := max N0 (Nat.ceil (1 / (2 * lamMax)))
+  have hn0 : N0 ≤ n := le_max_left _ _
+  have hceil : 1 / (2 * lamMax) ≤ (n : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right N0 (Nat.ceil _)))
+  have hMn := hN0 n hn0
+  have hlog : Real.log ((n : ℝ) + 1) ≤ (n : ℝ) + 1 := by
+    have hpos : 0 < (n : ℝ) + 1 := by positivity
+    linarith [Real.log_le_sub_one_of_pos hpos]
+  have hden : 0 < 2 * lamMax := mul_pos two_pos hlam
+  have hdiv : Real.log ((n : ℝ) + 1) / (2 * lamMax) ≤ ((n : ℝ) + 1) / (2 * lamMax) :=
+    div_le_div_of_nonneg_right hlog hden.le
+  have hlt : ((n : ℝ) + 1) / (2 * lamMax) < ((n : ℝ) + 1) ^ 2 := by
+    rw [div_lt_iff₀ hden]
+    have hmul : 1 ≤ (n : ℝ) * (2 * lamMax) := (div_le_iff₀ hden).mp hceil
+    nlinarith
+  have hlevel : Real.log ((n : ℝ) + 1) / (2 * lamMax) < fastLevel A n := by
+    unfold fastLevel
+    have hA1 : (1 : ℝ) ≤ A + 1 := by linarith
+    have hsq : 0 ≤ ((n : ℝ) + 1) ^ 2 := sq_nonneg _
+    have hgrow : ((n : ℝ) + 1) ^ 2 ≤ ((n : ℝ) + 1) ^ 2 * (A + 1) := by
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hA1 hsq
+    exact (hdiv.trans_lt hlt).trans_le hgrow
+  let x : ℕ → ℝ := fun _ => 0
+  have hnot : ¬ growingMedSmall N x (N + 1) := by
+    intro hj
+    exact Nat.not_succ_le_self N hj.1
+  have hpen := growingMedFastPenalty_of_not_small (nScale := nScale) (A := A)
+    (n := n) (N := N) (x := x) (j := N + 1) hnot
+  have hgap : nScale * M n < growingMedFastPenalty nScale A n N x (N + 1) := by
+    have hMle : M n ≤ Real.log ((n : ℝ) + 1) / (2 * lamMax) - 2 := by linarith
+    have hstrict : Real.log ((n : ℝ) + 1) / (2 * lamMax) - 2 < fastLevel A n := by linarith
+    have hmul := mul_lt_mul_of_pos_left hstrict hn
+    have hMmul := mul_le_mul_of_nonneg_left hMle hn.le
+    rw [hpen]
+    linarith [hmul, hMmul]
+  exact lt_irrefl _ ((hall n x (N + 1)).trans_lt hgap)
+
+/-- Lebesgue measure of the shell `ε < |y| ≤ ε + δ`. -/
+lemma volume_abs_shell {ε δ : ℝ} (hε : 0 ≤ ε) (hδ : 0 ≤ δ) :
+    volume {y : ℝ | ε < |y| ∧ |y| ≤ ε + δ} = ENNReal.ofReal (2 * δ) := by
+  have hsplit : {y : ℝ | ε < |y| ∧ |y| ≤ ε + δ} =
+      Set.Ioc ε (ε + δ) ∪ Set.Ico (-(ε + δ)) (-ε) := by
+    ext y
+    simp only [Set.mem_setOf_eq, Set.mem_union, Set.mem_Ioc, Set.mem_Ico]
+    constructor
+    · intro hy
+      rcases le_or_gt 0 y with hy0 | hy0
+      · rw [abs_of_nonneg hy0] at hy
+        exact Or.inl hy
+      · rw [abs_of_neg hy0] at hy
+        refine Or.inr ⟨?_, ?_⟩
+        · linarith
+        · linarith
+    · intro hy
+      rcases hy with hy | hy
+      · have hy0 : 0 ≤ y := by linarith [hε]
+        rw [abs_of_nonneg hy0]
+        exact hy
+      · have hy0 : y < 0 := by linarith [hε]
+        rw [abs_of_neg hy0]
+        constructor <;> linarith
+  have hdisj : Disjoint (Set.Ioc ε (ε + δ)) (Set.Ico (-(ε + δ)) (-ε)) := by
+    refine Set.disjoint_left.mpr ?_
+    intro y hy1 hy2
+    linarith [hε, hy1.1, hy2.2]
+  rw [hsplit, measure_union hdisj measurableSet_Ico, Real.volume_Ioc, Real.volume_Ico]
+  have h1 : ε + δ - ε = δ := by ring
+  have h2 : -ε - -(ε + δ) = δ := by ring
+  rw [h1, h2, ← ENNReal.ofReal_add hδ hδ]
+  exact congrArg ENNReal.ofReal (by ring)
+
+/-- One coordinate meets a thin absolute shell with probability at most the
+uniform density ceiling times the shell length. The bound does not depend on
+the coefficient. -/
+lemma designReal_abs_shell_le (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    (β : ℕ → ℝ) (j : ℕ) {ε δ : ℝ} (hε : 0 ≤ ε) (hδ : 0 ≤ δ) :
+    (designLaw β v s w).real {x | ε < |x j| ∧ |x j| ≤ ε + δ} ≤
+      2 * δ * (√(2 * π * (v : ℝ)))⁻¹ := by
+  haveI : ∀ i, IsProbabilityMeasure (coeffLaw β v s w i) :=
+    fun i => coeffLaw_isProbability hs hpos hw β i
+  set shell : Set ℝ := {y | ε < |y| ∧ |y| ≤ ε + δ}
+  have hshell : shell = (fun y : ℝ => |y|) ⁻¹' Set.Ioc ε (ε + δ) := by
+    ext y
+    simp [shell, Set.mem_Ioc]
+  have hmeas : MeasurableSet shell := by
+    rw [hshell]
+    exact measurableSet_Ioc.preimage continuous_abs.measurable
+  have hpre : {x : ℕ → ℝ | ε < |x j| ∧ |x j| ≤ ε + δ} =
+      (fun x => x j) ⁻¹' shell := by
+    ext x
+    simp [shell]
+  have hmapReal : (designLaw β v s w).real ((fun x => x j) ⁻¹' shell) =
+      ((designLaw β v s w).map (fun x => x j)).real shell := by
+    simp only [Measure.real]
+    rw [← Measure.map_apply (measurable_pi_apply j) hmeas]
+  rw [hpre, hmapReal, designLaw, Measure.infinitePi_map_eval (μ := coeffLaw β v s w) j]
+  rw [coeffLaw, shiftedLaplaceGaussMixtureLaw_eq_withDensity hv hs hpos hw (β j)]
+  set c : ℝ := (√(2 * π * (v : ℝ)))⁻¹
+  have hc0 : 0 ≤ c := inv_nonneg.mpr (Real.sqrt_nonneg _)
+  have hvol : volume shell = ENNReal.ofReal (2 * δ) := volume_abs_shell hε hδ
+  have hceil : ∀ z, finiteLaplaceGaussMixture v s w (z - β j) ≤ c :=
+    fun z => finiteLaplaceGaussMixture_le_invSqrt hpos hw (z - β j)
+  simp only [Measure.real]
+  rw [withDensity_apply _ hmeas]
+  have hmono : ∫⁻ z in shell,
+      ENNReal.ofReal (finiteLaplaceGaussMixture v s w (z - β j)) ∂(volume : Measure ℝ) ≤
+      ∫⁻ z in shell, ENNReal.ofReal c ∂(volume : Measure ℝ) := by
+    refine setLIntegral_mono' hmeas fun z _ => ENNReal.ofReal_le_ofReal (hceil z)
+  have hconst : ∫⁻ z in shell, ENNReal.ofReal c ∂(volume : Measure ℝ) =
+      ENNReal.ofReal c * volume shell :=
+    setLIntegral_const shell (ENNReal.ofReal c)
+  have hmul : ENNReal.ofReal c * ENNReal.ofReal (2 * δ) =
+      ENNReal.ofReal (c * (2 * δ)) :=
+    (ENNReal.ofReal_mul hc0).symm
+  have hleInt : ∫⁻ z in shell,
+      ENNReal.ofReal (finiteLaplaceGaussMixture v s w (z - β j)) ∂(volume : Measure ℝ) ≤
+      ENNReal.ofReal (c * (2 * δ)) := by
+    calc
+      ∫⁻ z in shell,
+          ENNReal.ofReal (finiteLaplaceGaussMixture v s w (z - β j)) ∂(volume : Measure ℝ) ≤
+          ∫⁻ z in shell, ENNReal.ofReal c ∂(volume : Measure ℝ) := hmono
+      _ = ENNReal.ofReal c * volume shell := hconst
+      _ = ENNReal.ofReal c * ENNReal.ofReal (2 * δ) := by rw [hvol]
+      _ = ENNReal.ofReal (c * (2 * δ)) := hmul
+  have hto : (∫⁻ z in shell,
+      ENNReal.ofReal (finiteLaplaceGaussMixture v s w (z - β j)) ∂(volume : Measure ℝ)).toReal ≤
+      c * (2 * δ) :=
+    (ENNReal.toReal_mono ENNReal.ofReal_ne_top hleInt).trans_eq
+      (ENNReal.toReal_ofReal (mul_nonneg hc0 (mul_nonneg (by positivity : (0 : ℝ) ≤ 2) hδ)))
+  linarith
+
+lemma measureReal_zeroCoords_avoid_absShell_eq (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    (ε δ : ℝ) (m : ℕ) :
+    (designLaw β v s w).real
+        {x | ∀ i ∈ Finset.range m, ¬ (ε < |x (ι i)| ∧ |x (ι i)| ≤ ε + δ)} =
+      (laplaceGaussMixtureLaw v s w
+        {y | ¬ (ε < |y| ∧ |y| ≤ ε + δ)}).toReal ^ m := by
+  let Q := laplaceGaussMixtureLaw v s w
+  haveI : IsProbabilityMeasure Q := isProbabilityMeasure_laplaceGaussMixtureLaw hs hpos hw
+  haveI : ∀ _i : ℕ, IsProbabilityMeasure Q := fun _ => inferInstance
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  let avoid : Set ℝ := {y | ¬ (ε < |y| ∧ |y| ≤ ε + δ)}
+  have hshell : MeasurableSet {y : ℝ | ε < |y| ∧ |y| ≤ ε + δ} := by
+    have hpre : {y : ℝ | ε < |y| ∧ |y| ≤ ε + δ} =
+        (fun y : ℝ => |y|) ⁻¹' Set.Ioc ε (ε + δ) := by
+      ext y
+      simp [Set.mem_Ioc]
+    rw [hpre]
+    exact measurableSet_Ioc.preimage continuous_abs.measurable
+  have hmeasA : MeasurableSet avoid := hshell.compl
+  have hpush := designLaw_map_zeroExtract hv hs hpos hw hι hzero
+  have hpre : {x | ∀ i ∈ Finset.range m, ¬ (ε < |x (ι i)| ∧ |x (ι i)| ≤ ε + δ)} =
+      zeroExtract ι ⁻¹' Set.pi (Finset.range m : Set ℕ) (fun _ => avoid) := by
+    ext x
+    simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_pi, Finset.mem_coe, zeroExtract,
+      avoid]
+  have hspi : MeasurableSet (Set.pi (Finset.range m : Set ℕ) (fun _ => avoid)) :=
+    MeasurableSet.pi (Finset.countable_toSet _) fun _ _ => hmeasA
+  rw [hpre, Measure.real, ← Measure.map_apply (measurable_zeroExtract ι) hspi, hpush, iidReal]
+  rw [Measure.infinitePi_pi (μ := fun _ : ℕ => Q) (s := Finset.range m)
+      (t := fun _ => avoid) (fun _ _ => hmeasA), Finset.prod_const, Finset.card_range,
+      ENNReal.toReal_pow]
+
+/-- The event that `|x jStar| > 1/nScale` and each of the first `m` zero
+coordinates is at most `1/nScale` or strictly above `|x jStar|` has probability
+tending to `0` as `m → ∞`. A thin shell above `1/nScale` is small by the
+density ceiling. Above that shell, every zero must miss a fixed interval of
+positive centered mass. The coordinate values are not conditioned on a slab. -/
+theorem tendsto_measureReal_activeGapAvoid (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    (jStar : ℕ) {nScale : ℝ} (hnScale : 0 < nScale) :
+    Tendsto (fun m => (designLaw β v s w).real
+        {x | 1 / nScale < |x jStar| ∧
+          ∀ i ∈ Finset.range m,
+            |x (ι i)| ≤ 1 / nScale ∨ |x jStar| < |x (ι i)|})
+      atTop (𝓝 0) := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  let Q := laplaceGaussMixtureLaw v s w
+  haveI : IsProbabilityMeasure Q := isProbabilityMeasure_laplaceGaussMixtureLaw hs hpos hw
+  set ε : ℝ := 1 / nScale
+  have hε : 0 < ε := div_pos one_pos hnScale
+  set c : ℝ := (√(2 * π * (v : ℝ)))⁻¹
+  have hc0 : 0 ≤ c := inv_nonneg.mpr (Real.sqrt_nonneg _)
+  refine Metric.tendsto_atTop.mpr ?_
+  intro η hη
+  have hhalf : 0 < η / 2 := half_pos hη
+  set δ : ℝ := η / (2 * (2 * c + 1))
+  have hδ : 0 < δ := by
+    have hden : 0 < 2 * (2 * c + 1) := by positivity
+    exact div_pos hη hden
+  have hshellLt : 2 * δ * c < η / 2 := by
+    have hden1 : (2 * c + 1) ≠ 0 := by positivity
+    have hden2 : (2 * (2 * c + 1)) ≠ 0 := by positivity
+    have hrewrite : 2 * δ * c = η * c / (2 * c + 1) := by
+      rw [eq_div_iff hden1]
+      unfold δ
+      have hmul : η / (2 * (2 * c + 1)) * (2 * (2 * c + 1)) = η :=
+        div_mul_cancel₀ η hden2
+      calc
+        2 * (η / (2 * (2 * c + 1))) * c * (2 * c + 1)
+            = η / (2 * (2 * c + 1)) * (2 * (2 * c + 1)) * c := by ring
+        _ = η * c := by rw [hmul]
+    rw [hrewrite, div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * c + 1)]
+    nlinarith
+  have hshellLe := designReal_abs_shell_le hv hs hpos hw β jStar
+    (ε := ε) (δ := δ) hε.le hδ.le
+  set shell : Set ℝ := {y | ε < |y| ∧ |y| ≤ ε + δ}
+  set avoid : Set ℝ := {y | ¬ (ε < |y| ∧ |y| ≤ ε + δ)}
+  have hbox : Set.Icc (ε + δ / 2) (ε + δ) ⊆ shell := by
+    intro y hy
+    have hy0 : 0 ≤ y := by linarith [hε.le, hy.1]
+    change ε < |y| ∧ |y| ≤ ε + δ
+    rw [abs_of_nonneg hy0]
+    exact ⟨by linarith [hy.1, hδ], hy.2⟩
+  have hboxPos : 0 < Q (Set.Icc (ε + δ / 2) (ε + δ)) :=
+    laplaceGaussMixtureLaw_Icc_pos hv hs hpos hw (by linarith : ε + δ / 2 < ε + δ)
+  have hshellPos : 0 < Q shell := lt_of_lt_of_le hboxPos (measure_mono hbox)
+  have hshellMeas : MeasurableSet shell := by
+    have hpre : shell = (fun y : ℝ => |y|) ⁻¹' Set.Ioc ε (ε + δ) := by
+      ext y
+      simp [shell, Set.mem_Ioc]
+    rw [hpre]
+    exact measurableSet_Ioc.preimage continuous_abs.measurable
+  have havoidReal : Q.real avoid = 1 - Q.real shell := by
+    have hcompl : avoid = shellᶜ := by
+      ext y
+      simp [avoid, shell]
+    rw [hcompl, measureReal_compl hshellMeas]
+    simp [measureReal_def, measure_univ]
+  have hshellReal : 0 < Q.real shell :=
+    ENNReal.toReal_pos hshellPos.ne' (measure_ne_top _ _)
+  have hρlt : Q.real avoid < 1 := by
+    rw [havoidReal]
+    have hle : Q.real shell ≤ 1 := by
+      have hmono : Q shell ≤ 1 := by
+        rw [← measure_univ (μ := Q)]
+        exact measure_mono (subset_univ shell)
+      simpa [measureReal_def] using
+        ENNReal.toReal_mono (by simp : (1 : ℝ≥0∞) ≠ ⊤) hmono
+    linarith
+  have hρ0 : 0 ≤ Q.real avoid := ENNReal.toReal_nonneg
+  obtain ⟨m0, hm0⟩ := (Metric.tendsto_atTop.mp
+    (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρlt)) (η / 2) hhalf
+  refine ⟨m0, fun m hm => ?_⟩
+  have hpow : (Q avoid).toReal ^ m < η / 2 := by
+    have hdist := hm0 m hm
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (pow_nonneg hρ0 _)] at hdist
+    simpa [measureReal_def] using hdist
+  set Aset : Set (ℕ → ℝ) := {x | ε < |x jStar| ∧ |x jStar| ≤ ε + δ}
+  set Cset : Set (ℕ → ℝ) :=
+    {x | ∀ i ∈ Finset.range m, ¬ (ε < |x (ι i)| ∧ |x (ι i)| ≤ ε + δ)}
+  set Fset : Set (ℕ → ℝ) :=
+    {x | ε < |x jStar| ∧
+      ∀ i ∈ Finset.range m, |x (ι i)| ≤ ε ∨ |x jStar| < |x (ι i)|}
+  have hsub : Fset ⊆ Aset ∪ Cset := by
+    intro x hx
+    by_cases hA : |x jStar| ≤ ε + δ
+    · left
+      exact ⟨hx.1, hA⟩
+    · right
+      intro i hi hshelli
+      have hord : |x (ι i)| < |x jStar| :=
+        lt_of_le_of_lt hshelli.2 (lt_of_not_ge hA)
+      have hbad : ¬ (|x (ι i)| ≤ ε ∨ |x jStar| < |x (ι i)|) := by
+        refine not_or.mpr ⟨?_, ?_⟩
+        · exact not_le.mpr hshelli.1
+        · exact not_lt.mpr hord.le
+      exact hbad (hx.2 i hi)
+  have hAle : (designLaw β v s w).real Aset ≤ 2 * δ * c := by
+    simpa [Aset, ε, shell, c] using hshellLe
+  have hCeq := measureReal_zeroCoords_avoid_absShell_eq hv hs hpos hw hι hzero ε δ m
+  have hF0 : 0 ≤ (designLaw β v s w).real Fset := measureReal_nonneg
+  have hFle : (designLaw β v s w).real Fset ≤
+      (designLaw β v s w).real Aset + (designLaw β v s w).real Cset := by
+    calc
+      (designLaw β v s w).real Fset ≤ (designLaw β v s w).real (Aset ∪ Cset) :=
+        measureReal_mono hsub (measure_ne_top _ _)
+      _ ≤ (designLaw β v s w).real Aset + (designLaw β v s w).real Cset :=
+        measureReal_union_le _ _
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hF0]
+  have hCpow : (designLaw β v s w).real Cset = (Q avoid).toReal ^ m := by
+    have hset : (designLaw β v s w).real Cset =
+        (designLaw β v s w).real
+          {x | ∀ i ∈ Finset.range m, ¬ (ε < |x (ι i)| ∧ |x (ι i)| ≤ ε + δ)} := rfl
+    have hav : (Q avoid).toReal =
+        (laplaceGaussMixtureLaw v s w {y | ¬ (ε < |y| ∧ |y| ≤ ε + δ)}).toReal := by
+      simp [Q, avoid]
+    rw [hset, hCeq, hav]
+  linarith
+
+/-- The median fast penalty covers the first `n` zero coordinates and excludes
+one nonzero coefficient with probability tending to `0` when the window length
+tends to infinity. Exclusion with the fast cap forces the active coordinate
+past `fastLevel`. Otherwise that coordinate lies at most at the median and
+strictly above `1/nScale`, and every extracted zero inside the window is at
+most `1/nScale` or strictly larger than it. The second event tends to `0` as
+the number of zeros grows. The values are not conditioned on a slab. The
+penalty is not given `jStar`. -/
+theorem tendsto_measureReal_growingMedFastPenalty_sep (hv : v ≠ 0) (hs : s.Nonempty)
+    (hpos : ∀ lam ∈ s, 0 < lam) {w : ℝ → ℝ} (hw : isProbWeight s w)
+    {β : ℕ → ℝ} {ι : ℕ → ℕ} (hι : Function.Injective ι) (hzero : ∀ i, β (ι i) = 0)
+    {jStar : ℕ} (hj : β jStar ≠ 0) {nScale : ℝ} (hnScale : 0 < nScale)
+    {A : ℝ} (hA : 0 ≤ A) {N : ℕ → ℕ} (hN : Tendsto N atTop atTop) :
+    Tendsto (fun n => (designLaw β v s w).real
+        {x | (∀ i ∈ Finset.range n,
+            nScale * |x (ι i)| ≤
+              growingMedFastPenalty nScale A n (N n) x (ι i)) ∧
+          growingMedFastPenalty nScale A n (N n) x jStar < nScale * |x jStar|})
+      atTop (𝓝 0) := by
+  haveI : ∀ j, IsProbabilityMeasure (coeffLaw β v s w j) :=
+    fun j => coeffLaw_isProbability hs hpos hw β j
+  haveI : IsProbabilityMeasure (designLaw β v s w) := by
+    unfold designLaw
+    infer_instance
+  have hgap := tendsto_measureReal_activeGapAvoid hv hs hpos hw hι hzero jStar hnScale
+  have htail := tendsto_measureReal_coord_abs_gt (v := v) hs hpos hw β jStar
+  set ε : ℝ := 1 / nScale
+  have hε : 0 < ε := div_pos one_pos hnScale
+  refine Metric.tendsto_atTop.mpr ?_
+  intro η hη
+  have hhalf : 0 < η / 2 := half_pos hη
+  obtain ⟨m, hm⟩ := (Metric.tendsto_atTop.mp hgap) (η / 2) hhalf
+  obtain ⟨T, hT⟩ := (Metric.tendsto_atTop.mp htail) (η / 2) hhalf
+  have hwin := eventually_window_covers_prefix (ι := ι) hN m
+  rcases eventually_atTop.mp hwin with ⟨n0, hn0⟩
+  refine ⟨max (max n0 m) T, fun n hn => ?_⟩
+  have hn0' : n0 ≤ n := le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hn)
+  have hm' : m ≤ n := le_trans (le_max_right _ _) (le_trans (le_max_left _ _) hn)
+  have hTn : T ≤ n := le_trans (le_max_right _ _) hn
+  have hcover : ∀ i ∈ Finset.range m, ι i ≤ N n := hn0 n hn0'
+  have hlevel : (T : ℝ) ≤ fastLevel A n := by
+    have hcast : (T : ℝ) ≤ (n : ℝ) := by exact_mod_cast hTn
+    have hA1 : (1 : ℝ) ≤ A + 1 := by linarith
+    have hsq : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) ^ 2 := by nlinarith
+    have hmul : ((n : ℝ) + 1) ^ 2 ≤ ((n : ℝ) + 1) ^ 2 * (A + 1) := by
+      have hnn : 0 ≤ ((n : ℝ) + 1) ^ 2 := by positivity
+      simpa [mul_one] using mul_le_mul_of_nonneg_left hA1 hnn
+    unfold fastLevel
+    linarith
+  set Sep : Set (ℕ → ℝ) :=
+    {x | (∀ i ∈ Finset.range n,
+        nScale * |x (ι i)| ≤ growingMedFastPenalty nScale A n (N n) x (ι i)) ∧
+      growingMedFastPenalty nScale A n (N n) x jStar < nScale * |x jStar|}
+  set Fset : Set (ℕ → ℝ) :=
+    {x | ε < |x jStar| ∧
+      ∀ i ∈ Finset.range m, |x (ι i)| ≤ ε ∨ |x jStar| < |x (ι i)|}
+  have hsub : Sep ⊆ {x | (T : ℝ) < |x jStar|} ∪ Fset := by
+    intro x hx
+    by_cases hbig : (T : ℝ) < |x jStar|
+    · left
+      exact hbig
+    · right
+      have habs : |x jStar| ≤ (T : ℝ) := not_lt.mp hbig
+      have hleFast : |x jStar| ≤ fastLevel A n := habs.trans hlevel
+      have hsmall : growingMedSmall (N n) x jStar := by
+        by_contra hnot
+        have hpen := growingMedFastPenalty_of_not_small (nScale := nScale) (A := A)
+          (n := n) (N := N n) (x := x) (j := jStar) hnot
+        have hexcl := hx.2
+        rw [hpen] at hexcl
+        have hmul := mul_le_mul_of_nonneg_left hleFast hnScale.le
+        linarith
+      refine ⟨?_, ?_⟩
+      · have hpen := growingMedFastPenalty_of_small (nScale := nScale) (A := A)
+          (n := n) (N := N n) (x := x) hsmall
+        have hexcl := hx.2
+        rw [hpen] at hexcl
+        exact (div_lt_iff₀ hnScale).mpr (by simpa [mul_comm] using hexcl)
+      · intro i hi
+        by_contra hbad
+        push_neg at hbad
+        have hi' : i ∈ Finset.range n :=
+          mem_range.mpr (lt_of_lt_of_le (mem_range.mp hi) hm')
+        have hιle : ι i ≤ N n := hcover i hi
+        have habsz : |x (ι i)| ≤ |x jStar| := hbad.2
+        have hsm : growingMedSmall (N n) x (ι i) := ⟨hιle, habsz.trans hsmall.2⟩
+        have hpen := growingMedFastPenalty_of_small (nScale := nScale) (A := A)
+          (n := n) (N := N n) (x := x) (j := ι i) hsm
+        have hcov := hx.1 i hi'
+        rw [hpen] at hcov
+        have hleε : |x (ι i)| ≤ ε :=
+          (le_div_iff₀ hnScale).mpr (by simpa [mul_comm] using hcov)
+        exact not_lt_of_ge hleε hbad.1
+  have hsepLe := measureReal_mono (μ := designLaw β v s w) hsub (measure_ne_top _ _)
+  have hunion := measureReal_union_le (μ := designLaw β v s w)
+    {x | (T : ℝ) < |x jStar|} Fset
+  have hTailε : (designLaw β v s w).real {x | (T : ℝ) < |x jStar|} < η / 2 := by
+    have hdist := hT T le_rfl
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hdist
+    exact hdist
+  have hGapε : (designLaw β v s w).real Fset < η / 2 := by
+    have hdist := hm m le_rfl
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hdist
+    simpa [Fset, ε] using hdist
+  have hsep0 : 0 ≤ (designLaw β v s w).real Sep := measureReal_nonneg
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hsep0]
+  linarith
 
 end
 
