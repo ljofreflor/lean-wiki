@@ -1,0 +1,20 @@
+import LeanWikiLib.Statistics.GammaExpEMOracleCLT
+
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.gdpWeight_eq_gammaEmWeight
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.hStep_quad
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.hObj_le_hStep
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.hObj_lt_hStep
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.jointObj_le_emStep
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.emStep_oracle
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.nullStart_oracle
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.nullStart_oracle_bias
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.nullStart_support_eq
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.nullStart_snd_le
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.nullStart_zero_imp
+#print axioms LeanWikiLib.Shrinkage.GammaExpEM.emIter_abs_ge_of_large
+#print axioms LeanWikiLib.Statistics.GammaExpEMOracle.oracleConditions_of_noise
+#print axioms LeanWikiLib.Statistics.GammaExpEMOracle.tendsto_prob_nullStart_oracle
+#print axioms LeanWikiLib.Statistics.GammaExpEMOracleCLT.measurable_emIter_noise
+#print axioms LeanWikiLib.Statistics.GammaExpEMOracleCLT.map_scaled_noise_eq_stdGaussian
+#print axioms LeanWikiLib.Statistics.GammaExpEMOracleCLT.measurable_scaledActiveError
+#print axioms LeanWikiLib.Statistics.GammaExpEMOracleCLT.tendsto_law_scaledActiveError

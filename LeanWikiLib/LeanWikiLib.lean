@@ -36,6 +36,7 @@ import LeanWikiLib.Shrinkage.GDP.Normalize
 import LeanWikiLib.Shrinkage.LogPenalty
 import LeanWikiLib.Shrinkage.LogPenaltyEnvelope
 import LeanWikiLib.Shrinkage.EmWeight
+import LeanWikiLib.Shrinkage.GammaExpEM
 import LeanWikiLib.Shrinkage.NormalExpGamma
 import LeanWikiLib.Shrinkage.BaLasso
 import LeanWikiLib.Shrinkage.InversePrior
@@ -59,4 +60,5 @@ import LeanWikiLib.MeasureTheory.GeneralizedMomentSets
 
 import LeanWikiLib.Probability.GaussianMax
 import LeanWikiLib.Probability.BorelCantelliSelection
-
+import LeanWikiLib.Statistics.GammaExpEMOracle
+import LeanWikiLib.Statistics.GammaExpEMOracleCLT
