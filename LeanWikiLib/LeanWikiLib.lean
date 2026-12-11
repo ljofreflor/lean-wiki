@@ -10,6 +10,7 @@ import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint
 import LeanWikiLib.Optimization.AdaptiveLasso
 import LeanWikiLib.Optimization.WeightedLasso
 import LeanWikiLib.Optimization.WeightedLassoFinite
+import LeanWikiLib.Optimization.WeightedLassoDesign
 import LeanWikiLib.Optimization.WeightedLassoStability
 import LeanWikiLib.Optimization.EmArgminClosed
 import LeanWikiLib.Optimization.KKTMargins
@@ -37,6 +38,7 @@ import LeanWikiLib.Shrinkage.LogPenalty
 import LeanWikiLib.Shrinkage.LogPenaltyEnvelope
 import LeanWikiLib.Shrinkage.EmWeight
 import LeanWikiLib.Shrinkage.GammaExpEM
+import LeanWikiLib.Shrinkage.GammaExpEMDesign
 import LeanWikiLib.Shrinkage.NormalExpGamma
 import LeanWikiLib.Shrinkage.BaLasso
 import LeanWikiLib.Shrinkage.InversePrior
@@ -62,3 +64,4 @@ import LeanWikiLib.Probability.GaussianMax
 import LeanWikiLib.Probability.BorelCantelliSelection
 import LeanWikiLib.Statistics.GammaExpEMOracle
 import LeanWikiLib.Statistics.GammaExpEMOracleCLT
+import LeanWikiLib.Statistics.GammaExpEMDesignOracle

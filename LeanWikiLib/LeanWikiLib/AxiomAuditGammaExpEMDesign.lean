@@ -1,0 +1,25 @@
+import LeanWikiLib.Statistics.GammaExpEMDesignOracle
+
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.wlObj_gap
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.isMin_of_wlKKT
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.eq_of_wlKKT_strict
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.injOnSupp_of_restrictedEig
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.exists_normalEq
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.normalEq_sq_bounds
+#print axioms LeanWikiLib.Optimization.WeightedLassoDesign.normalEq_cross_eq
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.jointObjGen_le_of_surrogate
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.jointObjGen_le_designEMStep
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.oracle_score_zero
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.oracleError_bounds
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.correction_bounds
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.pdw_step
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.designEMStep_region
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.designEMStep_nullStart
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.designEM_trajectory_oracle
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMDesign.exists_designEM_trajectory
+#print axioms LeanWikiLib.Statistics.GammaExpEMDesignOracle.lin_abs_tail
+#print axioms LeanWikiLib.Statistics.GammaExpEMDesignOracle.prob_noise_good_ge
+#print axioms LeanWikiLib.Statistics.GammaExpEMDesignOracle.prob_designEMOracleEvent_ge
+#print axioms LeanWikiLib.Statistics.GammaExpEMDesignOracle.tendsto_prob_designEMOracleEvent
+#print axioms LeanWikiLib.Statistics.GammaExpEMDesignOracle.tendsto_law_of_close
+#print axioms LeanWikiLib.Statistics.GammaExpEMDesignOracle.tendsto_law_designEM_of_oracle
