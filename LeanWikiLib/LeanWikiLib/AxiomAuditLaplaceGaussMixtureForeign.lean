@@ -1,0 +1,17 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceGaussMixtureForeign
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_laplaceRateKernel_char
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.charFun_laplaceMixtureLaw
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.charFun_laplaceGaussMixtureLaw_ne_zero
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.map_sub_indepPilot_eq_centered_iff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.map_sub_const_eq_centered_iff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendstoInDistribution_sub_pilot
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.map_obs_sub_const
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.map_obs_sub_const_eq_centered_iff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.not_tendstoInDistribution_sub_pilot_centered
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.iidReal_foreignPilot_limit_ne_centered

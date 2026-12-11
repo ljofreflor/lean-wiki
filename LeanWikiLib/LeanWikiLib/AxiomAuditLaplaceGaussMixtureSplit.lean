@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.LaplaceGaussMixtureSplit
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.splitPilot_update_head
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.not_splitPilot_eq_coord
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.heldOut_ne_self_center
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.ae_tendsto_splitPilot_centered
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.ae_tendsto_splitPilot_shifted
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.not_ae_const_coord_tendsto_coeff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.map_coord_sub_coeff
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_splitPilot_away
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendstoInDistribution_heldOut_splitPilot
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.map_crossHeldOut_limit
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.crossHeldOut_limit_ne_centered
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendstoInDistribution_crossHeldOut
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_convSampleNpmle_of_splitPilot

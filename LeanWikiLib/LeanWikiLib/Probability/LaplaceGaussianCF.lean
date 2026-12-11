@@ -23,9 +23,10 @@ E[cos(√n Z)] = e^{-1/2} [ η L²/(L²+n) + (1-η) H²/(H²+n) ].
 ```
 
 This module records the **algebraic** two-point mixture formula under the
-standard Laplace CF identity `φ_β(u) = λ²/(λ²+u²)`, without yet formalizing the
-integral representation of the normal–Laplace kernel. It is the analytic
-comparison engine for authentic marginal learning rates.
+standard Laplace CF identity `φ_β(u) = λ²/(λ²+u²)`. The integral representation
+of one Laplace kernel is `integral_laplaceRateKernel_char` in
+`LaplaceGaussMixtureForeign`. It is the analytic comparison engine for
+authentic marginal learning rates.
 -/
 
 namespace LeanWikiLib.Probability.LaplaceGaussianCF
