@@ -77,4 +77,4 @@ The β-step is a relation (`IsDesignEMStep`), not a chosen minimizer. The theore
 
 ## Status
 
-**Proved in Lean** (local compile and axiom audit, 2026-12-11). Remote CI is pending until the PR on lean-wiki #8 runs.
+**Proved in Lean** (local compile and axiom audit, 2026-12-11; remote CI "Lean proof verification" passed on PR #10, run 48873681805).
