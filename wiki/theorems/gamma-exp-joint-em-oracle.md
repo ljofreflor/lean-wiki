@@ -85,7 +85,7 @@ The probability spaces `Fin p_k → ℝ` change with `k`, so the proof does not 
 
 ## Status
 
-Deterministic core, Theorem A and the CLT are **proved in Lean** and audited locally. Theorems B, C and D, the §9 contraction and the GDP marginal identity are analytic only (pending formalization).
+Deterministic core, Theorem A and the CLT are **proved in Lean**: audited locally, and remotely verified by CI run 48831925248 on PR #7 ("Axiom audit passed: 2274 LeanWikiLib declarations"). Theorems B, C and D, the §9 contraction and the GDP marginal identity are analytic only (pending formalization).
 
 ## Links
 
