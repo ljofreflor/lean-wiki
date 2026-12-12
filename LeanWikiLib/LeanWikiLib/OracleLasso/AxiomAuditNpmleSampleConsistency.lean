@@ -1,0 +1,7 @@
+import LeanWikiLib.OracleLasso.NpmleSampleConsistency
+
+#print axioms OracleLasso.NpmleSampleConsistency.simplex_l1_net
+#print axioms OracleLasso.NpmleSampleConsistency.empiricalLog_slln
+#print axioms OracleLasso.NpmleSampleConsistency.empiricalTrunc_slln
+#print axioms OracleLasso.NpmleSampleConsistency.popLogLik_gap_of_unique
+#print axioms OracleLasso.NpmleSampleConsistency.sampleMax_close_in_probability

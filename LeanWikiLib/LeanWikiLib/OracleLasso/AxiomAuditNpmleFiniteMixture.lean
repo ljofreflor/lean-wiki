@@ -1,0 +1,7 @@
+import LeanWikiLib.OracleLasso.NpmleFiniteMixture
+
+#print axioms OracleLasso.NpmleFiniteMixture.arbitraryFiniteLaplaceMixer_identified
+#print axioms OracleLasso.NpmleFiniteMixture.fixedGrid_weights_identified
+#print axioms OracleLasso.NpmleFiniteMixture.scaled_density_vanishes_below_slowest
+#print axioms OracleLasso.NpmleFiniteMixture.slowest_rate_mass_from_tail
+#print axioms OracleLasso.NpmleFiniteMixture.scaled_density_diverges_above_slowest

@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import LeanWikiLib.OracleLasso.NpmleGaussConvLocation
+
+#print axioms OracleLasso.NpmleGaussConvLocation.convLog_location_lipschitz
+#print axioms OracleLasso.NpmleGaussConvLocation.empirical_shift_modulus
+#print axioms OracleLasso.NpmleGaussConvLocation.sampleMean_tendsto_zero
+#print axioms OracleLasso.NpmleGaussConvLocation.sampleMean_tendsto_coeff
+#print axioms OracleLasso.NpmleGaussConvLocation.centerByMean_sum_zero
+#print axioms OracleLasso.NpmleGaussConvLocation.one_observation_center_not_iid
+#print axioms OracleLasso.NpmleGaussConvLocation.center_at_pooled_barycenter_eq_centered_iff
+#print axioms OracleLasso.NpmleGaussConvLocation.pooled_barycenter_ne_left
+#print axioms OracleLasso.NpmleGaussConvLocation.pooled_barycenter_ne_right
+#print axioms OracleLasso.NpmleGaussConvLocation.pooledSampleMean_tendsto_barycenter
+#print axioms OracleLasso.NpmleGaussConvLocation.not_tendsto_pooledSampleMean_left
+#print axioms OracleLasso.NpmleGaussConvLocation.not_tendsto_pooledSampleMean_right
+#print axioms OracleLasso.NpmleGaussConvLocation.estimatedCenter_npmle_close_in_probability

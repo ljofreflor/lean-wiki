@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import LeanWikiLib.OracleLasso.NpmleGaussConvSplit
+
+#print axioms OracleLasso.NpmleGaussConvSplit.splitPilot_ignores_heldOut
+#print axioms OracleLasso.NpmleGaussConvSplit.splitPilot_not_heldOut_coord
+#print axioms OracleLasso.NpmleGaussConvSplit.heldOut_ne_self_center
+#print axioms OracleLasso.NpmleGaussConvSplit.splitPilot_tendsto_zero
+#print axioms OracleLasso.NpmleGaussConvSplit.splitPilot_tendsto_coeff
+#print axioms OracleLasso.NpmleGaussConvSplit.splitPilot_error_in_probability
+#print axioms OracleLasso.NpmleGaussConvSplit.oneCoord_not_consistent_location
+#print axioms OracleLasso.NpmleGaussConvSplit.heldOut_limit_law_centered
+#print axioms OracleLasso.NpmleGaussConvSplit.heldOut_tendstoInDistribution_centered
+#print axioms OracleLasso.NpmleGaussConvSplit.crossHeldOut_limit_law_gap
+#print axioms OracleLasso.NpmleGaussConvSplit.crossHeldOut_limit_ne_centered
+#print axioms OracleLasso.NpmleGaussConvSplit.crossHeldOut_tendstoInDistribution_gap
+#print axioms OracleLasso.NpmleGaussConvSplit.splitCenter_npmle_close_in_probability

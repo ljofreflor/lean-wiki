@@ -1,0 +1,7 @@
+import LeanWikiLib.OracleLasso.OracleTransferOp
+import LeanWikiLib.OracleLasso.PriorSensitivity
+import LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv
+
+#print axioms OracleLasso.OracleTransferOp.tendsto_prob_supportEq_of_tendsto_prob_uniformError
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv.finiteWeight_lipschitz
+#print axioms OracleLasso.PriorSensitivity.finiteEmWeight_lipschitz
