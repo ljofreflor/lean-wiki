@@ -11,6 +11,7 @@ import LeanWikiLib.Optimization.AdaptiveLasso
 import LeanWikiLib.Optimization.WeightedLasso
 import LeanWikiLib.Optimization.WeightedLassoFinite
 import LeanWikiLib.Optimization.WeightedLassoDesign
+import LeanWikiLib.Optimization.WeightedLassoDuality
 import LeanWikiLib.Optimization.WeightedLassoStability
 import LeanWikiLib.Optimization.EmArgminClosed
 import LeanWikiLib.Optimization.KKTMargins

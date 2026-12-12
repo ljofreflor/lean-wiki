@@ -1,0 +1,13 @@
+import LeanWikiLib.Optimization.WeightedLassoDuality
+
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.sum_mulVec_mul
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.corr_sub
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.sum_sub_sq
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_eq
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_nonneg
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.dualFeasible_resid
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_resid_eq_zero
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.dual_dist_sq_le
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.gapSafe_screen
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.sq_mulVec_sub_le
+#print axioms LeanWikiLib.Optimization.WeightedLassoDuality.certified_step
