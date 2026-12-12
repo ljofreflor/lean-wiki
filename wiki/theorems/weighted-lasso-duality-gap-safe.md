@@ -4,7 +4,7 @@
 **Lean:** `LeanWikiLib.Optimization.WeightedLassoDuality` (builds on `LeanWikiLib.Optimization.WeightedLassoDesign`)  
 **Audit:** `LeanWikiLib/AxiomAuditWeightedLassoDuality.lean` (11 declarations; only `propext`, `Classical.choice`, `Quot.sound`)  
 **Issue:** lean-wiki #19 (linked research issue: glm-oracle #14)  
-**Literature:** the Gap Safe rules of Fercoq, Gramfort and Salmon (2015) and Ndiaye, Fercoq, Gramfort and Salmon (2017, JMLR 18(128)). They state the rule for the unweighted LASSO and related problems. This page proves the weighted version from first principles. It does not depend on these papers, which have not been ingested into LeanWiki; verify the bibliographic metadata before citing them in a manuscript.
+**Literature:** Ndiaye, Fercoq, Gramfort and Salmon, *Gap Safe screening rules for sparsity enforcing penalties*, JMLR 18(128):1–33, 2017 (arXiv 1611.05780; metadata checked on jmlr.org). The paper states the rule for the unweighted Lasso and GLMs. This page proves the weighted version from first principles and does not depend on the paper. The paper has not been ingested into LeanWiki.
 
 ## Setting
 
