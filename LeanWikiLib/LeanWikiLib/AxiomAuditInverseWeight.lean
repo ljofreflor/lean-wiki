@@ -1,0 +1,23 @@
+import LeanWikiLib.Analysis.LaplaceTransform.InverseWeight
+
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.lapMom_zero
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.hasDerivAt_lapMom
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.lapMom_pos
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.emWeight_eq_neg_deriv_deriv_div_deriv
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.hasDerivAt_emWeight
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.lapMom_two_sq_le
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.emWeight_deriv_nonpos
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.exists_lapMom_one_eq_mul_of_emWeight_eq
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.laplaceTransform_withDensity_sbDens
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.restrict_Ioi_eq_withDensity_inv
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.restrict_Ioi_eq_smul_of_emWeight_eq
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.integral_Ioi_mul_exp
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.integral_Ioi_lapMom_one
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.integral_Ioi_zero_lapMom_one
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.tendsto_extLaplace_nhdsGT_zero
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.extWeight_eq_emWeight
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.extLaw_classification
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.isCompletelyMonotoneOnIoi_lapMom_one
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.integrableOn_lapMom_one
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.exists_lapMom_one_eq_of_completelyMonotone
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.emWeight_admissible_iff

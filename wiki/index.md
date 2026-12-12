@@ -78,6 +78,7 @@
 | [thm:weighted-lasso-duality-gap-safe](theorems/weighted-lasso-duality-gap-safe.md) | Weighted LASSO duality: gap identity, strong duality, dual distance ≤ 2·gap, Gap Safe screening, certified inexact solutions under a restricted eigenvalue | **proved in Lean** |
 | [thm:gamma-exp-joint-em-highdim-oracle](theorems/gamma-exp-joint-em-highdim-oracle.md) | Gamma–Exp joint EM (a ≥ 0, incl. improper a = 0) when p ≫ n: null start (0, p/c) absorbing, generalized region and entry from (0, L) with √(n log p) ≪ L ≪ min(n b₀, p), intrinsic start √(T‖Xᵀy‖∞)/(a+1) | **proved in Lean**; entry needs irrepresentability |
 | [thm:improper-gamma-exp-posterior-propriety](theorems/improper-gamma-exp-posterior-propriety.md) | Improper a = 0 Laplace–Gamma–Exp hierarchy: posterior proper iff no zero column of X (any n, p, rank); flat or dH/H hyperpriors on H give infinite evidence | **proved in Lean** |
+| [thm:inverse-laplace-em-weight](theorems/inverse-laplace-em-weight.md) | Inverse Laplace characterization of the EM weight: uniqueness up to scale, boundary atom at infinite rate, admissibility iff (completely monotone, integrable `exp(−∫w)`) | **proved in Lean** |
 
 ## Techniques
 
