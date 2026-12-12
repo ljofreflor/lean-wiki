@@ -1,0 +1,7 @@
+import LeanWikiLib.OracleLasso.EmFixedPoint
+import LeanWikiLib.OracleLasso.BetaMin
+import LeanWikiLib.OracleLasso.EmSupportIdentification
+
+#print axioms OracleLasso.EmFixedPoint.em_limit_is_weighted_abs_min
+#print axioms OracleLasso.BetaMin.no_false_neg_of_beta_min
+#print axioms OracleLasso.EmSupportIdentification.finite_support_id_of_geometric

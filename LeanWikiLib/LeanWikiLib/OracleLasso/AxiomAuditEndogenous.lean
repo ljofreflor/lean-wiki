@@ -1,0 +1,11 @@
+import LeanWikiLib.OracleLasso.EmIterateSupport
+import LeanWikiLib.OracleLasso.EmWeightBridge
+import LeanWikiLib.OracleLasso.EmContractivity
+import LeanWikiLib.OracleLasso.PriorSensitivity
+import LeanWikiLib.Optimization.ScoreGap
+
+#print axioms OracleLasso.EmIterateSupport.eventually_support_eq_of_emCoord_contraction
+#print axioms OracleLasso.EmWeightBridge.eventually_support_eq_of_coef_tendsto
+#print axioms OracleLasso.EmContractivity.tendsto_emCoord_iterate
+#print axioms OracleLasso.PriorSensitivity.rate_gap_lt_of_stability_budget
+#print axioms LeanWikiLib.Optimization.ScoreGap.inactive_feasibility_of_crossBlock_and_weight_pert

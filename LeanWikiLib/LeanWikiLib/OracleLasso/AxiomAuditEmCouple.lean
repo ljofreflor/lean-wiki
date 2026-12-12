@@ -1,0 +1,8 @@
+import LeanWikiLib.OracleLasso.EmCouple
+
+#print axioms OracleLasso.EmCouple.emCoupleTwoPoint_lipschitz
+#print axioms OracleLasso.EmCouple.emCoupleTwoPoint_is_contraction
+#print axioms OracleLasso.EmCouple.emCoupleTwoPoint_abs_eq_emCoord
+#print axioms OracleLasso.EmCouple.emCoordLip_lt_one_of_emCoupleLip_lt_one
+#print axioms OracleLasso.EmCouple.existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone
+#print axioms OracleLasso.EmCouple.truncatedConeFixedPointExistenceObligation_holds

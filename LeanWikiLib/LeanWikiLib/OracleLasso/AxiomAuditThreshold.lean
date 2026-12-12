@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import LeanWikiLib.OracleLasso.EndogenousBetaMin
+import LeanWikiLib.OracleLasso.EndogenousSeparationGaussian
+import LeanWikiLib.OracleLasso.BoundedWeightImpossibility
+import LeanWikiLib.OracleLasso.MonotoneThresholdEM
+
+/-!
+Axiom audit for thresholding / impossibility cores from this iteration.
+-/
+
+#print axioms OracleLasso.EndogenousBetaMin.hardThreshold_support_eq_of_separation
+#print axioms OracleLasso.EndogenousBetaMin.active_margin_of_betaMin_estimation
+#print axioms OracleLasso.EndogenousBetaMin.exactSupportSeparation_of_betaMin_and_inactiveMax
+#print axioms OracleLasso.EndogenousBetaMin.tendsto_prob_inter_of_tendsto_one_measurable
+#print axioms OracleLasso.EndogenousBetaMin.endogenousSeparation_of_inactive_active_events
+#print axioms OracleLasso.EndogenousBetaMin.tendsto_prob_active_margin_of_estimation
+#print axioms OracleLasso.EndogenousBetaMin.tendsto_prob_inactive_control_of_noise_cutoff
+#print axioms OracleLasso.EndogenousBetaMin.exactSupportSeparation_of_uniform_pilot_error
+#print axioms OracleLasso.EndogenousBetaMin.endogenousSeparationGoal_of_inactive_active
+#print axioms OracleLasso.EndogenousBetaMin.tendsto_prob_exactSeparation_of_pilot_error
+#print axioms OracleLasso.EndogenousBetaMin.endogenousSeparationGoal_of_pilot_error_threshold
+#print axioms OracleLasso.EndogenousSeparationGaussian.tendsto_prob_centered_pilot_error_iid
+#print axioms OracleLasso.EndogenousSeparationGaussian.endogenousSeparationGoalIndexed_iid_of_betaMin_margin
+#print axioms OracleLasso.BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le
+#print axioms OracleLasso.BoundedWeightImpossibility.selection_prob_le_of_productBound
+#print axioms OracleLasso.BoundedWeightImpossibility.thresholded_limit_inherits_inactive_bound

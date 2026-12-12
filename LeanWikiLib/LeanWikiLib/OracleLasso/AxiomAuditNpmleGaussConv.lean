@@ -1,0 +1,4 @@
+import LeanWikiLib.OracleLasso.NpmleGaussConv
+
+#print axioms OracleLasso.NpmleGaussConv.scaled_gaussConv_diverges_above_rate
+#print axioms OracleLasso.NpmleGaussConv.scaled_gaussMixture_diverges_above_slowest
