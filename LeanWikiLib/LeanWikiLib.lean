@@ -61,6 +61,7 @@ import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 import LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv
 import LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
 import LeanWikiLib.Analysis.LaplaceTransform.MixedMeasureHierarchy
+import LeanWikiLib.Analysis.LaplaceTransform.InverseWeight
 import LeanWikiLib.MeasureTheory.GeneralizedMomentSets
 
 import LeanWikiLib.Probability.GaussianMax
