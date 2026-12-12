@@ -133,3 +133,4 @@ import LeanWikiLib.OracleLasso.PriorFeasibility
 import LeanWikiLib.OracleLasso.PriorSensitivity
 import LeanWikiLib.OracleLasso.SourceOracle
 import LeanWikiLib.Statistics.GammaExpEMHighDimOracle
+import LeanWikiLib.Statistics.ImproperGammaExpPropriety

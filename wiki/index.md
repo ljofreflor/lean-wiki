@@ -71,12 +71,13 @@
 | [thm:fanlv-l1-oracle-obstruction](theorems/fanlv-l1-oracle-obstruction.md) | Fan–Lv L₁ strong-oracle rate obstruction | **proved** |
 | [thm:hmz-adaptive-irrep-pilot-zero](theorems/hmz-adaptive-irrep-pilot-zero.md) | HMZ adaptive weights under pilot zero | **proved** (deterministic) |
 | [thm:laplace-mixture-sample-npmle](theorems/laplace-mixture-sample-npmle.md) | Finite-net sample NPMLE consistency | **proved in Lean**; shifted pilots identified at a known coefficient |
-| [lib:oracle-lasso](theorems/oracle-lasso-library.md) | Oracle theory of weighted and hierarchical LASSO, migrated from glm-oracle (64 modules, namespace `OracleLasso`) | migrated; CI pending |
+| [lib:oracle-lasso](theorems/oracle-lasso-library.md) | Oracle theory of weighted and hierarchical LASSO, migrated from glm-oracle (64 modules, namespace `OracleLasso`) | migrated; CI passed |
 | [thm:gamma-exp-hyperparameter-nonexistence](theorems/gamma-exp-hyperparameter-nonexistence.md) | Gamma–Exp joint MAP in `(a, c)`: unbounded for free `c` (`p ≥ 2`) and free `a`; a `Gamma(α<p)` hyperprior on `c` does not fix it; a hyperprior on `a` bounds it | **proved in Lean** |
 | [thm:gamma-exp-joint-em-oracle](theorems/gamma-exp-joint-em-oracle.md) | Gamma–Exp joint EM: monotonicity, selection consistency, active-block CLT | **proved in Lean** (Theorem A + CLT); B–D analytic |
 | [thm:gamma-exp-joint-em-design-oracle](theorems/gamma-exp-joint-em-design-oracle.md) | Gamma–Exp joint EM with a general design: weighted-LASSO KKT/PDW, region invariance without irrepresentability, null-start entry, selection consistency, oracle law transfer | **proved in Lean**; oracle Gaussian limit analytic |
-| [thm:weighted-lasso-duality-gap-safe](theorems/weighted-lasso-duality-gap-safe.md) | Weighted LASSO duality: gap identity, strong duality, dual distance ≤ 2·gap, Gap Safe screening, certified inexact solutions under a restricted eigenvalue | **proved in Lean** (CI pending) |
-| [thm:gamma-exp-joint-em-highdim-oracle](theorems/gamma-exp-joint-em-highdim-oracle.md) | Gamma–Exp joint EM (a ≥ 0, incl. improper a = 0) when p ≫ n: null start (0, p/c) absorbing, generalized region and entry from (0, L) with √(n log p) ≪ L ≪ min(n b₀, p), intrinsic start √(T‖Xᵀy‖∞)/(a+1) | **proved in Lean** (CI pending); entry needs irrepresentability |
+| [thm:weighted-lasso-duality-gap-safe](theorems/weighted-lasso-duality-gap-safe.md) | Weighted LASSO duality: gap identity, strong duality, dual distance ≤ 2·gap, Gap Safe screening, certified inexact solutions under a restricted eigenvalue | **proved in Lean** |
+| [thm:gamma-exp-joint-em-highdim-oracle](theorems/gamma-exp-joint-em-highdim-oracle.md) | Gamma–Exp joint EM (a ≥ 0, incl. improper a = 0) when p ≫ n: null start (0, p/c) absorbing, generalized region and entry from (0, L) with √(n log p) ≪ L ≪ min(n b₀, p), intrinsic start √(T‖Xᵀy‖∞)/(a+1) | **proved in Lean**; entry needs irrepresentability |
+| [thm:improper-gamma-exp-posterior-propriety](theorems/improper-gamma-exp-posterior-propriety.md) | Improper a = 0 Laplace–Gamma–Exp hierarchy: posterior proper iff no zero column of X (any n, p, rank); flat or dH/H hyperpriors on H give infinite evidence | **proved in Lean** |
 
 ## Techniques
 
