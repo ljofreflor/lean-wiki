@@ -75,6 +75,7 @@
 | [thm:gamma-exp-hyperparameter-nonexistence](theorems/gamma-exp-hyperparameter-nonexistence.md) | Gamma–Exp joint MAP in `(a, c)`: unbounded for free `c` (`p ≥ 2`) and free `a`; a `Gamma(α<p)` hyperprior on `c` does not fix it; a hyperprior on `a` bounds it | **proved in Lean** |
 | [thm:gamma-exp-joint-em-oracle](theorems/gamma-exp-joint-em-oracle.md) | Gamma–Exp joint EM: monotonicity, selection consistency, active-block CLT | **proved in Lean** (Theorem A + CLT); B–D analytic |
 | [thm:gamma-exp-joint-em-design-oracle](theorems/gamma-exp-joint-em-design-oracle.md) | Gamma–Exp joint EM with a general design: weighted-LASSO KKT/PDW, region invariance without irrepresentability, null-start entry, selection consistency, oracle law transfer | **proved in Lean**; oracle Gaussian limit analytic |
+| [thm:weighted-lasso-duality-gap-safe](theorems/weighted-lasso-duality-gap-safe.md) | Weighted LASSO duality: gap identity, strong duality, dual distance ≤ 2·gap, Gap Safe screening, certified inexact solutions under a restricted eigenvalue | **proved in Lean** (CI pending) |
 
 ## Techniques
 
