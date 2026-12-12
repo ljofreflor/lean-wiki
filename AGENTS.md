@@ -60,6 +60,12 @@ Prefer, in order:
 
 When reusing an external formalization: record repository URL, commit hash, Lean/Mathlib versions, license, exact declaration names, and semantic correspondence with the wiki statement. Prefer a Lake dependency or vendored audited modules over copying opaque proof terms. Do not treat an external `sorry` / `admit` / unjustified axiom as a verified LeanWiki result. If version mismatch blocks direct import, port the audited statements and proofs into LeanWiki rather than weakening the mathematical claim.
 
+### Boundaries, limits and normalizations
+- **Extended or compactified spaces.** When a result lives on an extended or compactified parameter space (for example rates in `(0, ∞]`), represent boundary masses explicitly (for instance a finite measure on the finite part plus an explicit boundary atom). State the boundary convention (the value at the boundary point and the one-sided limits) in the docstring. Never encode a limit object as an ordinary finite value or as an infinite numerical weight.
+- **Modes of convergence.** State the mode of convergence a theorem uses (pointwise, uniform on compacts, weak, epi- or Γ-convergence). Pointwise convergence of objectives does not give convergence of minimizers. A limit of a family is not a member of the family unless that is proved.
+- **Laplace transforms.** For Laplace transforms, complete monotonicity and Bernstein functions, reuse Tau Ceti's `laplaceTransform`, `RepresentsLaplace`, `RepresentsLaplaceOnIoi` and the Hausdorff–Bernstein–Widder theorem before adding definitions.
+- **Normalizations.** Make the normalization explicit as a hypothesis: probability, finite or σ-finite measure, or a normalized penalty `ρ(0) = 0`.
+
 ## Proof and verification
 State conjectures precisely; attempt proof and refutation independently. Distinguish missing library infrastructure, unproved claims and false statements. Do not silently weaken or change the target. Pin Lean and Mathlib versions; run lake build and audit transitive axioms with #print axioms; prohibit sorry, admit and new unjustified axioms in verified results. Review semantic correspondence, vacuity and circular assumptions independently of compiler success. Keep incomplete work explicitly labeled and isolated from verified imports. Record exact versions and verification evidence. Do not claim verification when tools have not run.
 
