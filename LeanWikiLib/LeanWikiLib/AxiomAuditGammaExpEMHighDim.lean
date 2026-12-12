@@ -1,0 +1,22 @@
+import LeanWikiLib.Statistics.GammaExpEMHighDimOracle
+
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.jointObjGen_le_designEMStep_nonneg
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.zero_unique_min_of_score_lt
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.designEMStep_nullStart_absorbing
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.designEMStep_nullStart_absorbing_of_bounds
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.genEMStep_region
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.genEMStep_entry
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.genEM_trajectory_oracle
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.exists_genEM_trajectory
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.scoreMax_le
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.scoreMax_ge
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.intrinsicEM_trajectory_oracle
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.exists_intrinsicEM_trajectory
+#print axioms LeanWikiLib.Shrinkage.GammaExpEMHighDim.intrinsic_first_step_zero
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tail_eq
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.prob_nullAbsorbed_ge
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tendsto_prob_nullAbsorbed
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.prob_lowStartOracleEvent_ge
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tendsto_prob_lowStartOracleEvent
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.prob_intrinsicOracleEvent_ge
+#print axioms LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tendsto_prob_intrinsicOracleEvent
