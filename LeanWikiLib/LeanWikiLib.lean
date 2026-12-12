@@ -40,6 +40,7 @@ import LeanWikiLib.Shrinkage.LogPenaltyEnvelope
 import LeanWikiLib.Shrinkage.EmWeight
 import LeanWikiLib.Shrinkage.GammaExpEM
 import LeanWikiLib.Shrinkage.GammaExpEMDesign
+import LeanWikiLib.Shrinkage.GammaExpEMHighDim
 import LeanWikiLib.Shrinkage.NormalExpGamma
 import LeanWikiLib.Shrinkage.GammaExpHyperNonexistence
 import LeanWikiLib.Shrinkage.BaLasso
@@ -131,3 +132,4 @@ import LeanWikiLib.OracleLasso.PriorAsymptotics
 import LeanWikiLib.OracleLasso.PriorFeasibility
 import LeanWikiLib.OracleLasso.PriorSensitivity
 import LeanWikiLib.OracleLasso.SourceOracle
+import LeanWikiLib.Statistics.GammaExpEMHighDimOracle

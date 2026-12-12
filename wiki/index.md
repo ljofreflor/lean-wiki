@@ -76,6 +76,7 @@
 | [thm:gamma-exp-joint-em-oracle](theorems/gamma-exp-joint-em-oracle.md) | Gamma–Exp joint EM: monotonicity, selection consistency, active-block CLT | **proved in Lean** (Theorem A + CLT); B–D analytic |
 | [thm:gamma-exp-joint-em-design-oracle](theorems/gamma-exp-joint-em-design-oracle.md) | Gamma–Exp joint EM with a general design: weighted-LASSO KKT/PDW, region invariance without irrepresentability, null-start entry, selection consistency, oracle law transfer | **proved in Lean**; oracle Gaussian limit analytic |
 | [thm:weighted-lasso-duality-gap-safe](theorems/weighted-lasso-duality-gap-safe.md) | Weighted LASSO duality: gap identity, strong duality, dual distance ≤ 2·gap, Gap Safe screening, certified inexact solutions under a restricted eigenvalue | **proved in Lean** (CI pending) |
+| [thm:gamma-exp-joint-em-highdim-oracle](theorems/gamma-exp-joint-em-highdim-oracle.md) | Gamma–Exp joint EM (a ≥ 0, incl. improper a = 0) when p ≫ n: null start (0, p/c) absorbing, generalized region and entry from (0, L) with √(n log p) ≪ L ≪ min(n b₀, p), intrinsic start √(T‖Xᵀy‖∞)/(a+1) | **proved in Lean** (CI pending); entry needs irrepresentability |
 
 ## Techniques
 
