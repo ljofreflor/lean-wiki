@@ -57,6 +57,7 @@ import LeanWikiLib.Statistics.FanLv2011
 import LeanWikiLib.Shrinkage.FiniteMixtureRates
 import LeanWikiLib.Analysis.ExpQuadratic
 import LeanWikiLib.Analysis.LaplaceTransform.Weight
+import LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty
 import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 import LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv
 import LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
