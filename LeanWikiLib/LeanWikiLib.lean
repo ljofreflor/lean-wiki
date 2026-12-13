@@ -6,6 +6,10 @@ import LeanWikiLib.Optimization.SoftThreshold
 import LeanWikiLib.Optimization.MonotoneMagnitudeIterate
 import LeanWikiLib.Optimization.NormalExpEMDynamics
 import LeanWikiLib.Optimization.NormalExpEMSharedRate
+import LeanWikiLib.Shrinkage.ScaleFamilyEM
+import LeanWikiLib.Shrinkage.ScaleFamilyEMInvariant
+import LeanWikiLib.Statistics.ScaleFamilyOracle
+import LeanWikiLib.AxiomAuditScaleFamilyEM
 import LeanWikiLib.Optimization.IntrinsicThreshold
 import LeanWikiLib.Optimization.RefinedMajorantThreshold
 import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint
