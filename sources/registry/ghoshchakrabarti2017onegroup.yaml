@@ -1,0 +1,65 @@
+id: ghoshchakrabarti2017onegroup
+citekey: ghoshchakrabarti2017onegroup
+title: Asymptotic Optimality of One-Group Shrinkage Priors in Sparse High-dimensional Problems
+authors:
+  - Ghosh, Prasenjit
+  - Chakrabarti, Arijit
+year: 2017
+venue: Bayesian Analysis 12(4), 1133–1161
+doi: 10.1214/16-BA1029
+arxiv: "1510.01307"
+arxiv_version: v4
+arxiv_title: >
+  Asymptotic Minimaxity, Optimal Posterior Concentration and Asymptotic Bayes
+  Optimality of Horseshoe-type Priors Under Sparsity
+arxiv_predecessor: "1412.8161"
+msc: []
+license_note: >
+  arXiv default license (e-print downloadable); published version CC-BY
+  (Unpaywall/OpenAlex 2026-12-13: gold/diamond OA, publisher host only).
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/ghoshchakrabarti2017onegroup/
+  latex_file: Minimaxity_ABOS_2015Nov10.tex
+  bbl_file: Minimaxity_ABOS_2015Nov10.bbl
+  archive_file: 1510.01307v4.tar.gz
+  archive_sha256: 354465376c0e1827920d7874543b396707822efbc4f8190c94898e6d2f5e93c7
+  acquired_from: https://arxiv.org/e-print/1510.01307v4
+  acquired_on: 2026-12-13
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/1510.01307
+  published_version:
+    status: not_acquired
+    url: https://doi.org/10.1214/16-BA1029
+    blocker: >
+      Project Euclid landing page and PDF endpoints return an Incapsula
+      bot-challenge HTML page (~1.2 KB) to automated clients (2026-12-13).
+    consequence: >
+      Theorem numbering in the digest is computed from the arXiv v4 LaTeX
+      counters, not checked against the journal version. The published
+      abstract (OpenAlex) states an empirical-Bayes minimax-rate estimation
+      result; arXiv v4 only mentions it in Remark 3.1 with the proof omitted.
+digest:
+  status: digested
+  wiki_entry: wiki/sources/ghoshchakrabarti2017onegroup.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending:
+    - posterior-mean representation T_tau(x) = (1 - E(kappa|x,tau)) x
+    - Lemma POST_VAR_IDENTITY bound Var(theta|x) <= 1 + x^2
+    - tail robustness |T_tau(x) - x| -> 0 as |x| -> infinity (Remark A.1) under Assumption 2.1
+    - Laplace-rate to variance-mixture exponent translation a_GC = a/2 (derived in digest, not in source)
+related_projects:
+  - glm-oracle
+notes: >
+  Normal-means model with Gaussian scale-mixture one-group priors
+  pi(lambda^2) = K (lambda^2)^{-a-1} L(lambda^2), L bounded with positive
+  finite limit at infinity (Assumption 2.1). Results are minimax l2 risk of
+  the posterior mean, posterior contraction, and ABOS of induced multiple
+  tests; none is a Fan–Li oracle property. Depends on Ghosh–Tang–Ghosh–
+  Chakrabarti (2016, Bayesian Analysis 11(3), arXiv 1310.7462) for the
+  moment and concentration lemmas, and on van der Pas–Kleijn–van der Vaart
+  (2014) for the empirical Bayes estimate of tau.

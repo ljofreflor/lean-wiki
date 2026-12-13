@@ -34,6 +34,8 @@
 | [src:zhangli2013compound](sources/zhangli2013compound.md) | Zhang–Li (2013) subordinators / ECME | partial | properness warning recorded |
 | [src:lindsay1983mixture](sources/lindsay1983mixture.md) | Lindsay (1983) mixture likelihood geometry | partial | finite-grid NPMLE; finite Laplace mixture identified |
 | [src:winkler1988extrememoments](sources/winkler1988extrememoments.md) | Winkler (1988) extreme moment sets | abstract | PDF pending (OA search 2026-12-09: Unpaywall closed) |
+| [src:ghoshchakrabarti2017onegroup](sources/ghoshchakrabarti2017onegroup.md) | Ghosh–Chakrabarti (2017), *Bayesian Analysis* / 1510.01307v4 | digested | not started (minimax/ABOS of posterior mean; not Fan–Li oracle) |
+| [src:polsonscott2012levy](sources/polsonscott2012levy.md) | Polson–Scott (2012), *JRSS-B* / 1010.3390v2 | digested | not started (Bernstein penalty ↔ Laplace-rate mixture; no regular-variation theorem) |
 
 ## Definitions
 
@@ -82,6 +84,7 @@
 | [thm:inverse-laplace-em-weight](theorems/inverse-laplace-em-weight.md) | Inverse Laplace characterization of the EM weight: uniqueness up to scale, boundary atom at infinite rate, admissibility iff (completely monotone, integrable `exp(−∫w)`) | **proved in Lean** |
 | [thm:npmle-boundary-instability](theorems/npmle-boundary-instability.md) | Laplace location smoothing limits (first and second order); escape of the boundary atom is likelihood-flat but makes Lebesgue-MAP discard every observation; Lindsay curvature sign at infinite rate; `w ≤ sup supp` | **proved in Lean** |
 | [thm:normal-exp-em-dynamics](theorems/normal-exp-em-dynamics.md) | Normal–exponential (Park–Casella) EM with individual and shared rates: competitive-order monotonicity, fixed points and fold at `z = 2`, global collapse/convergence dichotomy, basins, local type, profile log-penalty; shared-rate collapse when mean `z²` < 4 | **proved in Lean** |
+| [thm:scale-family-em-oracle](theorems/scale-family-em-oracle.md) | Scale-family EM (`λ_j = H U_j`, `U ~ u^{a-1}e^{-V}`, `H ~ Exp(c)`): identity `t w + E[ψ(U)|t] = a+1`, weight bound `t w ≤ a+1`, exact M-step bracket `min(H,L) ≤ H' ≤ max(H,p/c)`, fixed point `cH = p - Σ t w`; whole-trajectory oracle from the universal start; necessity `R p/c ≳ √(2n log p)` at fixed points; Gamma recovered | **proved in Lean** |
 
 ## Techniques
 

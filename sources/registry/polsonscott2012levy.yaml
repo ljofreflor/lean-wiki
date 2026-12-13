@@ -1,0 +1,48 @@
+id: polsonscott2012levy
+citekey: polsonscott2012levy
+title: Local Shrinkage Rules, Lévy Processes and Regularized Regression
+authors:
+  - Polson, Nicholas G.
+  - Scott, James G.
+year: 2012
+venue: Journal of the Royal Statistical Society Series B 74(2), 287–311
+doi: 10.1111/j.1467-9868.2011.01015.x
+arxiv: "1010.3390"
+arxiv_version: v2
+msc: []
+license_note: >
+  arXiv default license (e-print downloadable); published version is
+  OUP/Wiley subscription content (not acquired). Published abstract
+  (Crossref/OpenAlex) is identical to arXiv v2 abstract.
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/polsonscott2012levy/
+  latex_file: levyshrinkage-V3.tex
+  bbl_file: levyshrinkage-V3.bbl
+  archive_file: 1010.3390v2.tar.gz
+  archive_sha256: 0b90c7bed247be2e59d13c76906a938cad93c5e445ca7e7539ddfa09cac62bdb
+  acquired_from: https://arxiv.org/e-print/1010.3390v2
+  acquired_on: 2026-12-13
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/1010.3390
+digest:
+  status: digested
+  wiki_entry: wiki/sources/polsonscott2012levy.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending:
+    - Thm. 1 Part A (Bernstein-function penalty <-> subordinator / Laplace-rate mixture)
+    - Laplace-mixture E-step identity E(T|beta) = nu psi'(|beta|) (source has a sign typo)
+    - Pericchi–Smith / Tweedie identity (eq. pericchismith)
+    - Thm. 2 (Masreliez extension; source normalizer E(T) likely should be E(T^{-1}))
+related_projects:
+  - glm-oracle
+notes: >
+  arXiv v2 contains only two numbered theorems (Thm. 1 subordinator penalty,
+  Thm. 2 posterior-mean representation). It contains NO regular-variation /
+  tail-robustness theorem; those results are in Polson & Scott (2011),
+  "Shrink globally, act locally", Bayesian Statistics 9, 501–538,
+  DOI 10.1093/acprof:oso/9780199694587.003.0017 (not on arXiv; not acquired).
