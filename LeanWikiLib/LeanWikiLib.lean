@@ -10,6 +10,12 @@ import LeanWikiLib.Shrinkage.ScaleFamilyEM
 import LeanWikiLib.Shrinkage.ScaleFamilyEMInvariant
 import LeanWikiLib.Statistics.ScaleFamilyOracle
 import LeanWikiLib.AxiomAuditScaleFamilyEM
+import LeanWikiLib.Statistics.AffinePredictorTransform
+import LeanWikiLib.Optimization.WeightedLassoEquivariance
+import LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance
+import LeanWikiLib.Probability.GaussianOrthogonalImage
+import LeanWikiLib.Statistics.AffineOracleTransfer
+import LeanWikiLib.AxiomAuditAffineEquivariance
 import LeanWikiLib.Optimization.IntrinsicThreshold
 import LeanWikiLib.Optimization.RefinedMajorantThreshold
 import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint

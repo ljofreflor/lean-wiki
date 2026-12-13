@@ -381,3 +381,89 @@
   isbn      = {9780521307871},
   note      = {Restricted book; pending acquisition (see sources/pending.jsonl, id bgt1987regvar-book)}
 }
+
+@article{tibshirani1996lasso,
+  title   = {Regression shrinkage and selection via the lasso},
+  author  = {Tibshirani, Robert},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  volume  = {58},
+  number  = {1},
+  pages   = {267--288},
+  year    = {1996},
+  doi     = {10.1111/j.2517-6161.1996.tb02080.x},
+  note    = {Assumes standardized predictors; cited for the standardization convention (lean-wiki #33)}
+}
+
+@article{friedmanhastietibshirani2010glmnet,
+  title   = {Regularization paths for generalized linear models via coordinate descent},
+  author  = {Friedman, Jerome and Hastie, Trevor and Tibshirani, Robert},
+  journal = {Journal of Statistical Software},
+  volume  = {33},
+  number  = {1},
+  pages   = {1--22},
+  year    = {2010},
+  doi     = {10.18637/jss.v033.i01},
+  note    = {glmnet; standardize option and per-coefficient penalty factors (lean-wiki #33)}
+}
+
+@article{leeshigao2022lassopredictive,
+  title   = {On {LASSO} for predictive regression},
+  author  = {Lee, Ji Hyung and Shi, Zhentao and Gao, Zhan},
+  journal = {Journal of Econometrics},
+  volume  = {229},
+  number  = {2},
+  pages   = {322--349},
+  year    = {2022},
+  doi     = {10.1016/j.jeconom.2021.02.002},
+  eprint  = {1810.03140},
+  archivePrefix = {arXiv},
+  note    = {States scale variance of the plain LASSO, scale invariance of the standardized LASSO with penalty sigma_j |theta_j| and of the adaptive LASSO with OLS pilot and gamma = 1 (lean-wiki #33)}
+}
+
+@article{piironenvehtari2017horseshoe,
+  title   = {Sparsity information and regularization in the horseshoe and other shrinkage priors},
+  author  = {Piironen, Juho and Vehtari, Aki},
+  journal = {Electronic Journal of Statistics},
+  volume  = {11},
+  number  = {2},
+  pages   = {5018--5051},
+  year    = {2017},
+  doi     = {10.1214/17-EJS1337SI},
+  note    = {Section 2.1: adjusting local scales by the predictor scales is equivalent to standardizing (lean-wiki #33)}
+}
+
+@inproceedings{kunstnerkumarschmidt2021emhomeo,
+  title     = {Homeomorphic-invariance of {EM}: non-asymptotic convergence in {KL} divergence for exponential families via mirror descent},
+  author    = {Kunstner, Frederik and Kumar, Raunak and Schmidt, Mark},
+  booktitle = {Proceedings of the 24th International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {130},
+  year      = {2021},
+  eprint    = {2011.01170},
+  archivePrefix = {arXiv},
+  note      = {States that exact EM is invariant under continuous invertible reparametrizations (attributed to Varadhan and Roland 2004) (lean-wiki #33)}
+}
+
+@article{liang2008mixturesgpriors,
+  title   = {Mixtures of g priors for {B}ayesian variable selection},
+  author  = {Liang, Feng and Paulo, Rui and Molina, German and Clyde, Merlise A. and Berger, James O.},
+  journal = {Journal of the American Statistical Association},
+  volume  = {103},
+  number  = {481},
+  pages   = {410--423},
+  year    = {2008},
+  doi     = {10.1198/016214507000001337},
+  note    = {Invariance of g-priors under linear reparametrization of the design (lean-wiki #33)}
+}
+
+@article{gelman2008weaklyinformative,
+  title   = {A weakly informative default prior distribution for logistic and other regression models},
+  author  = {Gelman, Andrew and Jakulin, Aleks and Pittau, Maria Grazia and Su, Yu-Sung},
+  journal = {The Annals of Applied Statistics},
+  volume  = {2},
+  number  = {4},
+  pages   = {1360--1383},
+  year    = {2008},
+  doi     = {10.1214/08-AOAS191},
+  note    = {Rescales inputs before placing independent priors (lean-wiki #33)}
+}
