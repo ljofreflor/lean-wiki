@@ -1,0 +1,54 @@
+import LeanWikiLib.Statistics.AffineOracleTransfer
+
+/-! Axiom audit: affine equivariance of the intrinsic-rate hierarchical EM-LASSO and oracle
+transfer (lean-wiki #33, glm-oracle #30). -/
+
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.linPred_affParam
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.affParam_ne_zero_iff
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.affParam_comp
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.affDesign_elementary
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.affParam_elementary
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.colSd_affDesign
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.colCNorm_affDesign
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.colSd_eq_zero_iff
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.colSd_affDesign_pos_iff
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.cInt_affParam
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.abs_mul_affParam
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.dualFeasible_affDesign_iff
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.screenTest_affDesign_iff
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.corr_translation_ne
+#print axioms LeanWikiLib.Statistics.AffinePredictorTransform.mixing_changes_support
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.isWLIntMin_affParam_iff
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.wlIntMinSet_affDesign
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.qForm_affParam
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.isTieBreak_affParam_iff
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.isTieBreak_unique
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.exists_isTieBreak
+#print axioms LeanWikiLib.Optimization.WeightedLassoEquivariance.unstandardized_lasso_not_invariant
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.laplaceDens_affine
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.laplaceMix_affine
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.laplaceMix_intrinsic
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.prior_equivariant_iff
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.prior_equivariant_of_intrinsic
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.emW_stateMap
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.isMStep_intrinsic_affParam
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.isAffEMStep_conj
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.isAffTraj_stateMap_iff
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.affTraj_eq_stateMap
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.selTraj_equivariant
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.selTraj_support
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.stateMap_nullStart
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.logPost_stateMap
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.emW_gamma
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.isMStep_intrinsic_gamma_iff
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.originalUnits_hStep_not_invariant
+#print axioms LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance.originalUnits_hStep_not_invariant_example
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.wlIntObj_stdOrth
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.isWLIntMin_stdOrth_iff
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.isAffTraj_stdOrth
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.affEM_oracle_transfer
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.zeta_model
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.preimage_oracleEvent_subset
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.tendsto_prob_affOracleEvent
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.exists_affTraj_gamma
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.isSelTraj_of_isAffTraj_stdOrth
