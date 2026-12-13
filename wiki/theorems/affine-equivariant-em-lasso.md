@@ -6,9 +6,10 @@
 - `LeanWikiLib.Statistics.AffinePredictorTransform`: group action on designs and parameters, column statistics, dual correlations, and a counterexample for column mixing;
 - `LeanWikiLib.Optimization.WeightedLassoEquivariance`: minimizer-set correspondence for weighted LASSO with an unpenalized intercept and an arbitrary loss of the linear predictor; intrinsic tie-break; counterexample for the plain LASSO;
 - `LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance`: intrinsic-rate EM, characterization of equivariant priors, Jacobians, step conjugation, whole-trajectory equivariance;
-- `LeanWikiLib.Statistics.AffineOracleTransfer`: transfer of the scale-family oracle theorem through an orthogonal standardized design.
+- `LeanWikiLib.Statistics.AffineOracleTransfer`: transfer of the scale-family oracle theorem through an orthogonal standardized design;
+- `LeanWikiLib.Probability.GaussianOrthogonalImage`: a matrix with orthogonal rows of squared norm `v` maps iid `N(0,1)` to iid `N(0,v)` (rotation invariance of the standard Gaussian on product measures; built on Mathlib `Measure.ext_of_charFunDual`, `charFunDual_pi`, `charFun_gaussianReal`).
 
-**Audit:** `LeanWikiLib/AxiomAuditAffineEquivariance.lean` (49 declarations), all `[propext, Classical.choice, Quot.sound]`.
+**Audit:** `LeanWikiLib/AxiomAuditAffineEquivariance.lean` (55 declarations), all `[propext, Classical.choice, Quot.sound]`.
 
 **Issue:** lean-wiki #33; research issue glm-oracle #30 (RQ10, #18).
 
@@ -61,10 +62,11 @@
 
    No convergence or oracle assumption is used. The null start is fixed by `T` (`stateMap_nullStart`).
 10. **Gamma** (`emW_gamma`, `isMStep_intrinsic_gamma_iff`): `w_j = s_j(a+1)/(1/H + |s_jβ_j|)`, and the H-step is `hStep` fed with **intrinsic** weights.
-11. **Oracle transfer** (`isWLIntMin_stdOrth_iff`, `isAffTraj_stdOrth`, `affEM_oracle_transfer`, `zeta_model`, `tendsto_prob_affOracleEvent`):
+11. **Oracle transfer** (`isWLIntMin_stdOrth_iff`, `isAffTraj_stdOrth`, `affEM_oracle_transfer`, `zeta_model`, `tendsto_prob_affOracleEvent`, `map_noiseMap_gaussian`, `tendsto_prob_affOracleEvent_gaussian`):
     - if some `Z = X D + 1 bᵀ` has centered columns and `ZᵀZ = nI`, and `|d_j| s_j = 1`, then every EM trajectory on `X` is, in standardized units, a trajectory of the sequence-model scale-family EM with data `ζ = Zᵀy/n = D⁻¹β* + Zᵀε/n`;
     - the whole-trajectory oracle theorem therefore holds, deterministically and in probability;
-    - beta-min is stated in standardized units.
+    - beta-min is stated in standardized units;
+    - for iid `N(0,1)` errors the law of `Zᵀε/n` is derived, not assumed (`map_noiseMap_gaussian`), so `tendsto_prob_affOracleEvent_gaussian` has no law hypothesis.
 12. **Non-vacuity** (`exists_affTraj_gamma`, `isSelTraj_of_isAffTraj_stdOrth`): for the Gamma base law and orthogonally standardizable designs, exact trajectories exist and are selected trajectories.
 
 ## Counterexamples (formal)
@@ -82,6 +84,6 @@
   - Scaling local shrinkage scales by `s_j` is known to be equivalent to standardizing (Piironen–Vehtari 2017).
 
   What these modules add is formal verification of the joint package: the design-dependent hierarchy, the characterization of equivariant priors, the H-learning, the tie-break, the whole trajectory, and the transfer of the oracle theorem.
-- **Rotation invariance is assumed.** `tendsto_prob_affOracleEvent` takes as an explicit hypothesis that `Zᵀε/n` has the iid `N(0, 1/n)` law. This is true for iid standard Gaussian errors and `ZᵀZ = nI`, but rotation invariance of the Gaussian is not proved here.
+- **Noise law.** `tendsto_prob_affOracleEvent` is stated for any noise law under which `Zᵀε/n` is iid `N(0, 1/n)`. For iid standard Gaussian errors this is proved (`map_noiseMap_gaussian`, via `GaussianOrthogonalImage`), and `tendsto_prob_affOracleEvent_gaussian` is the hypothesis-free corollary. The noise variance is normalized to `σ² = 1`, as in `ScaleFamilyOracle`.
 - **Scope of the β-step.** The β-step relation is exact minimization. Solvers stopped before convergence, coordinatewise ECM steps and stopping rules in original units are outside the equivariance theorem.
 - **Constant columns** must be excluded, since they have `s_j = 0`; that is the hypothesis `s_j > 0`. The exclusion convention is invariant (statement 3).

@@ -52,3 +52,9 @@ transfer (lean-wiki #33, glm-oracle #30). -/
 #print axioms LeanWikiLib.Statistics.AffineOracleTransfer.tendsto_prob_affOracleEvent
 #print axioms LeanWikiLib.Statistics.AffineOracleTransfer.exists_affTraj_gamma
 #print axioms LeanWikiLib.Statistics.AffineOracleTransfer.isSelTraj_of_isAffTraj_stdOrth
+#print axioms LeanWikiLib.Probability.GaussianOrthogonalImage.charFunDual_gaussianReal
+#print axioms LeanWikiLib.Probability.GaussianOrthogonalImage.strongDual_apply_eq_sum
+#print axioms LeanWikiLib.Probability.GaussianOrthogonalImage.map_pi_gaussianReal_of_orthogonal_rows
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.noiseMap_eq_mulVec
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.map_noiseMap_gaussian
+#print axioms LeanWikiLib.Statistics.AffineOracleTransfer.tendsto_prob_affOracleEvent_gaussian

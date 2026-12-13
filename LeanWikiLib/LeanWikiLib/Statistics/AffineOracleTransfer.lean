@@ -5,6 +5,7 @@ Authors: LeanWiki
 -/
 import LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance
 import LeanWikiLib.Statistics.ScaleFamilyOracle
+import LeanWikiLib.Probability.GaussianOrthogonalImage
 
 /-!
 # Oracle transfer for the affine-equivariant EM-LASSO
@@ -28,11 +29,14 @@ Main results:
   coefficients of `β*` in the standardized design;
 * `exists_affTraj_gamma`: for the Gamma base law an EM trajectory on `X` exists (non-vacuity);
 * `tendsto_prob_affOracleEvent`: **probabilistic transfer.** Assume the law of `Zᵀε/n` is the
-  iid `N(0, 1/n)` product (true for iid `N(0,1)` errors and `ZᵀZ = n I`; this rotation-invariance
-  step is an explicit hypothesis, not proved here). Under the hypotheses of
+  iid `N(0, 1/n)` product. Under the hypotheses of
   `ScaleFamilyOracle.tendsto_prob_oracleEvent` stated for the standardized coefficients
   `β*_j/d_j`, the probability that every EM trajectory on `X` from the universal start is oracle
-  tends to one.
+  tends to one;
+* `map_noiseMap_gaussian`: for iid `N(0,1)` errors and `ZᵀZ = n I`, the law of `Zᵀε/n` **is**
+  the iid `N(0, 1/n)` product (rotation invariance, `GaussianOrthogonalImage`);
+* `tendsto_prob_affOracleEvent_gaussian`: the probabilistic transfer for iid `N(0,1)` errors,
+  with the law hypothesis discharged.
 -/
 
 namespace LeanWikiLib.Statistics.AffineOracleTransfer
@@ -498,6 +502,54 @@ theorem exists_affTraj_gamma {a c H₀ : ℝ} (ha : 0 < a) (hc : 0 < c) (hp : 0 
   · have e : (fun j => |d j| * s j) = fun _ => (1 : ℝ) := funext hs1
     rw [← isAffTraj_stateMap_iff (gaussLoss y) X b s hd a c (fun u => u), e]
     simpa only [stateMap_stateMapInv b hd] using hu
+
+/-- `Zᵀε/n` as a matrix-vector product with `A = Zᵀ/n`. -/
+lemma noiseMap_eq_mulVec (Z : Matrix (Fin n) (Fin p) ℝ) :
+    noiseMap Z = fun ε => Matrix.mulVec (Matrix.of fun j i => Z i j / n) ε := by
+  funext ε j
+  simp only [noiseMap, Matrix.mulVec, dotProduct, Matrix.of_apply, Finset.sum_div]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+/-- **Rotation invariance for the sequence-model noise.** If `ZᵀZ = n I` and the errors are iid
+`N(0,1)`, then `Zᵀε/n` has the iid `N(0, 1/n)` law. -/
+theorem map_noiseMap_gaussian {Z : Matrix (Fin n) (Fin p) ℝ} (hZ : IsStdOrth Z) (hn : 0 < n) :
+    (Measure.pi fun _ : Fin n => ProbabilityTheory.gaussianReal 0 1).map (noiseMap Z) =
+      iidInactiveGaussianMeasure n p hn := by
+  rw [noiseMap_eq_mulVec, iidInactiveGaussianMeasure]
+  apply LeanWikiLib.Probability.GaussianOrthogonalImage.map_pi_gaussianReal_of_orthogonal_rows
+  intro j k
+  simp only [Matrix.of_apply]
+  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have e : ∑ i, Z i j / n * (Z i k / n) = (∑ i, Z i j * Z i k) / (n : ℝ) ^ 2 := by
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    field_simp
+  rw [e, hZ.gram j k]
+  split_ifs
+  · show (n : ℝ) / (n : ℝ) ^ 2 = 1 / (n : ℝ)
+    field_simp
+  · simp
+
+/-- **Probabilistic oracle transfer for Gaussian errors.** `tendsto_prob_affOracleEvent` with
+iid `N(0,1)` errors `ε`; the law of `Zᵀε/n` is derived (`map_noiseMap_gaussian`), not assumed. -/
+theorem tendsto_prob_affOracleEvent_gaussian {a c : ℝ} {V : ℝ → ℝ} (B : BaseLaw a V)
+    (hψ : MonotoneOn (psi V) (Ioi 0)) (hc : 0 < c) {δ : ℝ} (hδ : 0 < δ)
+    (n p : ℕ → ℕ) (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k) [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (X : ∀ k, Matrix (Fin (n k)) (Fin (p k)) ℝ) (d b s : ∀ k, Fin (p k) → ℝ)
+    (hd : ∀ k j, d k j ≠ 0) (hZ : ∀ k, IsStdOrth (affDesign (X k) (d k) (b k)))
+    (hs1 : ∀ k j, |d k j| * s k j = 1)
+    (β₀ : ℕ → ℝ) (βs : ∀ k, Fin (p k) → ℝ) (S : ∀ k, Finset (Fin (p k))) (smax : ℕ)
+    (hs : ∀ k, (S k).card ≤ smax) (hsupp : ∀ k, ∀ j ∉ S k, βs k j = 0)
+    {ε : ℝ} (hε : 0 < ε)
+    (hmin : ∀ k, ∀ j ∈ S k, (2 + ε) * univThr (n k) (p k) δ ≤ |βs k j / d k j|)
+    (hratio : Tendsto (fun k => (n k : ℝ) * univThr (n k) (p k) δ / p k) atTop (𝓝 0)) :
+    Tendsto (fun k => (Measure.pi fun _ : Fin (n k) => ProbabilityTheory.gaussianReal 0 1).real
+      (AffOracleEvent a c V (n k) δ ε (X k) (d k) (b k) (s k) (β₀ k) (βs k) (S k)))
+      atTop (𝓝 1) :=
+  tendsto_prob_affOracleEvent B hψ hc hδ n p hn hp2 hp_top X d b s hd hZ hs1 β₀ βs S smax hs
+    hsupp hε hmin hratio _ (fun k => map_noiseMap_gaussian (hZ k) (hn k))
 
 end
 
