@@ -4,6 +4,8 @@ import LeanWikiLib.Analysis.CompletelyMonotone.Closures
 import LeanWikiLib.Analysis.CompletelyMonotone.ExpMixture
 import LeanWikiLib.Optimization.SoftThreshold
 import LeanWikiLib.Optimization.MonotoneMagnitudeIterate
+import LeanWikiLib.Optimization.NormalExpEMDynamics
+import LeanWikiLib.Optimization.NormalExpEMSharedRate
 import LeanWikiLib.Optimization.IntrinsicThreshold
 import LeanWikiLib.Optimization.RefinedMajorantThreshold
 import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint

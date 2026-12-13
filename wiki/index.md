@@ -81,6 +81,7 @@
 | [thm:improper-gamma-exp-posterior-propriety](theorems/improper-gamma-exp-posterior-propriety.md) | Improper a = 0 Laplace–Gamma–Exp hierarchy: posterior proper iff no zero column of X (any n, p, rank); flat or dH/H hyperpriors on H give infinite evidence | **proved in Lean** |
 | [thm:inverse-laplace-em-weight](theorems/inverse-laplace-em-weight.md) | Inverse Laplace characterization of the EM weight: uniqueness up to scale, boundary atom at infinite rate, admissibility iff (completely monotone, integrable `exp(−∫w)`) | **proved in Lean** |
 | [thm:npmle-boundary-instability](theorems/npmle-boundary-instability.md) | Laplace location smoothing limits (first and second order); escape of the boundary atom is likelihood-flat but makes Lebesgue-MAP discard every observation; Lindsay curvature sign at infinite rate; `w ≤ sup supp` | **proved in Lean** |
+| [thm:normal-exp-em-dynamics](theorems/normal-exp-em-dynamics.md) | Normal–exponential (Park–Casella) EM with individual and shared rates: competitive-order monotonicity, fixed points and fold at `z = 2`, global collapse/convergence dichotomy, basins, local type, profile log-penalty; shared-rate collapse when mean `z²` < 4 | **proved in Lean** |
 
 ## Techniques
 
