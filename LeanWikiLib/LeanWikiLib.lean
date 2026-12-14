@@ -23,6 +23,9 @@ import LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit
 import LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection
 import LeanWikiLib.Statistics.DesignFreeRescaling
 import LeanWikiLib.AxiomAuditScaleInvariance
+import LeanWikiLib.Optimization.DualRescaling
+import LeanWikiLib.Statistics.BoundedScaleSelection
+import LeanWikiLib.AxiomAuditBoundedScaleSelection
 import LeanWikiLib.Optimization.IntrinsicThreshold
 import LeanWikiLib.Optimization.RefinedMajorantThreshold
 import LeanWikiLib.Analysis.LaplaceTransform.ActivationCostTwoPoint
