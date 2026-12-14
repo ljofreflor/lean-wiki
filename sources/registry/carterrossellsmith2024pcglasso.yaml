@@ -1,0 +1,54 @@
+id: carterrossellsmith2024pcglasso
+citekey: carterrossellsmith2024pcglasso
+title: Partial correlation graphical LASSO
+authors:
+  - Carter, Jack Storror
+  - Rossell, David
+  - Smith, Jim Q.
+year: 2024
+venue: Scandinavian Journal of Statistics 51(1), 32–63 (online 2023-08-14)
+doi: 10.1111/sjos.12675
+arxiv: "2104.10099"
+arxiv_version: v1
+license_note: >
+  Published version CC BY 4.0 (Crossref license metadata, vor, start 2023-08-14).
+  arXiv e-print v1 is the only arXiv version (checked 2026-12-14).
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/carterrossellsmith2024pcglasso/
+  eprint_file: raw/2104.10099v1.eprint
+  eprint_sha256: 50c3c78bf6a6d7aab1352346d0fd81a70816a5c4b1fc813c2f172b8faad3ddaa
+  latex_file: src/main.tex
+  latex_sha256: 1c93e64c1760bb52c07d5fb4d44bf90c739ca086e9720fc83409621d9a51c091
+  bbl_file: src/main.bbl
+  acquired_from: https://arxiv.org/e-print/2104.10099v1
+  abs_url: https://arxiv.org/abs/2104.10099
+  vor_pdf: vor/wrap180250.pdf
+  vor_pdf_sha256: 3524815f75063cf57878150cc66edf8c3ba254768514942fde95f4d98ec094dd
+  vor_acquired_from: https://wrap.warwick.ac.uk/180250/1/WRAP-partial-correlation-graphical-LASSO-Smith-2023.pdf
+  vor_note: >
+    Warwick WRAP file is the Wiley published version (CC BY 4.0). Wiley pdfdirect
+    was blocked for automated download. Definitions 1-6 and Propositions 1-4 have
+    the same numbering and statements as arXiv v1; the VoR adds a remark after
+    Proposition 3 and revises the p=1 MSE appendix.
+  acquired_on: 2026-12-14
+  mathpix_used: false
+digest:
+  status: digested
+  wiki_entry: wiki/sources/carterrossellsmith2024pcglasso.md
+  formalization: not_started
+  pending:
+    - prop:carter-1 (regular penalty scale invariant iff L0/log off-diagonal and const/log diagonal)
+    - prop:carter-2 (symmetric PC-separable + c log diagonal => scale invariant)
+    - prop:carter-3 (posterior scale invariance for theta_ii^{-c} PC-separable priors)
+    - lemma:cauchy-type functional equation f'(x/d) = d f'(x) for all d != 0 => f' = 0 or f'(x)=k/x
+related_projects:
+  - glm-oracle
+notes: >
+  Defines estimator scale invariance (equivariance Theta(DSD)=D^{-1}Theta(S)D^{-1})
+  and selection scale invariance (same zero pattern). Prop. 1 characterises
+  equivariance, not selection invariance, within regular separable penalties.
+  Selection non-invariance of GLASSO/SCAD/MCP is only shown numerically and
+  conjectured more widely. No existence/uniqueness results for the estimators.
+  Relevant to glm-oracle RQ10/RQ10b (coordinatewise rescaling invariance).

@@ -1,0 +1,72 @@
+id: bairockovageorge2021ssl
+citekey: bairockovageorge2021ssl
+title: "Spike-and-Slab Meets LASSO: A Review of the Spike-and-Slab LASSO"
+authors:
+  - Bai, Ray
+  - Ročková, Veronika
+  - George, Edward I.
+year: 2021
+venue: "Handbook of Bayesian Variable Selection, Chapman and Hall/CRC, pp. 81–108"
+doi: 10.1201/9781003089018-4
+arxiv: "2010.06451"
+arxiv_version: v4
+arxiv_date: 2021-05-08
+msc: []
+license_note: arXiv e-print downloadable; CRC book chapter not acquired.
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/bairockovageorge2021ssl/
+  latex_file: latex/SSLReview-final.tex
+  bbl_file: latex/SSLReview-final.bbl
+  archive_file: archive/2010.06451v4.src
+  archive_sha256: 6c1c088e5b558b5d3363ccea691bd6722c382ce52df2f5a7a7148cfb9d5574fc
+  latex_sha256: 37d69437fc0ec97ad269e5f89c1734a02c946e3a708524ea3fe6bf316d78eb82
+  acquired_from: https://arxiv.org/e-print/2010.06451v4
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/2010.06451
+  originals:
+    - citekey: rockovageorge2018ssl
+      doi: 10.1080/01621459.2016.1260469
+      status: acquired_submitted_version
+      local_file: originals/rockovageorge2018ssl/rockovageorge2018ssl_upenn_submitted.pdf
+      sha256: 6458c5a186d3bb7902bc4a705f3b37abc9267d0ed9fae327648ffca4dc19cf12
+      acquired_from: https://repository.upenn.edu/bitstreams/94f70d6d-d64c-4422-b60a-7155f7305e66/download
+      version_note: "Submitted manuscript dated 7 August 2015 (Unpaywall: green, submittedVersion). Numbering 2.1, 2.2, 3.1, 3.2, Lemma 3.3; published JASA numbering not verified."
+      text_extraction: pdftotext -layout (critical formulas checked against rendered page images, pp. 9-16)
+    - citekey: moranrockovageorge2019variance
+      doi: 10.1214/19-BA1149
+      status: acquired
+      local_file: originals/moranrockovageorge2019variance/latex/unknown_variance.tex
+      archive_sha256: 408f9642009363116db51183149347d5c852193653672c2f7c5766b2db7e5715
+      acquired_from: https://arxiv.org/e-print/1801.03019v2
+    - citekey: rockova2018aos
+      doi: 10.1214/17-AOS1554
+      status: not_acquired
+      reason: Unpaywall is_oa=false; no arXiv version found by title search (2026-12-14)
+    - citekey: rockovageorge2016abel
+      doi: 10.1007/978-3-319-27099-9_11
+      status: not_acquired
+      reason: Unpaywall closed
+digest:
+  status: digested
+  wiki_entry: wiki/sources/bairockovageorge2021ssl.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending:
+    - p*_theta(beta) closed form (review eq pstarexpanded; RG2018 preprint (2.6))
+    - penalty derivative identity -lambda*_theta (RG2018 preprint Lemma 2.1)
+    - global mode characterization via Delta = inf_t [n t/2 - rho(t|theta)/t] (RG2018 preprint Thm 2.1/3.1; MRG2019 Prop 4)
+    - Delta bounds Delta^L < Delta < Delta^U (RG2018 preprint Thm 2.2/3.2; MRG2019 Prop 5)
+related_projects:
+  - glm-oracle
+notes: >
+  The review has no theorem environments; it restates results from the originals.
+  It attributes the global-mode characterization to "Theorems 3-4" of RG2018 and
+  "Propositions 4-5" of MRG2019 and the theta approximation to "Lemma 4" of RG2018.
+  In the acquired RG2018 submitted version the matching results are Theorems 3.1-3.2
+  (non-separable; separable analogues 2.1-2.2) and Lemma 3.3; the mapping to the
+  published numbering is inferred, not verified. MRG2019 Props 4-5 verified in v2 source.

@@ -1,0 +1,45 @@
+id: bayarri2012criteria
+citekey: bayarri2012criteria
+title: Criteria for Bayesian model choice with application to variable selection
+authors:
+  - Bayarri, M. J.
+  - Berger, J. O.
+  - Forte, A.
+  - García-Donato, G.
+year: 2012
+venue: The Annals of Statistics 40(3), 1550–1577
+doi: 10.1214/12-AOS1013
+arxiv: "1209.5240"
+arxiv_version: v1
+license_note: >
+  arXiv v1 is the IMS/VTEX reprint of the published AoS article
+  (arXiv comment: "Published in at http://dx.doi.org/10.1214/12-AOS1013").
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/bayarri2012criteria/
+  eprint_file: raw/1209.5240v1.eprint
+  eprint_sha256: a64b4301a2c29d2daecac8c957844a14009992a9f9640542b926ec04363ede46
+  latex_file: src/aos1013.tex
+  latex_sha256: 51e52eda53fa5a95d8be4e0404bd49593e85b9c50200d9150a13ebf12b17ce44
+  acquired_from: https://arxiv.org/e-print/1209.5240v1
+  abs_url: https://arxiv.org/abs/1209.5240
+  acquired_on: 2026-12-14
+  mathpix_used: false
+digest:
+  status: digested
+  wiki_entry: wiki/sources/bayarri2012criteria.md
+  formalization: not_started
+  pending:
+    - res:bbfg-1 (group invariance under y -> cy + X0 b iff prior of form (12))
+    - res:bbfg-2 (exact predictive matching at n* = k0+1 for symmetric h_i)
+    - res:bbfg-3 (null/dimensional predictive matching only for (V_i^t V_i)^{-1} scale)
+    - lem:bbfg-1 (proper approximations of improper common priors; monotone convergence)
+related_projects:
+  - glm-oracle
+notes: >
+  Seven criteria (Basic, Model selection consistency, Information consistency,
+  Intrinsic prior consistency, Predictive matching, Measurement invariance,
+  Group invariance). Robust prior uses design-dependent scale (V_i^t V_i)^{-1}
+  (g-prior type); invariance group G_0 acts on y only. Selection via posterior
+  model probabilities / Bayes factors, not MAP supports. Contrast for RQ10b.

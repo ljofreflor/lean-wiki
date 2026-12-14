@@ -1,0 +1,48 @@
+id: butucea2018hamming
+citekey: butucea2018hamming
+title: Variable selection with Hamming loss
+authors:
+  - Butucea, Cristina
+  - Ndaoud, Mohamed
+  - Stepanova, Natalia A.
+  - Tsybakov, Alexandre B.
+year: 2018
+venue: The Annals of Statistics 46(5), 1837–1875
+doi: 10.1214/17-AOS1572
+arxiv: "1512.01832"
+arxiv_version: v5
+arxiv_date: 2018-10-12
+msc: []
+license_note: arXiv e-print downloadable; IMS published version not acquired.
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/butucea2018hamming/
+  latex_file: latex/hamming_loss.tex
+  supplement_file: latex/hamming_loss_supp.tex
+  archive_file: archive/1512.01832v5.src
+  archive_sha256: b3efec2918a39eb805cee176e1738b8a8c531888831c54a318abaab34597bc26
+  latex_sha256: dd5c06d1e31991e7c1e7e148086a94d843df39d1138346a11e10cf717014f801
+  acquired_from: https://arxiv.org/e-print/1512.01832v5
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/1512.01832
+digest:
+  status: digested
+  wiki_entry: wiki/sources/butucea2018hamming.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending:
+    - Thm 2.1/2.2 exact separable minimax Hamming risk Psi_+ on Theta_d^+(s,a)
+    - Thm 4.1 characterization of exact / almost full recovery
+    - Thm 4.4 exact-recovery phase transition a* = sigma(sqrt(2 log(d-s)) + sqrt(2 log s))
+    - Thm 5.1 adaptivity of the universal threshold sigma sqrt(2 log d)
+related_projects:
+  - glm-oracle
+notes: >
+  Gaussian sequence model only (orthogonal-design reduction); asymptotics in d with
+  known sigma. Theorem numbers are section-based (Theorem 2.1 ... 5.2); equation
+  numbers were computed from the v5 LaTeX source (the %eNN comments in the source
+  are stale by one from an older version).

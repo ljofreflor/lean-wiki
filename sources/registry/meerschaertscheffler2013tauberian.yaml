@@ -1,0 +1,42 @@
+id: meerschaertscheffler2013tauberian
+citekey: meerschaertscheffler2013tauberian
+title: Tauberian theorems for matrix regular variation
+authors:
+  - Meerschaert, Mark M.
+  - Scheffler, Hans-Peter
+year: 2013
+venue: Transactions of the American Mathematical Society 365(4), 2207–2221
+doi: 10.1090/S0002-9947-2012-05751-5
+pmid: "24644367"
+pmcid: PMC3955396
+nihms: NIHMS430755
+msc: []
+license_note: PMC author manuscript ("available for text mining ... fair use"); AMS published version not acquired.
+acquisition:
+  status: acquired
+  preferred_source: pmc_jats_xml
+  local_path: sources/papers/meerschaertscheffler2013tauberian/
+  xml_file: PMC3955396_oai.xml
+  xml_sha256: 39435a1aa88b6a137e801833078791d266aa013f987122d543318b4d6c013cae
+  text_extraction: ms_text.txt (MathML flattened by a local script; formulas checked in raw MathML where cited)
+  acquired_from: https://www.ncbi.nlm.nih.gov/pmc/oai/oai.cgi?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:3955396&metadataPrefix=pmc
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  latex_available: false
+  pmc_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3955396/
+digest:
+  status: digested_for_question
+  scope: whether scalar Karamata Tauberian / monotone density theorems are stated and proved
+  wiki_entry: wiki/sources/meerschaertscheffler2013tauberian.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending: []
+related_projects:
+  - glm-oracle
+notes: >
+  Scalar Karamata Tauberian theorem stated as (3.2), cited from Feller (1968) Vol. II
+  Thm 1, XIII.5, with no proof. Monotone density theorem only mentioned in Remark 3.6
+  (cited from Feller, "Theorem 4, XIII"), with no proof. The matrix Theorem 3.13 with
+  m = 1 gives the scalar Tauberian theorem only for index rho > 0, with a proof that
+  depends on Feller's continuity theorem and the authors' 2001 monograph.

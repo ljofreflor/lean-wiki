@@ -1,0 +1,43 @@
+id: kevei2020logperiodic
+citekey: kevei2020logperiodic
+title: Regularly log-periodic functions and some applications
+authors:
+  - Kevei, Péter
+year: 2020
+venue: Probability and Mathematical Statistics 40(1)
+doi: 10.37190/0208-4147.40.1.10
+arxiv: "1709.01996"
+arxiv_version: v1
+arxiv_date: 2017-09-06
+msc:
+  - "44A10"
+  - "60F99"
+license_note: arXiv e-print downloadable; journal version not acquired (page range not available from Crossref).
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/kevei2020logperiodic/
+  latex_file: latex/sst-taub_arx.tex
+  archive_file: archive/1709.01996v1.src
+  archive_sha256: 5e0cac03c555a9c41eb4e9db1dca116b9d5a6cba8c62542b593274f53aaec089
+  latex_sha256: 4d225375ff4d88972fc526c813aad67ea47c75809b4ae6c984c5ee816227c068
+  acquired_from: https://arxiv.org/e-print/1709.01996v1
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/1709.01996
+digest:
+  status: partially_digested
+  scope: scalar regular-variation facts only (Section 2); applications (Section 3) not digested
+  wiki_entry: wiki/sources/kevei2020logperiodic.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending: []
+related_projects:
+  - glm-oracle
+notes: >
+  Suggested citekey kevei2019logperiodic adjusted to the 2020 journal year. Not a self-contained source for the classical Karamata Tauberian or
+  monotone density theorems: the rho = 0 cases are deferred to BGT 1.7.1/1.7.2 and
+  the proofs use Potter bounds, the continuity theorem for Laplace-Stieltjes
+  transforms and a lemma from Kevei (2016) without proof. BGT (bgt1987regvar) remains pending.

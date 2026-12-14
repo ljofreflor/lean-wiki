@@ -1,0 +1,35 @@
+id: figueiredo2003adaptive
+citekey: figueiredo2003adaptive
+title: Adaptive sparseness for supervised learning
+authors:
+  - Figueiredo, Mário A. T.
+year: 2003
+venue: IEEE Transactions on Pattern Analysis and Machine Intelligence 25(9), 1150–1159
+doi: 10.1109/TPAMI.2003.1227989
+acquisition:
+  status: acquired
+  preferred_source: author_pdf
+  local_path: sources/papers/figueiredo2003adaptive/
+  pdf_file: figueiredo2003adaptive.pdf
+  pdf_sha256: 91c2be6da1d593939bc0de676a8190df277dd9dfe5bc985988a4e20d90b88d71
+  acquired_from: https://www.lx.it.pt/~mtf/IEEE_TPAMI_2003.pdf
+  version_note: Author-hosted copy with journal pagination 1150–1159 (published layout).
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  latex_available: false
+  text_extraction_note: >
+    pdftotext loses Greek symbols; formulas were read from the rendered PDF pages 3–6.
+digest:
+  status: digested
+  wiki_entry: wiki/sources/figueiredo2003adaptive.md
+  formalization: not_started
+  pending:
+    - derived: Jeffreys normal-variance marginal p(beta) ∝ 1/|beta| (not stated in paper)
+    - derived: EM map is equivariant under H -> H D (D diagonal, nonzero)
+    - derived: zero-absorption of the M-step (16)
+related_projects:
+  - glm-oracle
+notes: >
+  Journal version. Claims: parameter-free, scale-invariant Jeffreys hyperprior;
+  EM converges to a local maximum (stated for the Laplace case). No statement on
+  posterior propriety or existence of the MAP under the improper Jeffreys prior.

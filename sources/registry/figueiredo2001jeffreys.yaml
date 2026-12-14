@@ -1,0 +1,31 @@
+id: figueiredo2001jeffreys
+citekey: figueiredo2001jeffreys
+title: Adaptive sparseness using Jeffreys prior
+authors:
+  - Figueiredo, Mário A. T.
+year: 2001
+venue: Advances in Neural Information Processing Systems 14 (NIPS 2001), MIT Press 2002, pp. 697–704
+doi: 10.7551/mitpress/1120.003.0094
+acquisition:
+  status: acquired
+  preferred_source: publisher_pdf
+  local_path: sources/papers/figueiredo2001jeffreys/
+  pdf_file: figueiredo2001jeffreys.pdf
+  pdf_sha256: 769c6904b4479c249a8d9331f03cc6e430ccfffa3938660d45a071173e369726
+  acquired_from: https://papers.nips.cc/paper_files/paper/2001/file/dd055f53a45702fe05e449c30ac80df9-Paper.pdf
+  abs_url: https://papers.nips.cc/paper_files/paper/2001/hash/dd055f53a45702fe05e449c30ac80df9-Abstract.html
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  latex_available: false
+  text_extraction_note: >
+    pdftotext loses the math fonts; formulas were read from the rendered PDF pages.
+digest:
+  status: digested
+  wiki_entry: wiki/sources/figueiredo2001jeffreys.md
+  formalization: not_started
+related_projects:
+  - glm-oracle
+notes: >
+  Conference version of figueiredo2003adaptive. Normal/variance hierarchy with
+  Jeffreys hyperprior p(tau) ∝ 1/tau; EM with V_(t) = diag(|beta_i|^{-2}).
+  Induced marginal prior not stated in the paper (deferred to Figueiredo–Nowak 2001).
