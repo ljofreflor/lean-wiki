@@ -1,0 +1,49 @@
+id: rudysapsis2021ard
+citekey: rudysapsis2021ard
+title: Sparse methods for automatic relevance determination
+authors:
+  - Rudy, Samuel H.
+  - Sapsis, Themistoklis P.
+year: 2021
+venue: "Physica D: Nonlinear Phenomena 418, 132843"
+doi: 10.1016/j.physd.2021.132843
+arxiv: "2005.08741"
+arxiv_version: v1
+arxiv_date: 2020-05-18
+msc: []
+license_note: arXiv e-print downloadable; published Elsevier version not acquired.
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/rudysapsis2021ard/
+  latex_file: latex/SparseARD.tex
+  bbl_file: latex/SparseARD.bbl
+  archive_file: archive/2005.08741v1.src
+  archive_sha256: c7d5b80c48fb83fc9c3eb45c12e6b07e201e43371323f1d4d01729295899f773
+  latex_sha256: 8b6a6066cdd14a3c991c840d1cdb37d1a678cbe8d594166f7de345d936944565
+  acquired_from: https://arxiv.org/e-print/2005.08741v1
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/2005.08741
+digest:
+  status: digested
+  wiki_entry: wiki/sources/rudysapsis2021ard.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending:
+    - eq (10) fixed-point root sqrt(c*) for ARD/ARDvi under orthogonal design (scalar algebra)
+    - eqs (11)-(15) ARDvi zero/nonzero characterization (|rho^-1 Theta_i^T nu| <= sqrt(alpha sigma^2/rho_i))
+    - eq (15) FP_VI(alpha) = 1 - erf(sqrt(alpha/2))
+    - eq (24) + Appendix B ARDr zero characterization (cubic root argument)
+    - eqs (52)-(53) MAP-STSBL rates and alpha = 2 tau + 1 equivalence
+related_projects:
+  - glm-oracle
+notes: >
+  arXiv v1 has no theorem environments; all results are numbered equations
+  (numbers computed from the LaTeX source, not checked against a compiled PDF).
+  The analysis is restricted to orthogonal columns (Theta^T Theta = diag(rho)) and
+  to fixed points of the iterative algorithms; existence/uniqueness of fixed points
+  is not proved. No joint-vs-marginal theorem: ARD is type-II (marginal) ML/MAP in
+  gamma. Published Physica D version not acquired.

@@ -1,0 +1,45 @@
+id: pinelis2016extreme
+citekey: pinelis2016extreme
+title: On the extreme points of moments sets
+authors:
+  - Pinelis, Iosif
+year: 2016
+venue: Mathematical Methods of Operations Research 83(3), 325–349
+doi: 10.1007/s00186-015-0530-0
+arxiv: "1204.0249"
+arxiv_version: v1
+arxiv_date: 2012-04-01
+msc: []
+license_note: arXiv e-print downloadable; Springer version not acquired.
+acquisition:
+  status: acquired
+  preferred_source: arxiv_latex
+  local_path: sources/papers/pinelis2016extreme/
+  latex_file: latex/arxiv.tex
+  bbl_file: latex/arxiv.bbl
+  archive_file: archive/1204.0249v1.src
+  archive_sha256: 7090a98b1e5b78f641283fac4f59842f6bf44a3abe896e115afc035f9aa231d4
+  latex_sha256: 3c6aa2626ca109dd662dd580a32cfc392db5112f7acde9f387a557d52258801f
+  acquired_from: https://arxiv.org/e-print/1204.0249v1
+  acquired_on: 2026-12-14
+  mathpix_used: false
+  tex_executed: false
+  abs_url: https://arxiv.org/abs/1204.0249
+digest:
+  status: digested
+  wiki_entry: wiki/sources/pinelis2016extreme.md
+  formalization: not_started
+  lean_modules: []
+  verified: []
+  pending:
+    - Theorem 1 (necessity) extreme points of moment sets have atomic partitions with <= k cells
+    - Corollary 4 discrete representation with <= k Dirac atoms
+    - Corollary 5 sup over moment set = sup over <= k-atom measures (under condition (=ex))
+    - Theorem 7 (sufficiency) and Corollary 11 (Polish case characterization)
+related_projects:
+  - glm-oracle
+notes: >
+  Only arXiv v1 (10 pages, 2012) acquired; the journal version (25 pages, 2016) is
+  longer and its numbering/content may differ. Single shared counter for theorem,
+  corollary, lemma, proposition. Self-contained except Prop 6(v) (relies on
+  Winkler 1988) and Prop 9(iv) (Topsoe). Quotes Winkler (1988) Thm 2.1 as Theorem 12.

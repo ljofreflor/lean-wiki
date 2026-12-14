@@ -1,0 +1,54 @@
+import LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection
+import LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight
+import LeanWikiLib.Shrinkage.PowerLawRatePrior
+import LeanWikiLib.Statistics.DesignFreeRescaling
+
+/-! Axiom audit: scale-invariant selection, power-law rate priors, proper L0 limits and
+design-free rescaling (lean-wiki #35, glm-oracle #32). -/
+
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.excluded_iff
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.sqrt_le_thr
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.thr_at_sqrt
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.rescale_l0
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.excluded_l0_iff
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.excluded_l0_rescale_iff
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.eventually_not_excluded
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.excluded_rescale_of_le
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.tendsto_right_limit
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.le_of_right_limit
+#print axioms LeanWikiLib.Optimization.ScaleInvariantSelection.invariant_selection_iff_l0
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.eq_div_of_equivariant
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.equivariant_div
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.lapMom_one_eq_rpow
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.not_emWeight_eq_div
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.not_equivariant_emWeight
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.powerLaw_lapMom_one
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.powerLaw_lapMom_two
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.powerLaw_weight
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.powerLaw_not_integrable
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight.not_dilation_invariant
+#print axioms LeanWikiLib.Shrinkage.PowerLawRatePrior.logPost_unbounded
+#print axioms LeanWikiLib.Shrinkage.PowerLawRatePrior.tendsto_powerLaw
+#print axioms LeanWikiLib.Shrinkage.PowerLawRatePrior.logPost_unbounded_powerLaw
+#print axioms LeanWikiLib.Shrinkage.PowerLawRatePrior.integrableOn_powerLaw_gauss_iff
+#print axioms LeanWikiLib.Shrinkage.PowerLawRatePrior.powerLaw_flat_improper
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.lapMom_one_le_zero
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.tendsto_lapMom_zero_of_l0
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.sum_log_le
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.logPost_le
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.bounded_of_logPost_ge
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.twoPoint_lapMom
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.witness_lapMom_eq
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.witness_sizeBiased
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.tendsto_witnessM0
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.tendsto_witness_penalty
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.witnessM0_antitone
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit.rateAug_support_disjoint
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection.mixPenalty_zero
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection.tendsto_lapMom_one_zero
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection.tendsto_mixPenalty
+#print axioms LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection.mixture_eventually_selected
+#print axioms LeanWikiLib.Statistics.DesignFreeRescaling.scaleWeight_rescale
+#print axioms LeanWikiLib.Statistics.DesignFreeRescaling.gdpWeight_rescale
+#print axioms LeanWikiLib.Statistics.DesignFreeRescaling.abs_score_le_of_isMin
+#print axioms LeanWikiLib.Statistics.DesignFreeRescaling.selected_of_large_scale

@@ -34,6 +34,23 @@ Stages and states are ledger fields rather than directory trees. The artifacts a
 | `bgt1987regvar` (Bingham–Goldie–Teugels) | `error(restricted book; pending.jsonl)` | pending | pending | n/a | pending | n/a |
 | `polsonscott2011shrinkglobally` | `error(book chapter, not on arXiv; pending.jsonl)` | pending | pending | pending | pending | pending |
 
+## Ledger (issue glm-oracle #32 / lean-wiki #35)
+
+| Reference | 00 | 01 | 02 | 03 | 04 | 05 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `carterrossellsmith2024pcglasso` | digested | digested | digested (Prop. 1) | digested (equivariance ⇔ L0/log; selection invariance only conjectured) | n/a (matrix setting; scalar analogue `invariant_selection_iff_l0`) | digested (cited) |
+| `figueiredo2001jeffreys` | digested | digested | digested | digested (Jeffreys EM equivariant; no MAP/propriety claim) | done (`powerLaw_weight`, `logPost_unbounded_powerLaw`, `integrableOn_powerLaw_gauss_iff`) | digested (cited) |
+| `figueiredo2003adaptive` | digested | digested | digested | digested (same hierarchy) | done (as above) | digested (cited) |
+| `bayarri2012criteria` | digested | digested | digested | digested (invariance criteria use design-dependent `(VᵀV)⁻¹`) | n/a | digested (cited as boundary) |
+| `rudysapsis2021ard` | digested | digested | digested | digested (FP = 1−erf(√(α/2))) | n/a (finite-sample formula not formalized) | digested (cited) |
+| `bairockovageorge2021ssl` | digested | digested | digested | digested (global-mode threshold Δ, via MRG2019 Prop. 4–5) | partial (`excluded_iff` is the scalar criterion) | digested (cited) |
+| `butucea2018hamming` | digested | digested | digested (Thm 4.4) | digested | pending | digested (cited) |
+| `pinelis2016extreme` | digested | digested | digested (Thm 1, Cor. 4/5/11) | digested | pending | digested (open-access alternative for the Gaussian-max tail; not a copy of Winkler) |
+| `kevei2020logperiodic` | digested | digested | digested | `residue(no self-contained scalar Karamata theorem)` | n/a | n/a |
+| `meerschaertscheffler2013tauberian` | digested | digested | digested | `residue(multivariate operator setting; scalar Karamata not self-contained)` | n/a | n/a |
+| `rockova2018aos` | `error(not obtainable; pending.jsonl)` | pending | pending | pending | pending | pending |
+| `rockovageorge2016abel` | `error(not obtainable; pending.jsonl)` | pending | pending | pending | pending | pending |
+
 ## Scientific residue register
 
 | Origin | Class | Content | Possible reuse |
