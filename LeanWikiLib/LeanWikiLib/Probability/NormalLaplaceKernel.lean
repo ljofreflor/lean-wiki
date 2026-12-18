@@ -162,4 +162,39 @@ theorem continuous_normalLaplaceKernel {n lam : ℝ} (hn : 0 < n) (hlam : 0 < la
     Continuous (normalLaplaceKernel n hn lam) :=
   continuous_laplaceGaussConv (v := invSampleSize n hn) hlam
 
+/-- Integrability of the odd first-moment integrand. -/
+lemma integrable_mul_laplaceRateKernel {lam : ℝ} (hlam : 0 < lam) :
+    Integrable fun y : ℝ => y * laplaceRateKernel lam y := by
+  have hdom : Integrable fun y : ℝ => |y| * ((lam / 2) * exp (-lam * |y|)) := by
+    simpa [mul_left_comm, mul_assoc] using
+      (integrable_abs_mul_exp_neg_abs hlam).const_mul (lam / 2)
+  refine hdom.mono' ?_ ?_
+  · unfold laplaceRateKernel
+    fun_prop
+  · filter_upwards with y
+    unfold laplaceRateKernel
+    have hnn : 0 ≤ (lam / 2) * exp (-lam * |y|) := by positivity
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hnn]
+
+/-- Mean zero for a centered Laplace rate density. -/
+theorem integral_mul_laplaceRateKernel {lam : ℝ} (hlam : 0 < lam) :
+    ∫ y, y * laplaceRateKernel lam y = 0 := by
+  set f : ℝ → ℝ := fun y => y * laplaceRateKernel lam y
+  have hint : Integrable f := integrable_mul_laplaceRateKernel hlam
+  have hodd : f ∘ Neg.neg = -f := by
+    funext y
+    simp only [Function.comp_apply, Pi.neg_apply, f, laplaceRateKernel, abs_neg]
+    ring
+  have hmp : MeasurePreserving (Neg.neg : ℝ → ℝ) (volume : Measure ℝ) volume :=
+    Measure.measurePreserving_neg volume
+  have hembed : MeasurableEmbedding (Neg.neg : ℝ → ℝ) :=
+    (Homeomorph.neg ℝ).measurableEmbedding
+  have hcomp := MeasurePreserving.integral_comp hmp hembed f
+  -- `∫ f(-y) = ∫ f(y)`, and `f(-y) = -f(y)`, so `∫ f = -∫ f`.
+  have hneg : ∫ y, f (-y) = -∫ y, f y := by
+    simpa [hodd, integral_neg] using congrArg (fun g : ℝ → ℝ => ∫ y, g y) hodd
+  have hsame : ∫ y, f (-y) = ∫ y, f y := by
+    simpa using hcomp
+  linarith
+
 end LeanWikiLib.Probability.LaplaceGaussianConvolution

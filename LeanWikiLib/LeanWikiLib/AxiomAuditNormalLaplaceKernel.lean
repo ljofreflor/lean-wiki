@@ -17,3 +17,5 @@ import LeanWikiLib.Probability.NormalLaplaceKernel
 #print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_le_invSqrt
 #print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_le_exp_mul
 #print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.continuous_normalLaplaceKernel
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integrable_mul_laplaceRateKernel
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_mul_laplaceRateKernel
