@@ -1,0 +1,19 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.Probability.NormalLaplaceKernel
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.laplaceGaussConv_pos
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_gaussianPDFReal_sub_right
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.laplaceGaussConv_le_half
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.laplaceRateKernel_le_mul_of_le
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.laplaceRateKernel_le_exp_mul
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.laplaceGaussConv_le_exp_mul
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.invSampleSize_ne_zero
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_pos
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_le_half
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_le_invSqrt
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_le_exp_mul
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.continuous_normalLaplaceKernel

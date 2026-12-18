@@ -160,3 +160,5 @@ import LeanWikiLib.OracleLasso.PriorSensitivity
 import LeanWikiLib.OracleLasso.SourceOracle
 import LeanWikiLib.Statistics.GammaExpEMHighDimOracle
 import LeanWikiLib.Statistics.ImproperGammaExpPropriety
+import LeanWikiLib.Probability.NormalLaplaceKernel
+import LeanWikiLib.AxiomAuditNormalLaplaceKernel
