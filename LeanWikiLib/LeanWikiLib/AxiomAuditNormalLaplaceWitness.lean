@@ -1,0 +1,25 @@
+import LeanWikiLib.Probability.NormalLaplaceWitness
+
+/-! # Transitive axiom audit for the normal–Laplace comparison witness -/
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.invSampleSize_mass_lower
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessFloor
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessFloor_pos
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessFloor_le_kernel
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateMarginal
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateLogPrior
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateObjective
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witness_admissible
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witness_prior_lower
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witness_signal_log
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessCost
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witness_null_sum
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witness_objective_lower_bound
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessEvent
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessEvent_measurable
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessEvent_signal_bounds
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessEvent_probability
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessEvent_tendsto
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessObservation
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witnessObservation_error_law
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRate_comparison_witness
