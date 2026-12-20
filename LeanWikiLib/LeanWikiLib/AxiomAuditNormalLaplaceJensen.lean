@@ -1,0 +1,8 @@
+import LeanWikiLib.Probability.NormalLaplaceJensen
+open LeanWikiLib.Probability.LaplaceGaussianConvolution
+#print axioms integral_sq_mul_laplaceRateKernel
+#print axioms integrable_sq_mul_laplaceRateKernel
+#print axioms gaussianPDFReal_shift_invSampleSize
+#print axioms normalLaplaceKernel_jensen_mul
+#print axioms normalLaplaceKernel_jensen
+#print axioms normalLaplaceKernel_witness_log
