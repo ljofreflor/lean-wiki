@@ -1,0 +1,36 @@
+import LeanWikiLib.Probability.PoissonMixtureSelection
+
+/-! # Transitive audit of Poisson mixture uniqueness and convergence -/
+
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.contacts
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.kernel
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.pred
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.gap
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.gap_contacts
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.contact_integral
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.measure_unique
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.valid
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.criterion
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.equality_case
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.unique_of_score
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.score_of_segments
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.tail_bound
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.Box
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.boxPred
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.continuous_boxPred
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.boxPred_nonneg
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.blend
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.blend_pred
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.box_max
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.likelihood
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.continuous_likelihood
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.stationary
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.certificate
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.exists_unique_prior
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.bestStep
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.step_exists
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.bestStep_mono
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.cluster_certificate
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.common_limit
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.run_exists
+#print axioms LeanWikiLib.Probability.PoissonMixtureSelection.half_unique
