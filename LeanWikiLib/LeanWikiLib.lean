@@ -162,8 +162,13 @@ import LeanWikiLib.Statistics.GammaExpEMHighDimOracle
 import LeanWikiLib.Statistics.ImproperGammaExpPropriety
 import LeanWikiLib.Probability.NormalLaplaceKernel
 import LeanWikiLib.AxiomAuditNormalLaplaceKernel
+import LeanWikiLib.Probability.NormalLaplaceIntegral
+import LeanWikiLib.AxiomAuditNormalLaplaceIntegral
 import LeanWikiLib.Probability.HellingerAffinity
 import LeanWikiLib.AxiomAuditHellingerAffinity
+import LeanWikiLib.Probability.HellingerIntegral
+import LeanWikiLib.Probability.NormalLaplaceHellinger
+import LeanWikiLib.AxiomAuditNormalLaplaceHellinger
 import LeanWikiLib.Probability.NormalLaplaceJensen
 import LeanWikiLib.AxiomAuditNormalLaplaceJensen
 import LeanWikiLib.Probability.NormalLaplaceWitness
