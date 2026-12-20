@@ -176,3 +176,6 @@ import LeanWikiLib.AxiomAuditNormalLaplaceWitness
 import LeanWikiLib.Probability.NormalLaplaceSymmetry
 import LeanWikiLib.Statistics.AffineMarginalObjective
 import LeanWikiLib.AxiomAuditAffineMarginalObjective
+import LeanWikiLib.Optimization.SimplexSelection
+import LeanWikiLib.OracleLasso.VariationalPrior
+import LeanWikiLib.AxiomAuditVariationalPrior
