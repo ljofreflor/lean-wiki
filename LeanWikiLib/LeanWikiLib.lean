@@ -164,3 +164,5 @@ import LeanWikiLib.Probability.NormalLaplaceKernel
 import LeanWikiLib.AxiomAuditNormalLaplaceKernel
 import LeanWikiLib.Probability.HellingerAffinity
 import LeanWikiLib.AxiomAuditHellingerAffinity
+import LeanWikiLib.Probability.NormalLaplaceJensen
+import LeanWikiLib.AxiomAuditNormalLaplaceJensen
