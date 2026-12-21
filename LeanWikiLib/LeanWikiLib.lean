@@ -131,6 +131,8 @@ import LeanWikiLib.AxiomAuditEndogenousBudgetWindow
 import LeanWikiLib.OracleLasso.EndogenousSeparationGaussian
 import LeanWikiLib.OracleLasso.GemBudgetSeparation
 import LeanWikiLib.OracleLasso.GemBudgetSeparationGaussian
+import LeanWikiLib.OracleLasso.PilotBudgetWindow
+import LeanWikiLib.AxiomAuditPilotBudgetWindow
 import LeanWikiLib.OracleLasso.IntrinsicThresholdMStep
 import LeanWikiLib.OracleLasso.InverseDesign
 import LeanWikiLib.OracleLasso.JointActiveL2

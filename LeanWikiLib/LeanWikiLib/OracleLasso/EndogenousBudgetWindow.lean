@@ -199,12 +199,10 @@ theorem endogenousThreshold_separates (hn : 0 ≤ n) (hG : 0 ≤ G) (hM : 0 ≤ 
   have hT := (sortAbs_split hperm hI hA).1
   have hslen := length_sortAbs_of_perm hperm
   rw [endogenousThreshold_eq, hk]
-  by_cases h0 : I.length = 0
-  · rw [if_pos h0]
-    have hI0 : I = [] := List.eq_nil_of_length_eq_zero h0
+  split_ifs with h0
+  · have hI0 : I = [] := List.eq_nil_of_length_eq_zero h0
     exact ⟨fun x hx => by simp [hI0] at hx, fun y hy => lt_of_le_of_lt hM (hA y hy)⟩
-  · rw [if_neg h0]
-    have hlast : I.length - 1 < (sortAbs u).length := by omega
+  · have hlast : I.length - 1 < (sortAbs u).length := by omega
     rw [getD_eq_getElem' hlast]
     have hmem : (sortAbs u)[I.length - 1] ∈ (sortAbs u).take I.length := by
       rw [List.mem_iff_getElem]
@@ -218,7 +216,7 @@ theorem endogenousThreshold_separates (hn : 0 ≤ n) (hG : 0 ≤ G) (hM : 0 ≤ 
 
 /-- **Over-deletion.** If the budget also pays for some active coordinate, the greedy
 threshold reaches an active magnitude: hard thresholding at it deletes a true signal. -/
-theorem exists_active_le_endogenousThreshold (hn : 0 ≤ n) (hG : 0 ≤ G)
+theorem exists_active_le_endogenousThreshold (hn : 0 ≤ n)
     (hperm : u ~ I ++ A) (hI : ∀ x ∈ I, |x| ≤ M) (hA : ∀ y ∈ A, M < |y|)
     {y : ℝ} (hy : y ∈ A) (hbig : (I.map (dcost n)).sum + dcost n y ≤ G) :
     ∃ z ∈ A, |z| ≤ endogenousThreshold n G u := by
@@ -236,7 +234,9 @@ theorem exists_active_le_endogenousThreshold (hn : 0 ≤ n) (hG : 0 ≤ G)
     exact Nat.le_findGreatest hlt' hfit
   have hcount := endogenousCount_le n G u
   refine ⟨(sortAbs u)[I.length], hzA, ?_⟩
-  rw [endogenousThreshold_eq, if_neg (by omega)]
+  rw [endogenousThreshold_eq]
+  split_ifs with h0
+  · exact absurd h0 (by omega)
   have hlast : endogenousCount n G u - 1 < (sortAbs u).length := by omega
   rw [getD_eq_getElem' hlast]
   exact abs_getElem_le (sortAbs_pairwise u) (by omega) hlast
@@ -298,7 +298,7 @@ theorem list_sum_map_filter {α : Type*} (l : List α) (P : α → Bool) (g : α
     ((l.filter P).map g).sum = (l.map fun a => if P a then g a else 0).sum := by
   induction l with
   | nil => simp
-  | cons a t ih => by_cases h : P a <;> simp [List.filter_cons, h, ih]
+  | cons a t ih => by_cases h : P a <;> simp [h, ih]
 
 /-- Inactive coordinates in index order. -/
 noncomputable def inactiveList (u : Fin p → ℝ) (S : Finset (Fin p)) : List ℝ :=
@@ -378,11 +378,11 @@ theorem exactSupportSeparation_endogenous_of_window {n G M : ℝ} (hn : 0 ≤ n)
 for all inactive coordinates and one active coordinate, the endogenous threshold does
 not separate: hard thresholding at it deletes a true signal. -/
 theorem not_exactSupportSeparation_endogenous_of_budget {n G M : ℝ} (hn : 0 ≤ n)
-    (hG : 0 ≤ G) (u : Fin p → ℝ) (S : Finset (Fin p)) (hsep : ExactSupportSeparation u M S)
+    (u : Fin p → ℝ) (S : Finset (Fin p)) (hsep : ExactSupportSeparation u M S)
     {j : Fin p} (hj : j ∈ S) (hbig : (∑ i ∈ Sᶜ, dcost n (u i)) + dcost n (u j) ≤ G) :
     ¬ ExactSupportSeparation u (endogenousThreshold n G (List.ofFn u)) S := by
   obtain ⟨hI, hA⟩ := separation_lists hsep
-  obtain ⟨z, hzA, hz⟩ := exists_active_le_endogenousThreshold hn hG (ofFn_perm u S) hI hA
+  obtain ⟨z, hzA, hz⟩ := exists_active_le_endogenousThreshold hn (ofFn_perm u S) hI hA
     (mem_activeList hj) (by rw [sum_inactiveList]; exact hbig)
   obtain ⟨i, hi, rfl⟩ := exists_of_mem_activeList hzA
   rintro ⟨_, _, hact'⟩
