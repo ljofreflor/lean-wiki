@@ -1,0 +1,29 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
+import LeanWikiLib.OracleLasso.EndogenousBudgetWindow
+
+/-!
+Axiom audit for the greedy budget window and the endogenous deletion threshold.
+-/
+
+#print axioms LeanWikiLib.Optimization.GreedyCardinality.take_sum_mono
+#print axioms LeanWikiLib.Optimization.GreedyCardinality.greedyCard_eq_iff
+#print axioms LeanWikiLib.Optimization.GreedyCardinality.getElem_le_of_lt_greedyCard
+#print axioms LeanWikiLib.Optimization.GreedyCardinality.takeWhile_eq_filter_of_pairwise
+#print axioms LeanWikiLib.Optimization.GreedyCardinality.sorted_split_of_perm
+#print axioms OracleLasso.EndogenousBudgetWindow.endogenousThreshold_eq
+#print axioms OracleLasso.EndogenousBudgetWindow.sortAbs_pairwise
+#print axioms OracleLasso.EndogenousBudgetWindow.endogenousCount_eq_length_iff
+#print axioms OracleLasso.EndogenousBudgetWindow.endogenousThreshold_separates
+#print axioms OracleLasso.EndogenousBudgetWindow.exists_active_le_endogenousThreshold
+#print axioms OracleLasso.EndogenousBudgetWindow.endogenousCount_lt_length_of_lt
+#print axioms OracleLasso.EndogenousBudgetWindow.dcost_endogenousThreshold_le
+#print axioms OracleLasso.EndogenousBudgetWindow.endogenousThreshold_lt_of_budget_lt
+#print axioms OracleLasso.EndogenousBudgetWindow.eventually_endogenousThreshold_lt
+#print axioms OracleLasso.EndogenousBudgetWindow.sum_inactiveList
+#print axioms OracleLasso.EndogenousBudgetWindow.exactSupportSeparation_endogenous_of_window
+#print axioms OracleLasso.EndogenousBudgetWindow.not_exactSupportSeparation_endogenous_of_budget
+#print axioms OracleLasso.EndogenousBudgetWindow.endogenousSeparationGoal_of_window
