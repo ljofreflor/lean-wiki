@@ -1,0 +1,6 @@
+import GlmOracle.NpmleGaussConvInactiveBandMin
+
+#print axioms GlmOracle.NpmleGaussConvInactiveBandMin.bandMinFastWeight_isProbWeight
+#print axioms GlmOracle.NpmleGaussConvInactiveBandMin.bandMinFast_mixturePenalty
+#print axioms GlmOracle.NpmleGaussConvInactiveBandMin.exists_nScale_bandMinPosterior_sep_not_tendsto
+#print axioms GlmOracle.NpmleGaussConvInactiveBandMin.bandMinPosterior_not_fixedGrid

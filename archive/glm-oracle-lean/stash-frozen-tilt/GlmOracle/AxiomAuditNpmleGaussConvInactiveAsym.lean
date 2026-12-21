@@ -1,0 +1,13 @@
+import GlmOracle.NpmleGaussConvInactiveAsym
+
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.ruleAsym_empty_of_invariant
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.not_map_applyRule_of_asym
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.oddRule_rearranges_pair
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.evenSpike_oddRule_zero
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.oddRule_not_centered_of_asym
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.thresholdSwap_not_invariant
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.thresholdSwap_ne_pairSort
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.thresholdSwap_asym_pos
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.thresholdSwap_not_prod
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.thresholdSwap_selectedBlock
+#print axioms GlmOracle.NpmleGaussConvInactiveAsym.thresholdSwap_not_centered

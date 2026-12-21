@@ -1,0 +1,6 @@
+import GlmOracle.NpmleGaussConvInactiveBand
+
+#print axioms GlmOracle.NpmleGaussConvInactiveBand.quantileBandFastWeight_isProbWeight
+#print axioms GlmOracle.NpmleGaussConvInactiveBand.quantileBandFast_mixturePenalty
+#print axioms GlmOracle.NpmleGaussConvInactiveBand.quantileBandPosterior_inactive_not_zeroExtract
+#print axioms GlmOracle.NpmleGaussConvInactiveBand.quantileBandPosterior_not_fixedGrid
