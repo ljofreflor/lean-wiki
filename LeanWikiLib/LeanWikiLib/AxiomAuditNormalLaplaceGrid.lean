@@ -1,0 +1,21 @@
+import LeanWikiLib.Probability.NormalLaplaceGrid
+
+/-! # Transitive axiom audit for the log-spaced grid and the Borel grid selector -/
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateMarginal_le_exp_mul_weight
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateMarginal_le_exp_two_mul
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateObjective_le_of_near
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.gridBox
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.gridBox_subset
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.etaNode
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.rateNode
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.logGrid
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.logGrid_subset
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.card_logGrid_le
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.card_logGrid_le_real
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.logGrid_cover
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.logGrid_approx
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.exists_measurable_argmax
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.exists_measurable_argmax_finset
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.measurable_twoRateObjective
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.exists_measurable_grid_selector
