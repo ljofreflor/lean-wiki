@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 LeanWiki contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LeanWiki
+-/
 import LeanWikiLib.OracleLasso.GemBudgetSeparation
 import LeanWikiLib.OracleLasso.EndogenousBudgetWindow
 
@@ -73,7 +78,7 @@ theorem improvementBudget_pilot_eq_sum (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 <
   have hscale := fun y x v => softThresholdObj_scaled_eq n y x v hn.ne'
   simp only [improvementBudget, auxObj, weightedAbsObj, orthogonalQuadratic,
     softThresholdMStep, pilotGap, mul_sub, hscale, Finset.sum_sub_distrib,
-    Finset.sum_add_distrib, Finset.mul_sum] <;> ring
+    Finset.sum_add_distrib, Finset.mul_sum]
 
 /-- Lower bound on the pilot budget: every zeroed coordinate contributes at least
 `(n/2) Zⱼ²` and every kept coordinate contributes exactly `wⱼ²/(2n)`. -/
@@ -91,7 +96,7 @@ theorem improvementBudget_pilot_ge (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
   · rw [pilotGap_of_lt _ _ hlam (not_le.mp h)]
     have hn0 : n ≠ 0 := hn.ne'
     apply le_of_eq
-    field_simp <;> ring
+    field_simp
 
 /-- Each coordinate's deletion cost about `u` is paid by its own pilot gap whenever
 `|Zⱼ| ≤ 2 wⱼ/n`. -/
@@ -101,7 +106,7 @@ theorem dcost_softThreshold_le_pilotGap (n lam y : ℝ) (hn : 0 < n) (hlam : 0 �
   by_cases h : |y| ≤ lam
   · rw [(softThreshold_eq_zero_iff lam y hlam).mpr h]
     simpa [dcost] using mul_nonneg hn.le (pilotGap_nonneg lam y hlam)
-  · push_neg at h
+  · replace h := not_le.mp h
     rw [pilotGap_of_lt lam y hlam h, dcost, ← sq_abs (softThreshold lam y),
       abs_softThreshold_of_lt lam y hlam h]
     have h0 : 0 ≤ |y| - lam := by linarith
@@ -186,7 +191,7 @@ theorem pilot_overdeletion (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n) (hw : �
       · exact Finset.sum_congr rfl fun j hj => by
           simp [hinact j (Finset.mem_compl.mp hj)]
       · exact Finset.sum_congr rfl fun j hj => by
-          simp [not_le.mpr (hact j hj), hact j hj]
+          simp [not_le.mpr (hact j hj)]
     rw [hsplit]
     exact improvementBudget_pilot_ge n Z w hn hw
   exact not_exactSupportSeparation_endogenous_of_budget hn.le u S hsep hj₀
