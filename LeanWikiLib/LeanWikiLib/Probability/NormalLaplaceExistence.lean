@@ -167,7 +167,7 @@ theorem exists_isMaxOn_twoRateObjective (I : Finset ι) (Z : ι → ℝ) {n L : 
     have h₁ := hR q' hq' hb
     have h₂ : twoRateObjective I Z n hn L (1 / 2) L ≤ twoRateObjective I Z n hn L q.1 q.2 :=
       isMaxOn_iff.mp hmax ((1 : ℝ) / 2, L) h₀
-    show twoRateObjective I Z n hn L q'.1 q'.2 ≤ twoRateObjective I Z n hn L q.1 q.2
+    change twoRateObjective I Z n hn L q'.1 q'.2 ≤ twoRateObjective I Z n hn L q.1 q.2
     linarith
 
 /-- Theorem 1 of the authentic two-point marginal MAP, assembled: continuity on `Θ`,
