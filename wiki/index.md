@@ -53,6 +53,7 @@
 | --- | --- | --- |
 | [thm:andrews-mallows-characterization](theorems/andrews-mallows-characterization.md) | Normal scale-mixture complete monotonicity criterion | weighted-finite $G$ + examples proved; unweighted $G$ open |
 | [thm:weighted-lasso-quadratic-soft-threshold](theorems/weighted-lasso-quadratic-soft-threshold.md) | Quadratic weighted Lasso = soft-threshold | **proved in Lean** |
+| [thm:two-point-magnitude-unique](theorems/two-point-magnitude-unique.md) | Two-point magnitude fixed point unique under tilted variance | **proved in Lean** on that interval |
 | [thm:huang-zhang-bregman-nonneg](theorems/huang-zhang-bregman-nonneg.md) | Bregman / symmetrized $\Delta\ge 0$ | **proved in Lean** |
 | [thm:huang-zhang-kkt-minimizer](theorems/huang-zhang-kkt-minimizer.md) | Weighted Lasso KKT ⇒ minimizer (1D) | **proved in Lean** |
 | [thm:huang-zhang-lemma1-slow-rate](theorems/huang-zhang-lemma1-slow-rate.md) | Lemma 1(i) slow-rate bound (1D) | **proved in Lean** |
