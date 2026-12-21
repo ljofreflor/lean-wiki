@@ -1,0 +1,13 @@
+import LeanWikiLib.Probability.NormalLaplaceExistence
+
+/-! # Transitive axiom audit for existence of two-rate marginal MAP maximizers -/
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateParams
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateEnvelope
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateMarginal_pos
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateMarginal_le_invSqrt
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateObjective_le_envelope
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.continuousOn_twoRateObjective
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateObjective_boundary
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.exists_isMaxOn_twoRateObjective
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateObjective_existence

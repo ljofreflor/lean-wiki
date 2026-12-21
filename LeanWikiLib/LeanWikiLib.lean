@@ -184,6 +184,8 @@ import LeanWikiLib.Probability.NormalLaplaceJensen
 import LeanWikiLib.AxiomAuditNormalLaplaceJensen
 import LeanWikiLib.Probability.NormalLaplaceWitness
 import LeanWikiLib.AxiomAuditNormalLaplaceWitness
+import LeanWikiLib.Probability.NormalLaplaceExistence
+import LeanWikiLib.AxiomAuditNormalLaplaceExistence
 import LeanWikiLib.Probability.NormalLaplaceSymmetry
 import LeanWikiLib.Statistics.AffineMarginalObjective
 import LeanWikiLib.AxiomAuditAffineMarginalObjective
