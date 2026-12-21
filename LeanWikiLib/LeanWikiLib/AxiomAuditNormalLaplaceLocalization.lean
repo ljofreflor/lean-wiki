@@ -1,0 +1,19 @@
+import LeanWikiLib.Probability.NormalLaplaceLocalization
+
+/-! # Transitive axiom audit for the localization lemma and Theorem 2 of the two-rate objective -/
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateLogPrior_lt_of_not_mem_gridBox
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.log_gaussianPDFReal_invSampleSize
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateEnvelope_le_log
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.sum_log_gaussian_ge
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRateObjective_le_witness_sub_two
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.witness_mem_gridBox
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRate_localization
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.chiSquareVar
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.memLp_sq_gaussianReal
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_sq_gaussianReal
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.chiSquare_event_lower
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.eventually_add_mul_log_le_rpow
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_chiSquare_event
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.tendsto_measureReal_inter
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRate_theorem2
