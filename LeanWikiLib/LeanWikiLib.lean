@@ -13,6 +13,8 @@ import LeanWikiLib.AxiomAuditScaleFamilyEM
 import LeanWikiLib.Statistics.AffinePredictorTransform
 import LeanWikiLib.Optimization.WeightedLassoEquivariance
 import LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance
+import LeanWikiLib.Probability.PoissonMixtureSelection
+import LeanWikiLib.AxiomAuditPoissonMixtureSelection
 import LeanWikiLib.Probability.GaussianOrthogonalImage
 import LeanWikiLib.Statistics.AffineOracleTransfer
 import LeanWikiLib.AxiomAuditAffineEquivariance
