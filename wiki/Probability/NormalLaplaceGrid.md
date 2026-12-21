@@ -37,7 +37,7 @@ The conclusion N ≤ n^8 for large n still holds when p ≤ n and L is fixed. Th
 
 ## Not covered
 
-Theorem 2 needs, in addition, that with probability tending to one every 1-approximate maximizer over Θ lies in the box. That is Lemma 12 (null chi-square and localization), which is not formalized. The selector is a near-global maximizer over the box, not over Θ, until that localization is proved.
+Theorem 2 needs, in addition, that with probability tending to one every 1-approximate maximizer over Θ lies in the box. That is Lemma 12 (null chi-square and localization), formalized in [NormalLaplaceLocalization](NormalLaplaceLocalization.md) together with the probabilistic Theorem 2.
 
 ## Verification
 

@@ -188,6 +188,8 @@ import LeanWikiLib.Probability.NormalLaplaceExistence
 import LeanWikiLib.AxiomAuditNormalLaplaceExistence
 import LeanWikiLib.Probability.NormalLaplaceGrid
 import LeanWikiLib.AxiomAuditNormalLaplaceGrid
+import LeanWikiLib.Probability.NormalLaplaceLocalization
+import LeanWikiLib.AxiomAuditNormalLaplaceLocalization
 import LeanWikiLib.Probability.NormalLaplaceSymmetry
 import LeanWikiLib.Statistics.AffineMarginalObjective
 import LeanWikiLib.AxiomAuditAffineMarginalObjective
