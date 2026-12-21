@@ -382,7 +382,7 @@ theorem not_exactSupportSeparation_endogenous_of_budget {n G M : ℝ} (hn : 0 �
     {j : Fin p} (hj : j ∈ S) (hbig : (∑ i ∈ Sᶜ, dcost n (u i)) + dcost n (u j) ≤ G) :
     ¬ ExactSupportSeparation u (endogenousThreshold n G (List.ofFn u)) S := by
   obtain ⟨hI, hA⟩ := separation_lists hsep
-  obtain ⟨z, hzA, hz⟩ := exists_active_le_endogenousThreshold hn (ofFn_perm u S) hI hA
+  obtain ⟨z, hzA, hz⟩ := exists_active_le_endogenousThreshold (G := G) hn (ofFn_perm u S) hI hA
     (mem_activeList hj) (by rw [sum_inactiveList]; exact hbig)
   obtain ⟨i, hi, rfl⟩ := exists_of_mem_activeList hzA
   rintro ⟨_, _, hact'⟩

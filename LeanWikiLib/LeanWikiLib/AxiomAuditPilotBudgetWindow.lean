@@ -16,4 +16,5 @@ Axiom audit for the pilot-start GEM budget against the endogenous window.
 #print axioms OracleLasso.PilotBudgetWindow.improvementBudget_pilot_ge
 #print axioms OracleLasso.PilotBudgetWindow.dcost_softThreshold_le_pilotGap
 #print axioms OracleLasso.PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot
+#print axioms OracleLasso.PilotBudgetWindow.monotoneDeletionCertificate_pilot
 #print axioms OracleLasso.PilotBudgetWindow.pilot_overdeletion

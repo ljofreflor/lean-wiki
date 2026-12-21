@@ -125,6 +125,31 @@ theorem inactiveCost_le_improvementBudget_pilot (n : ℝ) (Z w : Fin p → ℝ) 
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun j _ _ =>
           mul_nonneg hn.le (pilotGap_nonneg _ _ (div_nonneg (hw j) hn.le))
 
+/-- **Exogenous-threshold acceptance at the pilot.** For any threshold `b`, deleting the
+eligible inactive coordinates (`j ∉ S`, `uⱼ ≠ 0`, `|uⱼ| ≤ b`) is GEM-acceptable from the
+pilot whenever every inactive coordinate satisfies `|Zⱼ| ≤ 2 wⱼ/n`; no budget hypothesis
+is needed. -/
+theorem monotoneDeletionCertificate_pilot (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
+    (hw : ∀ j, 0 ≤ w j) (b : ℝ) (S : Finset (Fin p))
+    (h2 : ∀ j ∉ S, |Z j| ≤ 2 * (w j / n)) :
+    monotoneDeletionCertificate n (softThresholdMStep n Z w hn.ne') Z
+      (eligibleInactive (softThresholdMStep n Z w hn.ne') b S)
+      (auxObj (orthogonalQuadratic n Z) w) := by
+  unfold monotoneDeletionCertificate orthogonalDeletionCost
+  refine le_trans ?_ (inactiveCost_le_improvementBudget_pilot n Z w hn hw S h2)
+  rw [Finset.mul_sum, ← Finset.sum_compl_add_sum S]
+  have hS0 : ∑ j ∈ S, (n / 2) *
+      (if eligibleInactive (softThresholdMStep n Z w hn.ne') b S j then
+        (softThresholdMStep n Z w hn.ne' j) ^ 2 else 0) = 0 :=
+    Finset.sum_eq_zero fun j hj => by simp [eligibleInactive, hj]
+  rw [hS0, add_zero]
+  refine Finset.sum_le_sum fun j _ => ?_
+  unfold dcost
+  split_ifs
+  · exact le_rfl
+  · rw [mul_zero]
+    exact mul_nonneg (by linarith) (sq_nonneg _)
+
 /-- **Pilot over-deletion.** Suppose the soft-threshold M-step zeros every inactive
 coordinate and keeps every active one. If the inactive pilot energy
 `Σ_{j ∉ S} (n/2) Zⱼ²` plus the active shrinkage `Σ_{j ∈ S} wⱼ²/(2n)` pays for one active
