@@ -6,7 +6,7 @@ Module `LeanWikiLib.Probability.LikelihoodRatioTail`.
 
 ## General statement
 
-Namespace `LeanWikiLib.Probability.LikelihoodRatioTail`. Let P be a probability measure on α, let g : α → ℝ with g ≥ 0 and √g ∈ L¹(P), and let ρ = ∫ √g dP. Under the product measure P^{⊗m}:
+Namespace `LeanWikiLib.Probability.LikelihoodRatioTail`. Let P be a probability measure on α, let g : α → ℝ with g ≥ 0 and √g ∈ L¹(P), and let ρ = ∫ √g dP. Under the product measure P^{⊗κ} over a finite index type κ, with m = |κ|:
 
 - `integral_prod_sqrt`: E ∏ᵢ √g(Xᵢ) = ρ^m. This is Mathlib's `integral_fintype_prod_eq_pow`.
 - `measureReal_prod_ge_le`: P(∏ᵢ g(Xᵢ) ≥ e^τ) ≤ ρ^m e^{−τ/2}. The proof is Markov's inequality on √R.
