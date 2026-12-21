@@ -1,0 +1,11 @@
+import LeanWikiLib.Probability.NormalLaplaceSignal
+
+/-! # Transitive axiom audit for the normal–Laplace kernel at a signal -/
+
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_laplaceRateKernel_Ioi
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_laplaceRateKernel_Iic_neg
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_laplaceRateKernel_tail
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.gaussianPDFReal_le_of_le_abs
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.laplaceGaussConv_le_signal
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_le_signal
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.normalLaplaceKernel_signal_eventually
