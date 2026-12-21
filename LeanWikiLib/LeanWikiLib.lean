@@ -3,6 +3,8 @@ import LeanWikiLib.Analysis.CompletelyMonotone.BernsteinWidder
 import LeanWikiLib.Analysis.CompletelyMonotone.Closures
 import LeanWikiLib.Analysis.CompletelyMonotone.ExpMixture
 import LeanWikiLib.Optimization.SoftThreshold
+import LeanWikiLib.Optimization.SafeguardedRatio
+import LeanWikiLib.AxiomAuditSafeguardedRatio
 import LeanWikiLib.Optimization.MonotoneMagnitudeIterate
 import LeanWikiLib.Optimization.NormalExpEMDynamics
 import LeanWikiLib.Optimization.NormalExpEMSharedRate
