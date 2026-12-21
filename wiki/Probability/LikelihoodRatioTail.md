@@ -24,6 +24,17 @@ Namespace `LeanWikiLib.Probability.LaplaceGaussianConvolution`. Let φₙ be the
 - `twoRate_likelihoodRatio_sep`: P(Σᵢ log(f_{η,H}/φₙ)(Xᵢ) ≥ −mΔ²/8) ≤ exp(−mΔ²/16). Here Δ is the cosine gap e^{−1/2}(η n/(L²+n) + (1−η) n/(H²+n)) of Lemma 10, and ρ ≤ exp(−Δ²/8) is taken from `twoRate_hellinger_kl`.
 - `twoRate_likelihoodRatio_poly`: P(Σᵢ log(f_{η,H}/φₙ)(Xᵢ) ≥ C log n) ≤ n^{−C/2}.
 
+## Lemma 13: uniform cosine gaps
+
+Module `LeanWikiLib.Probability.NormalLaplaceCosineGapBounds`. `cosineGap n L η H` = e^{−1/2}(η n/(L²+n) + (1−η) n/(H²+n)). This is the Δ of `twoRate_hellinger_kl`, by definitional unfolding.
+
+- `cosineGap_ge_of_sq_le` (high-rate region): if L² ≤ n, η ∈ [0,1], K ≥ 1 and H² ≤ nK, then Δ ≥ e^{−1/2}/(2K). The analytical regions are K = p^{1/4} (H ≤ √n p^{1/8}) and K = p^{1/2}(log n)^{−2} (H ≤ √n p^{1/4}/log n).
+- `cosineGap_ge_weight` (mixing-weight region): if L² ≤ n and η ∈ [0,1], then Δ ≥ e^{−1/2} η/2 for every H.
+
+The [audit module](../../LeanWikiLib/LeanWikiLib/AxiomAuditNormalLaplaceCosineGapBounds.lean) covers 4 theorems and 1 definition. All depend only on the standard axioms.
+
+## Scope
+
 These statements are for a single parameter point (η,H). The union over the grid of Lemma 9 and the learning rates of Theorems 4–7 are not formalized here.
 
 ## Verification

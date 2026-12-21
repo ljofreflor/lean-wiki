@@ -182,6 +182,8 @@ import LeanWikiLib.Probability.NormalLaplaceHellinger
 import LeanWikiLib.AxiomAuditNormalLaplaceHellinger
 import LeanWikiLib.Probability.LikelihoodRatioTail
 import LeanWikiLib.AxiomAuditLikelihoodRatioTail
+import LeanWikiLib.Probability.NormalLaplaceCosineGapBounds
+import LeanWikiLib.AxiomAuditNormalLaplaceCosineGapBounds
 import LeanWikiLib.Probability.NormalLaplaceJensen
 import LeanWikiLib.AxiomAuditNormalLaplaceJensen
 import LeanWikiLib.Probability.NormalLaplaceWitness
