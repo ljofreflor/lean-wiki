@@ -2,6 +2,7 @@ import LeanWikiLib.Basic
 import LeanWikiLib.Analysis.DilationInfimum
 import LeanWikiLib.Analysis.CompletelyMonotone.BernsteinWidder
 import LeanWikiLib.Analysis.CompletelyMonotone.Closures
+import LeanWikiLib.Analysis.HalfLineScaling
 import LeanWikiLib.Analysis.CompletelyMonotone.ExpMixture
 import LeanWikiLib.Optimization.SoftThreshold
 import LeanWikiLib.Optimization.MonotoneMagnitudeIterate
