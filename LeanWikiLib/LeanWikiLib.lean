@@ -194,3 +194,5 @@ import LeanWikiLib.Optimization.SimplexSelection
 import LeanWikiLib.OracleLasso.VariationalPrior
 import LeanWikiLib.AxiomAuditVariationalPrior
 import LeanWikiLib.Statistics.CountTilt
+import LeanWikiLib.Probability.PartitionEMStatistics
+import LeanWikiLib.AxiomAuditPartitionEMStatistics
