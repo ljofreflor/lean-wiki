@@ -1,0 +1,16 @@
+import LeanWikiLib.Probability.LikelihoodRatioTail
+
+/-! # Transitive axiom audit for likelihood-ratio tails (Lemma 11) -/
+
+#print axioms LeanWikiLib.Probability.LikelihoodRatioTail.integral_prod_sqrt
+#print axioms LeanWikiLib.Probability.LikelihoodRatioTail.prod_sqrt_eq_sqrt_prod
+#print axioms LeanWikiLib.Probability.LikelihoodRatioTail.measureReal_prod_ge_le
+#print axioms LeanWikiLib.Probability.LikelihoodRatioTail.measureReal_sum_log_ge_le
+#print axioms LeanWikiLib.Probability.LikelihoodRatioTail.measureReal_sum_log_ge_sep_le
+#print axioms LeanWikiLib.Probability.LikelihoodRatioTail.measureReal_sum_log_ge_log_le
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.mul_sqrt_div_eq_sqrt_mul
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integral_sqrt_div_gaussian
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.integrable_sqrt_div_gaussian
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRate_likelihoodRatio_tail
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRate_likelihoodRatio_sep
+#print axioms LeanWikiLib.Probability.LaplaceGaussianConvolution.twoRate_likelihoodRatio_poly
